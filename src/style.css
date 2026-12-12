@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
 :root{font-family:'Noto Sans TC',sans-serif;color:#e8e3dc;background:#11100f;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 75% 0%,#29211b 0%,#151311 38%,#0e0e0d 78%);min-height:100vh}
 button{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 34px}.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}
@@ -267,3 +267,90 @@ button{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 34px}.topbar{h
 .home-loop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
 .home-loop span{padding:10px;background:#26211b;border:1px solid #ffffff12;color:#d6b18b;font-size:11px;text-align:center;}
 @media(max-width:760px){.home-dashboard{padding:18px 16px 36px}.home-strategy-intro{grid-template-columns:1fr}.home-loop{grid-template-columns:repeat(2,1fr)}}
+
+/* 《山河聚義》ancient period-drama theme: ink, rice paper, vermilion seal, dark gold */
+:root{--ink:#171310;--ink-2:#211a14;--paper:#e9dcc3;--paper-dim:#c9b896;--gold:#c39a4a;--gold-bright:#e3bc6d;--vermilion:#a63a2c;--vermilion-bright:#c34a36;--jade:#7d8b6f;color:#ece1cb;background:#14100d}
+body{background:
+  radial-gradient(ellipse 90% 55% at 78% -5%,rgba(166,58,44,.20),transparent 55%),
+  radial-gradient(ellipse 70% 50% at 8% 0%,rgba(195,154,74,.14),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(233,220,195,.016) 0 1px,transparent 1px 5px),
+  linear-gradient(180deg,#1b1510 0%,#14100d 45%,#100d0a 100%)}
+h1,h2,h3,.brand,.home-seal b,.hero-stamp strong,.territory-title h3,.district-detail h2,.story h2{font-family:'Noto Serif TC','Noto Sans TC',serif}
+.kicker{font-family:'Noto Serif TC',serif;color:var(--gold-bright);letter-spacing:3px}
+.kicker span{background:var(--vermilion-bright)}
+.brand{color:var(--paper);letter-spacing:2px}
+.brand small{color:var(--paper-dim);letter-spacing:3px}
+.brand-mark{background:var(--vermilion);border:1px solid #d98a76;color:#f6e8d8;font-family:'Noto Serif TC',serif;font-weight:900;box-shadow:inset 0 0 0 2px rgba(246,232,216,.35),0 4px 14px rgba(0,0,0,.45);border-radius:4px}
+.mode-pill{border-color:var(--gold);color:var(--gold-bright);background:rgba(195,154,74,.08)}
+.topbar,.world-top{border-bottom:1px solid rgba(195,154,74,.35)}
+.world-top{background:rgba(20,16,13,.94)}
+.primary{background:linear-gradient(180deg,var(--vermilion-bright),var(--vermilion));color:#f8ecda;border:1px solid #d98a76;border-radius:3px;box-shadow:0 4px 16px rgba(166,58,44,.35)}
+.primary:hover{background:linear-gradient(180deg,#cf5842,#b04130)}
+button{border-radius:3px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.panel,.overview-card,.map-panel,.district-panel,.faction-panel,.turn-panel,.territory-workspace,.home-kpis article,.home-strategy-intro article,.home-new-world-panel,.home-save-card,.home-action-card{
+  background:linear-gradient(160deg,rgba(233,220,195,.055),rgba(233,220,195,.015) 55%),linear-gradient(180deg,#221b14,#1a1410);
+  border:1px solid rgba(195,154,74,.32);box-shadow:0 14px 38px rgba(0,0,0,.38),inset 0 0 0 1px rgba(233,220,195,.04)}
+.home-hero{background:
+  radial-gradient(ellipse 55% 80% at 82% 40%,rgba(166,58,44,.30),transparent 60%),
+  linear-gradient(115deg,rgba(33,26,20,.96),rgba(23,19,16,.94) 65%,rgba(43,28,20,.96));
+  border:1px solid rgba(195,154,74,.45)}
+.home-hero:before{content:"山河";position:absolute;right:4%;top:50%;transform:translateY(-50%);font-family:'Noto Serif TC',serif;font-weight:900;font-size:clamp(90px,14vw,190px);letter-spacing:.08em;color:rgba(233,220,195,.055);pointer-events:none;writing-mode:vertical-rl}
+.home-hero h1 em{color:var(--gold-bright)}
+.home-seal{background:var(--vermilion);border:1px solid #e0a08d;outline:1px solid rgba(224,160,141,.4);color:#f8ecda;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 0 0 3px rgba(248,236,218,.25)}
+.home-seal span,.home-seal small{font-family:'Noto Serif TC',serif;letter-spacing:4px}
+.hero-stamp{border:2px solid var(--vermilion-bright);color:#e8a08d;background:rgba(166,58,44,.12);border-radius:6px}
+.hero-stamp span,.hero-stamp small{font-family:'Noto Serif TC',serif;letter-spacing:3px}
+.scene-image{background:
+  linear-gradient(90deg,rgba(16,13,10,.72),rgba(16,13,10,.08) 55%),
+  radial-gradient(ellipse 45% 60% at 78% 22%,rgba(227,188,109,.5),transparent 60%),
+  linear-gradient(165deg,transparent 42%,rgba(23,19,16,.9) 43%,transparent 44%),
+  linear-gradient(195deg,transparent 52%,rgba(33,26,20,.95) 53%,transparent 54%),
+  linear-gradient(180deg,#4a3a28,#241b13 70%,#171310);
+  border:1px solid rgba(195,154,74,.4)}
+.portrait{background:radial-gradient(ellipse at 50% 30%,rgba(195,154,74,.28),transparent 65%),linear-gradient(160deg,#33271b,#1a1410);border:1px solid rgba(195,154,74,.4)}
+.portrait span{font-family:'Noto Serif TC',serif;color:var(--gold-bright)}
+.county-map{background:
+  radial-gradient(ellipse 60% 45% at 70% 18%,rgba(195,154,74,.16),transparent 60%),
+  repeating-linear-gradient(35deg,rgba(233,220,195,.03) 0 1px,transparent 1px 26px),
+  linear-gradient(160deg,#2a2117,#1c1611);
+  border:1px solid rgba(195,154,74,.45);box-shadow:inset 0 0 42px rgba(0,0,0,.55)}
+.county-tile{background:linear-gradient(160deg,rgba(233,220,195,.10),rgba(233,220,195,.03));border:1px solid rgba(195,154,74,.38);color:var(--paper);border-radius:3px}
+.county-tile b{font-family:'Noto Serif TC',serif}
+.county-tile small{color:var(--paper-dim)}
+.county-tile:hover,.county-tile.active{border-color:var(--gold-bright);background:linear-gradient(160deg,rgba(166,58,44,.55),rgba(120,52,34,.45));color:#f8ecda}
+.legend-controlled,.district-dot.controlled{background:var(--vermilion-bright)}
+.legend-neutral,.district-dot.neutral{background:var(--jade)}
+.legend-empty,.district-dot.unclaimed{background:#6d6152}
+.game-nav{background:rgba(20,16,13,.95);border-bottom:1px solid rgba(195,154,74,.35)}
+.game-nav button{background:#211a14;border:1px solid rgba(195,154,74,.3);color:var(--paper-dim);font-family:'Noto Serif TC',serif;letter-spacing:1px}
+.game-nav button:hover{border-color:var(--gold);color:var(--paper)}
+.game-nav button.active{background:linear-gradient(180deg,rgba(166,58,44,.75),rgba(133,44,32,.75));border-color:#d98a76;color:#f8ecda;box-shadow:inset 0 -2px var(--gold-bright)}
+.command-bar{background:linear-gradient(100deg,#2c2117,#1e1712);border:1px solid rgba(195,154,74,.5)}
+.command-resources b,.overview-kpis b,.world-stats b,.turn-metrics b,.territory-metrics b,.home-kpis article b{color:var(--gold-bright)}
+.choice{background:linear-gradient(160deg,rgba(233,220,195,.06),rgba(233,220,195,.02));border:1px solid rgba(195,154,74,.3);color:var(--paper)}
+.choice:hover:not(:disabled),.choice.selected{border-color:var(--gold-bright);background:linear-gradient(160deg,rgba(166,58,44,.28),rgba(233,220,195,.04))}
+.choice-number{font-family:'Noto Serif TC',serif;color:var(--gold-bright)}
+.result-box{background:rgba(166,58,44,.14);border-left:3px solid var(--vermilion-bright)}
+.district-row,.territory-list>button,.people-filters button,.turn-actions button:not(.primary),.district-actions button,.faction-grid article button,.event-choices button,.save-slot-actions button,.world-actions button,.world-heading-actions button,.save-row button,.import-save-button,.home-secondary,.overview-card>button,.territory-heading>button,.territory-actions button:not(.primary){
+  background:linear-gradient(160deg,rgba(233,220,195,.07),rgba(233,220,195,.02));border:1px solid rgba(195,154,74,.35);color:var(--paper)}
+.district-row.active,.territory-list>button.active,.people-filters button.active{border-color:var(--gold-bright);background:linear-gradient(160deg,rgba(166,58,44,.4),rgba(233,220,195,.04))}
+.person-card,.faction-grid>article,.event-feed article,.territory-detail,.territory-actions article,.territory-metrics>div,.turn-metrics>div,.world-stats>div,.stat,.detail-metrics span{
+  background:linear-gradient(160deg,rgba(233,220,195,.055),rgba(233,220,195,.015));border:1px solid rgba(195,154,74,.26)}
+.person-card:hover{border-color:var(--gold-bright)}
+.person-card-top b{font-family:'Noto Serif TC',serif;color:var(--paper)}
+.person-card-top i{color:#b9c4a4;border-color:rgba(125,139,111,.6)}
+.influence-row i,.territory-track i,.progress i{background:linear-gradient(90deg,var(--vermilion),var(--gold))}
+.world-message{background:#2c1d15;border:1px solid var(--gold);color:#f3e3c8}
+input,select{background:#171310!important;border:1px solid rgba(195,154,74,.45)!important;color:var(--paper)!important}
+.home-action-icon{border:1px solid var(--gold);color:var(--gold-bright);font-family:'Noto Serif TC',serif;background:rgba(166,58,44,.16)}
+.home-loop span{background:rgba(233,220,195,.06);border:1px solid rgba(195,154,74,.35);color:var(--gold-bright);font-family:'Noto Serif TC',serif}
+.notice{border:1px solid rgba(195,154,74,.4);background:rgba(195,154,74,.07)}
+@media(max-width:620px){
+  .home-hero:before{font-size:110px;right:0;opacity:.7}
+  .game-nav button{padding:10px 12px;font-size:11px}
+  .command-bar{top:66px}
+  .county-tile b{font-size:8px}
+  .choice{padding:14px 12px}
+  .primary,.turn-actions button,.district-actions button,.event-choices button{min-height:42px}
+}
