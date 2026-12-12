@@ -11,7 +11,7 @@ test("legacy world saves migrate to the current schema without losing the map",(
  for(const faction of legacy.factions){delete faction.cohesion;delete faction.treasury;}
  const migrated=migrateWorld(legacy);
  assert.equal(migrated.schemaVersion,2);
- assert.equal(migrated.generatorVersion,"1.0.0");
+ assert.equal(migrated.generatorVersion,"2.0.0");
  assert.equal(migrated.districts.length,legacy.districts.length);
  assert.equal(migrated.people.length,migrated.factions.length);
  assert.ok(Array.isArray(migrated.events));
@@ -26,14 +26,14 @@ test("legacy character attributes migrate into the finalized six-value model",()
  assert.equal(restored.charisma,73);
  assert.equal(typeof restored.combat,"number");
  assert.equal(typeof restored.intelligence,"number");
- assert.equal(migrated.generatorVersion,"1.3.0");
+ assert.equal(migrated.generatorVersion,"2.0.0");
 });
 
-test("organic local organizations can emerge as a world advances",()=>{
+test("organic local militias can emerge as a world advances",()=>{
  const world=createWorld(8181);
- world.player={organizationName:"測試組織",leaderName:"測試領導",startDistrictId:world.districts[0].id};
+ world.player={organizationName:"測試義軍",leaderName:"測試盟主",startDistrictId:world.districts[0].id};
  world.playerStats=initialPlayerStats();
- world.factions.push({id:"player",name:"測試組織",archetype:"玩家",description:"測試",strength:28,founded:2026,isMajor:false,cohesion:70,treasury:120});
+ world.factions.push({id:"player",name:"測試義軍",archetype:"玩家義軍",description:"測試",strength:28,founded:154,isMajor:false,cohesion:70,treasury:120});
  world.day=29;
  const before=world.factions.length;
  const result=advanceDay(world);
@@ -43,30 +43,30 @@ test("organic local organizations can emerge as a world advances",()=>{
 
 test("family leadership passes to a successor when a leader retires",()=>{
  const world=createWorld(9191);
- world.player={organizationName:"世代測試",leaderName:"測試領導",startDistrictId:world.districts[0].id};
+ world.player={organizationName:"世代測試",leaderName:"測試盟主",startDistrictId:world.districts[0].id};
  world.playerStats=initialPlayerStats();
- const leader=world.people[0];leader.age=77;leader.role="領導者";
+ const leader=world.people[0];leader.age=77;leader.role="勢力之主";
  world.day=364;
  const result=advanceDay(world);
  assert.equal(result.world.day,365);
  assert.equal(result.world.people.find(p=>p.id===leader.id).status,"retired");
- const successor=result.world.people.find(p=>p.factionId===leader.factionId&&p.status==="active"&&p.role.includes("領導者"));
+ const successor=result.world.people.find(p=>p.factionId===leader.factionId&&p.status==="active"&&(p.role==="新任盟主"||p.role==="勢力之主"||p.role==="義軍盟主"));
  assert.ok(successor);
  assert.equal(successor.generation,leader.generation+1);
  assert.deepEqual(successor.parentIds,[leader.id]);
- assert.ok(result.world.events.some(e=>e.title==="家族世代交替"));
+ assert.ok(result.world.events.some(e=>e.title==="世代承繼"));
 });
 
-test("player organization name follows its new generational leader",()=>{
+test("player militia name follows its new generational leader",()=>{
  const world=createWorld(1234);
- const leader={id:"player-old-leader",name:"舊任領導",age:77,factionId:"player",familyId:"family-player",generation:1,parentIds:[],role:"組織領導者",combat:55,intelligence:60,leadership:60,charisma:60,management:60,loyalty:100,health:100,status:"active"};
+ const leader={id:"player-old-leader",name:"舊任盟主",age:77,factionId:"player",familyId:"family-player",generation:1,parentIds:[],role:"義軍盟主",combat:55,intelligence:60,leadership:60,charisma:60,management:60,loyalty:100,health:100,status:"active"};
  world.player={organizationName:"世代測試",leaderName:leader.name,startDistrictId:world.districts[0].id};
  world.playerStats=initialPlayerStats();
- world.factions.push({id:"player",name:"世代測試",archetype:"玩家",description:"測試",strength:30,founded:2026,isMajor:false,cohesion:70,treasury:120});
+ world.factions.push({id:"player",name:"世代測試",archetype:"玩家",description:"測試",strength:30,founded:154,isMajor:false,cohesion:70,treasury:120});
  world.people.push(leader);world.day=364;
  const result=advanceDay(world);
  assert.notEqual(result.world.player.leaderName,leader.name);
- assert.equal(result.world.player.leaderName,result.world.people.find(p=>p.factionId==="player"&&p.status==="active"&&p.role.includes("領導者")).name);
+ assert.equal(result.world.player.leaderName,result.world.people.find(p=>p.factionId==="player"&&p.status==="active"&&(p.role==="新任盟主"||p.role==="勢力之主"||p.role==="義軍盟主")).name);
 });
 
 test("save writes are serialized per slot and preserve request order", async () => {
