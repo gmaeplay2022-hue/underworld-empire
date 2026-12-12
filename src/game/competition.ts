@@ -1,7 +1,7 @@
 import type { District, Faction, WorldState } from "./world";
 
-export type OrganizationTier = "地方小組織" | "地方勢力" | "區域勢力" | "跨縣市勢力" | "大型組織";
-const tiers: OrganizationTier[] = ["地方小組織","地方勢力","區域勢力","跨縣市勢力","大型組織"];
+export type OrganizationTier = "一寨之主" | "鄉里豪強" | "州府勢力" | "跨州聯盟" | "天下諸侯";
+const tiers: OrganizationTier[] = ["一寨之主","鄉里豪強","州府勢力","跨州聯盟","天下諸侯"];
 
 export function getOrganizationTier(world: WorldState, factionId: string): OrganizationTier {
   const owned = world.districts.filter(d => d.controllerId === factionId);
@@ -17,7 +17,7 @@ export function getOrganizationTier(world: WorldState, factionId: string): Organ
 }
 
 export function tierCapacity(tier: OrganizationTier): number {
-  return ({ "地方小組織": 1, "地方勢力": 2, "區域勢力": 4, "跨縣市勢力": 7, "大型組織": 12 })[tier];
+  return ({ "一寨之主": 1, "鄉里豪強": 2, "州府勢力": 4, "跨州聯盟": 7, "天下諸侯": 12 })[tier];
 }
 
 function clamp(value:number){return Math.max(0,Math.min(100,Math.round(value)));}
@@ -56,11 +56,11 @@ export function settleTerritoryCompetition(world:WorldState, districts:District[
     const influence=d.influences[leader.f.id]??0;
     const eligible=leader.f.id!==currentId && influence>= (currentId?72:60) && margin>=12 && d.stability<=82;
     if(eligible) {
-      const previous=currentId?factions.find(f=>f.id===currentId)?.name??"原控制組織":"地方自治網絡";
+      const previous=currentId?factions.find(f=>f.id===currentId)?.name??"原據守勢力":"鄉里自治";
       d.controllerId=leader.f.id; d.status="controlled";
       d.influences[leader.f.id]=Math.max(influence,72);
       if(leader.f.id==="player") d.localSupport=clamp((d.localSupport??35)+4);
-      events.push({id:"competition-"+day+"-"+d.id,day,category:"territory",title:"地盤影響力與控制關係變動",description:leader.f.name+"在「"+d.name+"」的地方支持與影響力超越原有控制方（"+previous+"），主要管理權發生變化。"});
+      events.push({id:"competition-"+day+"-"+d.id,day,category:"territory",title:"城池易主，旗號更換",description:leader.f.name+"在「"+d.name+"」的民心與聲勢超越原據守方（"+previous+"），城池關防就此易主。"});
     }
     if(d.controllerId==="player") {
       const support=d.localSupport??35;
