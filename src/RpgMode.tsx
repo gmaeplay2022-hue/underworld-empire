@@ -26,7 +26,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    setEnemy({x:ex,y:ey,hp});setPending("");setSel(false);
    setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌！":k+"命中傷害"+dmg+"，敵人生命"+hp);
    if(hp>0)enemyTurn();return}
-  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)){setHero({...hero,x,y});setActed(true);setMsg("移動完成，選取敵人再決定技能施放");setSel(false)}
+  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setActed(true);setMsg("移動完成，選取敵人再決定技能施放");setSel(false)}
  }
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});if(dist(enemy,hero)<=1)setHero(h=>({...h,hp:Math.max(0,h.hp-10)}));setTurn(t=>t+1);setActed(false);setOrigin({x:hero.x,y:hero.y});setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
  return <main className="shell"><section className="panel">
