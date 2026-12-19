@@ -64,14 +64,10 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const bar=(v:number,m:number,c:string)=><div style={{background:"#333",height:14,width:260,maxWidth:"80vw"}}><div style={{background:c,height:14,width:`${Math.max(0,v/m*100)}%`}}/></div>;
  return <main className="shell"><section className="panel">
  <div className="kicker">《破軍行》第一章・斷刀覺醒</div>
- <p>陳破軍 Lv{hero.level}｜經驗 {hero.exp}/{hero.level*50}｜攻擊 {hero.atk} 防禦 {hero.def}｜金創藥 {hero.potion}</p>
- <p>生命 {hero.hp}/{hero.maxHp}</p>{bar(hero.hp,hero.maxHp,"#c33")}
- <p>內力 {hero.mp}/{hero.maxMp}</p>{bar(hero.mp,hero.maxMp,"#36c")}
  <div className="game-wrap">
  <div className="hud">陳破軍 Lv{hero.level}<div className="bar"><div className="hp" style={{width:`${hero.hp/hero.maxHp*100}%`}}/></div>生命 {hero.hp}/{hero.maxHp}<div className="bar"><div className="mp" style={{width:`${hero.mp/hero.maxMp*100}%`}}/></div>內力 {hero.mp}/{hero.maxMp}</div>
  <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  <canvas ref={ref} width={640} height={480} style={{maxWidth:"100%",height:"auto"}}/>
- <div>{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  {panel==="地圖"&&<p>員山村（目前）→青石鎮→洛陽擂台→唐門蜀道→少林寺→血衣樓→京城皇宮</p>}
  {panel==="任務"&&<p>{hero.stage===0?"找母親說話":hero.stage===1?"找村長":hero.stage===2?"挑戰村東山賊頭目":"第一章完成，準備下山"}</p>}
  {panel==="背包"&&<p>斷刀、半塊兵符、金創藥 x{hero.potion}</p>}
@@ -87,12 +83,6 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  {battle&&<><p>{battle.name} 生命 {battle.hp}/{battle.max}</p>{bar(battle.hp,battle.max,"#c33")}
  <div><button onClick={()=>act("atk")}>劈砍</button><button onClick={()=>act("skill")}>破軍斬（內力10）</button>
  <button onClick={()=>act("chain")}>鐵鏈飛斬（內力12）</button><button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button><button onClick={()=>act("defend")}>防禦</button><button onClick={()=>act("flee")}>逃跑</button></div></>}
- {!battle&&<div>
-  <button onPointerDown={hold("arrowup")} onPointerUp={hold("arrowup")} onPointerLeave={hold("arrowup")}>↑</button><br/>
-  <button onPointerDown={hold("arrowleft")} onPointerUp={hold("arrowleft")} onPointerLeave={hold("arrowleft")}>←</button>
-  <button onClick={talk}>對話</button>
-  <button onPointerDown={hold("arrowright")} onPointerUp={hold("arrowright")} onPointerLeave={hold("arrowright")}>→</button><br/>
-  <button onPointerDown={hold("arrowdown")} onPointerUp={hold("arrowdown")} onPointerLeave={hold("arrowdown")}>↓</button></div>}
  <button onClick={()=>{localStorage.removeItem("pojun");save(init);setBattle(null);setMsg("重新開始：陳破軍，去找母親。")}}>重新開始</button>
  <button onClick={onBack}>返回首頁</button>
  </section></main>}
