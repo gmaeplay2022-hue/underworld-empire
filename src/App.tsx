@@ -6,7 +6,7 @@ import {aluoImg} from "./aluo";
 import {mechaImg} from "./mecha";
 import {fusionGif} from "./fusion";
 export default function App(){
- const [mode,setMode]=useState<"home"|"rpg">(()=>localStorage.getItem("mode")==="rpg"?"rpg":"home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
+ const [mode,setMode]=useState<"home"|"rpg">("home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
  if(mode==="rpg")return <RpgMode onBack={()=>setMode("home")}/>;
  let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{}
  return <main className="shell"><section className="panel">
