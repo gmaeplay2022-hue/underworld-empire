@@ -35,7 +35,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  }
  localStorage.setItem("autosave",JSON.stringify({level,turn,hero,aluo,enemy,energy,transformed}));
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});if(dist(enemy,hero)<=1)setHero(h=>({...h,hp:Math.max(0,h.hp-10)}));setTurn(t=>t+1);setActed(false);setAluoMoved(false);setAluoOrigin({x:aluo.x,y:aluo.y});setOrigin({x:hero.x,y:hero.y});setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
- const talkLines:[string,string][]=[["","雨夜，現代都市霓虹閃爍，獸甲突然失控衝上街道，市民驚慌逃散。"],["","陳破軍逆著人群衝進危險區救人，他父親是獸甲工程師，多年前失蹤，只留下腰間一枚吊墜。"],["","危急時刻吊墜發光，父親藏在裡面的狂虎核心甦醒，白虎機甲現身保護他，血衣集團鬣狗甲也盯上了這枚核心。"],["陳破軍","吊墜在發光…這是父親留下的？"],["狂虎","破軍，我是狂虎，獸魂覺醒，我來保護你！"],["陳破軍","狂虎…我還不會用你的力量，怎麼戰鬥？"],["狂虎","別怕，跟著我的節奏，先擋住他！"],["鬣狗甲","核心交出來！"],["陳破軍","想搶核心，先過我這關！"]];
+ const talkLines:[string,string][]=[["","雨夜，現代都市霓虹閃爍，獸甲突然失控衝上街道，市民驚慌逃散。"],["","陳破軍逆著人群衝進危險區救人，他父親是獸甲工程師，多年前失蹤，只留下腰間一枚吊墜。"],["","危急時刻吊墜發光，裡面沉睡的力量甦醒，白虎機甲現身保護他，血衣集團鬣狗甲也盯上了他腰間的吊墜。"],["陳破軍","吊墜在發光…這是父親留下的？"],["狂虎","破軍，我是狂虎，獸魂覺醒，我來保護你！"],["陳破軍","狂虎…我還不會用你的力量，怎麼戰鬥？"],["狂虎","別怕，跟著我的節奏，先擋住他！"],["鬣狗甲","核心交出來！"],["陳破軍","核心？什麼核心？我身上只有父親留下的吊墜，誰都別想搶！"]];
  const speaker=talk<talkLines.length?talkLines[talk][0]:"";
  const rightImg=talk>=7?hyenaImg:kuangTalkImg;
  const rightName=talk>=7?"鬣狗甲":"狂虎";
