@@ -8,10 +8,10 @@ import {fusionGif} from "./fusion";
 export default function RpgMode({onBack}:{onBack:()=>void}){
  const [hero,setHero]=useState({x:1,y:4,hp:120});const [enemy,setEnemy]=useState({x:6,y:1,hp:90});
  const [sel,setSel]=useState(false);const [msg,setMsg]=useState("關卡1都市覺醒：獸甲失控，點陳破軍移動，藍格移動、紅格攻擊鬣狗甲。");
- const [turn,setTurn]=useState(1);const [level,setLevel]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(30);const [aluo,setAluo]=useState({x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);
+ const [turn,setTurn]=useState(1);const [level,setLevel]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(30);const [aluo,setAluo]=useState({x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);const [ask,setAsk]=useState("");
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
-  if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAluoMoved(true);setMsg("阿蘿行動決定：第一段：選技能或待機？第二段確認結束才灰暗");return}
+  if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAsk("阿蘿");setMsg("阿蘿行動決定：第一段：選技能或待機？第二段確認結束才灰暗");return}
   if(x===enemy.x&&y===enemy.y&&enemy.hp>0){
    if(!pending){setMsg("已選取敵人鬣狗甲，請選技能再決定施放");return}
    const k=pending;const d=dist(hero,enemy);const straight=hero.x===enemy.x||hero.y===enemy.y;
@@ -27,7 +27,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    setEnemy({x:ex,y:ey,hp});setPending("");setSel(false);
    setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌！":k+"命中傷害"+dmg+"，敵人生命"+hp);
    if(hp>0)enemyTurn();return}
-  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setActed(true);setMsg("陳破軍行動決定：第一段：選技能或待機？第二段確認結束才灰暗");setSel(false)}
+  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setAsk("陳破軍");setMsg("陳破軍行動決定：第一段：選技能或待機？第二段確認結束才灰暗");setSel(false)}
  }
  localStorage.setItem("autosave",JSON.stringify({level,turn,hero,aluo,enemy,energy,transformed}));
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});if(dist(enemy,hero)<=1)setHero(h=>({...h,hp:Math.max(0,h.hp-10)}));setTurn(t=>t+1);setActed(false);setAluoMoved(false);setAluoOrigin({x:aluo.x,y:aluo.y});setOrigin({x:hero.x,y:hero.y});setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
@@ -43,6 +43,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   </div>})}</div>
  {enemy.hp<=0&&<div className="fusion-overlay"><div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button className="primary" onClick={()=>{setLevel(2);setEnemy({x:6,y:1,hp:120});setHero({x:1,y:4,hp:120});setOrigin({x:1,y:4});setTurn(1);setEnergy(30);setTransformed(false);setMsg("關卡2霓虹客棧：鼠甲小兵、鴉甲小兵、狼甲追兵BOSS共3位敵人，擊退全部")}}>進入關卡2・霓虹客棧</button> <button onClick={onBack}>返回首頁</button></div></div>}
  {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"){if(!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setMsg("獸魂爆發變身狂虎型態，不需選敵人")}else{setPending(k);setMsg("已選取敵人，決定施放"+k+"：點敵人施放，或選其他技能取消")}}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
+ {ask&&<div className="fusion-overlay"><div className="tab-panel"><h2>{ask}行動選擇</h2><p>第一段選技能或待機，第二段確認結束才灰暗。</p><button className="primary" onClick={()=>setAsk("")}>選技能</button> <button onClick={()=>{if(ask==="陳破軍")setActed(true);else setAluoMoved(true);setAsk("");setMsg(ask+"待機，行動結束灰暗")}}>待機結束</button> <button onClick={()=>setAsk("")}>取消</button></div></div>}
  {fusion&&<div className="fusion-overlay"><img src={fusionGif} alt="合體動畫"/></div>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量{energy}/30</div>
  <div className="slg-skills">{(aluoSel?["兔跳踢","雷達掃描","月光治療","兔甲變身"]:["虎爪擊","獸魂斬","虎尾鏈","獸魂爆發"]).map(k=><button key={k} onClick={()=>setSkill(k)}>{k}</button>)}</div></div>
