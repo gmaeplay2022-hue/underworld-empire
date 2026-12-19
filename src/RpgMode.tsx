@@ -60,15 +60,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   const loop=()=>{frame++;const k=keys.current;
    if(!battle){const dx=(k.arrowright||k.d?3:0)-(k.arrowleft||k.a?3:0),dy=(k.arrowdown||k.s?3:0)-(k.arrowup||k.w?3:0);
     if(dx||dy){if(!hit(p.x+dx,p.y))p.x+=dx;if(!hit(p.x,p.y+dy))p.y+=dy}}
-   const grad=x.createLinearGradient(0,0,0,480);grad.addColorStop(0,"#8aa06a");grad.addColorStop(1,"#5f7a4a");x.fillStyle=grad;x.fillRect(0,0,640,480);
-   x.fillStyle="rgba(40,60,40,.18)";for(let i=0;i<40;i++){x.beginPath();x.ellipse((i*97)%640,(i*61)%430,26,9,0,0,7);x.fill()}
-   x.fillStyle="#c9b183";x.fillRect(0,215,640,55);x.fillRect(295,0,55,480);
-   x.fillStyle="#5b8db8";x.fillRect(0,430,640,50);
-   houses.forEach(h=>{x.fillStyle="#e6d7b8";x.fillRect(h.x,h.y,h.w,h.h);x.strokeStyle="#8a6d45";x.strokeRect(h.x,h.y,h.w,h.h);x.fillStyle="#4a3a2e";x.beginPath();x.moveTo(h.x-8,h.y);x.lineTo(h.x+h.w/2,h.y-32);x.lineTo(h.x+h.w+8,h.y);x.fill();
-    x.fillStyle="#4a3220";x.fillRect(h.x+h.w/2-12,h.y+h.h-36,24,36);x.fillStyle="#ffd98a";x.fillRect(h.x+14,h.y+22,18,18);x.fillRect(h.x+h.w-32,h.y+22,18,18);
-    x.fillStyle="#c33";x.beginPath();x.arc(h.x+h.w/2-22,h.y+8,6,0,7);x.arc(h.x+h.w/2+22,h.y+8,6,0,7);x.fill()});
-   [[30,180],[600,180],[30,400],[600,400],[200,40],[440,420]].forEach(([tx,ty])=>{x.fillStyle="#5a3d22";x.fillRect(tx-4,ty,8,24);x.fillStyle="#2f6b2f";x.beginPath();x.arc(tx,ty-14,24,0,7);x.fill()});
-   x.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<8;i++)x.fillRect(40+i*75,448+((frame+i*13)%10),34,3);
+   x.clearRect(0,0,640,480);
    const scenes=["員山村","青石鎮客棧","洛陽擂台","唐門蜀道","少林寺","血衣樓","京城皇宮"];
    const si=Math.min(6,Math.max(0,hero.stage-2));
    x.fillStyle="rgba(20,12,8,.72)";x.fillRect(240,8,160,34);x.strokeStyle="#b98a3e";x.strokeRect(240,8,160,34);
