@@ -1,4 +1,5 @@
 import {scenes} from "./scenes";
+import {heroImg} from "./hero";
 import { useEffect, useRef, useState } from "react";
 type Hero={level:number,exp:number,hp:number,maxHp:number,mp:number,maxMp:number,atk:number,def:number,potion:number,stage:number};
 const init:Hero={level:1,exp:0,hp:120,maxHp:120,mp:30,maxMp:30,atk:18,def:6,potion:3,stage:0};
@@ -67,9 +68,12 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    x.fillStyle="#ffe9bb";x.font="bold 18px sans-serif";x.textAlign="center";x.fillText(scenes[si],320,31);
    if(si>=1){x.fillStyle="rgba(60,30,20,.25)";x.fillRect(0,0,640,480)}
    if(battle){x.fillStyle="rgba(20,10,10,.88)";x.fillRect(0,0,640,480);
-    person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
+    const hi2=(window as any).__heroImg;if(hi2&&hi2.complete)x.drawImage(hi2,80,150,140,210);else person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
-   else{npcs.forEach((n,i)=>person(n.x+Math.sin(frame/40+i*2)*12,n.y,n.c,n.n));person(p.x,p.y,"#333","陳破軍")}
+   else{npcs.forEach((n,i)=>person(n.x+Math.sin(frame/40+i*2)*12,n.y,n.c,n.n));
+    const hi=(window as any).__heroImg||((window as any).__heroImg=new Image(),(window as any).__heroImg.src=heroImg,(window as any).__heroImg);
+    if(hi.complete)x.drawImage(hi,p.x-28,p.y-64+Math.sin(frame/6)*2,56,84);else person(p.x,p.y,"#333","陳破軍");
+    x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText("陳破軍",p.x,p.y-70)}
    raf=requestAnimationFrame(loop)};
   loop();return()=>{cancelAnimationFrame(raf);removeEventListener("keydown",kd);removeEventListener("keyup",ku)}});
  const hold=(key:string)=>(e:any)=>{e.preventDefault();keys.current[key]=e.type==="pointerdown"?1:0};
