@@ -453,3 +453,10 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .tab-panel p{font-size:20px;line-height:1.7}
 .tab-panel h2{display:inline-block;background:linear-gradient(90deg,#0b2a4d,#123f6e);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,4% 50%);padding:8px 36px}
 .tab-panel p{font-size:20px;line-height:1.7}
+
+.talk-panel{width:min(980px,94vw);height:min(82dvh,760px);display:flex;flex-direction:column;box-sizing:border-box}
+.talk-stage{flex:1;min-height:0;display:flex;gap:12px;align-items:flex-end;justify-content:space-between}
+.talk-img{width:32%;height:100%;object-fit:contain;object-position:bottom}
+.talk-panel h2{flex:none}
+.talk-panel p{flex:none;min-height:64px;box-sizing:border-box}
+.talk-panel button{flex:none;align-self:flex-start}
