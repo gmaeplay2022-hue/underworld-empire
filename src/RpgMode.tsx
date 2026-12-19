@@ -20,7 +20,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><img src={mechaImg}/><span>鬣狗甲 {enemy.hp}</span></div>}
   </div>})}</div>
  {enemy.hp<=0&&<div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button onClick={onBack}>返回首頁</button></div>}
- {fusion&&<img src={fusionGif} className="codex-fusion" alt="合體動畫"/>}
+ {fusion&&<div className="fusion-overlay"><img src={fusionGif} alt="合體動畫"/></div>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量30/30</div>
  <div className="slg-skills"><button onClick={()=>setSel(true)}>虎爪擊</button><button onClick={()=>setMsg("獸魂斬直線2格")}>獸魂斬</button><button onClick={()=>setMsg("虎尾鏈擊拉敵人")}>虎尾鏈</button><button onClick={()=>{if(transformed)return;setFusion(true);setTransformed(true);setMsg("獸魂爆發合體，之後以狂虎型態戰鬥");setTimeout(()=>setFusion(false),10000)}}>獸魂爆發</button></div></div>
  </section></main>}
