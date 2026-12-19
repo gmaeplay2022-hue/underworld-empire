@@ -45,5 +45,5 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"){if(!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setMsg("獸魂爆發變身狂虎型態，不需選敵人")}else{setPending(k);setMsg("已選取敵人，決定施放"+k+"：點敵人施放，或選其他技能取消")}}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
  {fusion&&<div className="fusion-overlay"><img src={fusionGif} alt="合體動畫"/></div>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量{energy}/30</div>
- <div className="slg-skills">{["虎爪擊","獸魂斬","虎尾鏈","獸魂爆發"].map(k=><button key={k} onClick={()=>setSkill(k)}>{k}</button>)}</div></div>
+ <div className="slg-skills">{(aluoSel?["兔跳踢","雷達掃描","月光治療","兔甲變身"]:["虎爪擊","獸魂斬","虎尾鏈","獸魂爆發"]).map(k=><button key={k} onClick={()=>setSkill(k)}>{k}</button>)}</div></div>
  </section></main>}
