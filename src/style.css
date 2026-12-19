@@ -460,3 +460,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-panel h2{flex:none}
 .talk-panel p{flex:none;min-height:64px;box-sizing:border-box}
 .talk-panel button{flex:none;align-self:flex-start}
+.fusion-overlay .talk-panel .talk-img{width:32%;border:none;border-radius:0}
