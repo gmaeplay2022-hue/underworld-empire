@@ -7,10 +7,10 @@ function startedWorld(){
  const world=createWorld(20261122);
  const district=world.districts.find(d=>d.status!=="controlled");
  district.controllerId="player";district.status="controlled";district.influences.player=82;
- world.player={organizationName:"測試組織",leaderName:"測試領導者",startDistrictId:district.id};
+ world.player={organizationName:"測試義軍",leaderName:"測試盟主",startDistrictId:district.id};
  world.playerStats=initialPlayerStats();
- world.factions.push({id:"player",name:"測試組織",archetype:"玩家組織",description:"測試",strength:60,founded:2026,isMajor:false,cohesion:70,treasury:120});
- world.people.push({id:"player-leader",name:"測試領導者",age:29,factionId:"player",role:"組織領導者",combat:65,intelligence:75,leadership:80,charisma:70,management:75,loyalty:100,health:100,status:"active"});
+ world.factions.push({id:"player",name:"測試義軍",archetype:"玩家義軍",description:"測試",strength:60,founded:154,isMajor:false,cohesion:70,treasury:120});
+ world.people.push({id:"player-leader",name:"測試盟主",age:26,factionId:"player",role:"義軍盟主",combat:65,intelligence:75,leadership:80,charisma:70,management:75,loyalty:100,health:100,status:"active"});
  world.relationships=world.factions.filter(f=>f.id!=="player").map(f=>({fromFactionId:"player",toFactionId:f.id,score:0,status:"neutral"}));
  return world;
 }
@@ -21,7 +21,7 @@ test("new worlds include generated leaders and diplomacy links",()=>{
  for(const faction of world.factions){
   const roster=world.people.filter(person=>person.factionId===faction.id);
   assert.ok(roster.length>=6, faction.name+" should have a complete character roster");
-  assert.ok(roster.some(person=>person.role==="領導者"), faction.name+" should have a generated leader");
+  assert.ok(roster.some(person=>person.role==="勢力之主"), faction.name+" should have a generated leader");
  }
  assert.ok(world.relationships.length>0);
  assert.equal(world.events[0].day,1);
@@ -57,7 +57,7 @@ test("abstract territory disputes always charge the declared coordination cost",
  const world=startedWorld();const target=world.districts.find(d=>d.controllerId&&d.controllerId!=="player");
  const result=resolveDispute(world,target.id);
  assert.equal(result.world.playerStats.cash,85);
- assert.ok(result.message.includes("協調"));
+ assert.ok(result.message.includes("周旋"));
 });
 
 test("weekly community events present choices and resolve exactly once",()=>{
@@ -98,23 +98,23 @@ test("local members can be recruited only after district reform",()=>{
  const before=reformed.people.filter(p=>p.factionId==="player").length;
  const result=recruitLocalMembers(reformed,district.id);
  assert.ok(result.world.people.filter(p=>p.factionId==="player").length>before);
- assert.ok(result.world.people.some(p=>p.role==="地方成員"));
+ assert.ok(result.world.people.some(p=>p.role==="鄉勇義士"));
  assert.equal(result.world.playerStats.cash,92);
 });
 
 test("district staff assignments are exclusive and limited to one manager plus two deputies",()=>{
  const world=startedWorld();const first=world.districts.find(d=>d.controllerId==="player");const second=world.districts.find(d=>d.id!==first.id&&d.controllerId===null);second.controllerId="player";second.status="controlled";second.influences.player=70;
- world.people.push({id:"cadre-a",name:"幹部甲",age:35,factionId:"player",role:"核心幹部",combat:50,intelligence:60,leadership:80,charisma:55,management:90,loyalty:90,health:100,status:"active"});
- world.people.push({id:"cadre-b",name:"幹部乙",age:34,factionId:"player",role:"核心幹部",combat:50,intelligence:60,leadership:60,charisma:55,management:70,loyalty:80,health:100,status:"active"});
- world.people.push({id:"cadre-c",name:"幹部丙",age:33,factionId:"player",role:"核心幹部",combat:50,intelligence:60,leadership:60,charisma:55,management:65,loyalty:80,health:100,status:"active"});
+ world.people.push({id:"cadre-a",name:"英傑甲",age:35,factionId:"player",role:"核心英傑",combat:50,intelligence:60,leadership:80,charisma:55,management:90,loyalty:90,health:100,status:"active"});
+ world.people.push({id:"cadre-b",name:"英傑乙",age:34,factionId:"player",role:"核心英傑",combat:50,intelligence:60,leadership:60,charisma:55,management:70,loyalty:80,health:100,status:"active"});
+ world.people.push({id:"cadre-c",name:"英傑丙",age:33,factionId:"player",role:"核心英傑",combat:50,intelligence:60,leadership:60,charisma:55,management:65,loyalty:80,health:100,status:"active"});
  let result=assignDistrictStaff(world,first.id,"cadre-a","manager");assert.equal(result.world.districts.find(d=>d.id===first.id).managerPersonId,"cadre-a");
  result=assignDistrictStaff(result.world,first.id,"cadre-b","deputy");result=assignDistrictStaff(result.world,first.id,"cadre-c","deputy");
  assert.equal(result.world.districts.find(d=>d.id===first.id).deputyPersonIds.length,2);
- const duplicate=assignDistrictStaff(result.world,second.id,"cadre-a","manager");assert.match(duplicate.message,/已派駐/);
+ const duplicate=assignDistrictStaff(result.world,second.id,"cadre-a","manager");assert.match(duplicate.message,/已鎮守/);
 });
 test("district staff management and leadership improve daily income and stability",()=>{
  const world=startedWorld();const district=world.districts.find(d=>d.controllerId==="player");
- world.people.push({id:"manager-bonus",name:"管理幹部",age:35,factionId:"player",role:"核心幹部",combat:50,intelligence:60,leadership:80,charisma:55,management:90,loyalty:90,health:100,status:"active"});
+ world.people.push({id:"manager-bonus",name:"政務英傑",age:35,factionId:"player",role:"核心英傑",combat:50,intelligence:60,leadership:80,charisma:55,management:90,loyalty:90,health:100,status:"active"});
  const assigned=assignDistrictStaff(world,district.id,"manager-bonus","manager").world;
  const beforeCash=assigned.playerStats.cash;const beforeStability=district.stability;
  const result=advanceDay(assigned);
@@ -147,10 +147,10 @@ import { getOrganizationTier, settleTerritoryCompetition, tierCapacity } from ".
 
 test("organization tiers rise with controlled mature territories and roster",()=>{
  const world=startedWorld();const faction=world.factions.find(f=>f.id==="player");
- const tiers=["地方小組織","地方勢力","區域勢力","跨縣市勢力","大型組織"];
+ const tiers=["一寨之主","鄉里豪強","州府勢力","跨州聯盟","天下諸侯"];
  const initialTier=getOrganizationTier(world,"player");
  for(const d of world.districts.filter(d=>d.controllerId==="player")){d.reformProgress=4;d.reformStage="established";d.localSupport=90;d.managerPersonId="player-leader";}
- for(let i=0;i<12;i++)world.people.push({id:"tier-"+i,name:"成員"+i,age:30,factionId:"player",role:"核心幹部",combat:50,intelligence:60,leadership:60,charisma:60,management:70,loyalty:85,health:100,status:"active"});
+ for(let i=0;i<12;i++)world.people.push({id:"tier-"+i,name:"成員"+i,age:30,factionId:"player",role:"核心英傑",combat:50,intelligence:60,leadership:60,charisma:60,management:70,loyalty:85,health:100,status:"active"});
  faction.treasury=500;
  const upgradedTier=getOrganizationTier(world,"player");
  assert.ok(tiers.indexOf(upgradedTier)>tiers.indexOf(initialTier), `expected tier growth from ${initialTier} to ${upgradedTier}`);
@@ -164,11 +164,11 @@ test("weekly territory competition can transfer control using influence and loca
  district.influences.player=100;district.localSupport=95;district.stability=50;
  const settled=settleTerritoryCompetition(world,world.districts,world.factions,7);
  assert.equal(settled.districts.find(d=>d.id===district.id).controllerId,"player");
- assert.ok(settled.events.some(e=>e.title==="地盤影響力與控制關係變動"));
+ assert.ok(settled.events.some(e=>e.title==="城池易主，旗號更換"));
 });
 
 
-test("new worlds use 66 territories across 22 counties and generate six core character attributes",()=>{
+test("new worlds use 66 cities across 22 prefectures and generate six core character attributes",()=>{
  const world=createWorld(20261123);
  assert.equal(world.counties.length,22);
  assert.equal(world.districts.length,66);
@@ -177,10 +177,10 @@ test("new worlds use 66 territories across 22 counties and generate six core cha
 
 test("player can form a squad from unassigned members",()=>{
  const world=startedWorld();
- world.people.push({id:"squad-member-a",name:"隊員甲",age:27,factionId:"player",familyId:"f-a",generation:1,parentIds:[],role:"地方成員",combat:50,intelligence:50,leadership:55,charisma:50,management:50,prestige:70,loyalty:80,health:100,status:"active"});
- world.people.push({id:"squad-member-b",name:"隊員乙",age:29,factionId:"player",familyId:"f-b",generation:1,parentIds:[],role:"地方成員",combat:55,intelligence:55,leadership:60,charisma:50,management:50,prestige:65,loyalty:90,health:100,status:"active"});
- const result=createSquad(world,"新豐小隊");
+ world.people.push({id:"squad-member-a",name:"隊員甲",age:27,factionId:"player",familyId:"f-a",generation:1,parentIds:[],role:"鄉勇義士",combat:50,intelligence:50,leadership:55,charisma:50,management:50,prestige:70,loyalty:80,health:100,status:"active"});
+ world.people.push({id:"squad-member-b",name:"隊員乙",age:29,factionId:"player",familyId:"f-b",generation:1,parentIds:[],role:"鄉勇義士",combat:55,intelligence:55,leadership:60,charisma:50,management:50,prestige:65,loyalty:90,health:100,status:"active"});
+ const result=createSquad(world,"青石營");
  assert.equal(result.world.squads.length,1);
- assert.equal(result.world.squads[0].name,"新豐小隊");
+ assert.equal(result.world.squads[0].name,"青石營");
  assert.ok(result.world.squads[0].memberPersonIds.length>=2);
 });

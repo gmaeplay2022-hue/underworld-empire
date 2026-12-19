@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { COUNTY_DEFINITIONS, INITIAL_DISTRICT_COUNT, createWorld, countWorld } from "../src/game/world.ts";
 
-test("the fixed virtual Taiwan contains 22 counties and exactly 66 districts", () => {
+test("the fictional Daheng dynasty contains 22 prefectures and exactly 66 cities", () => {
   assert.equal(COUNTY_DEFINITIONS.length, 22);
   assert.equal(INITIAL_DISTRICT_COUNT, 66);
   assert.equal(COUNTY_DEFINITIONS.reduce((sum, county) => sum + county.districts, 0), 66);
@@ -42,27 +42,28 @@ test("each district has at most one controller and a separate influence map", ()
   }
 });
 
-test("V1.1 generates the approved eight faction archetypes and complete character rosters", () => {
+test("Ancient world generates the eight faction archetypes and complete character rosters", () => {
   const world = createWorld(20261122);
   const major = world.factions.filter(faction => faction.isMajor);
   const counts = major.reduce((result, faction) => {
     result[faction.archetype] = (result[faction.archetype] ?? 0) + 1;
     return result;
   }, {});
-  assert.equal(counts["地方組織"], 2);
-  assert.equal(counts["商業勢力"], 1);
-  assert.equal(counts["地方派系"], 1);
-  assert.equal(counts["產業勢力"], 1);
-  assert.equal(counts["地下勢力"], 2);
-  assert.equal(counts["外來勢力"], 1);
+  assert.equal(counts["藩鎮節度"], 2);
+  assert.equal(counts["商幫盟會"], 1);
+  assert.equal(counts["世家門閥"], 1);
+  assert.equal(counts["義軍聯盟"], 1);
+  assert.equal(counts["書院清流"], 1);
+  assert.equal(counts["武林門派"], 1);
+  assert.equal(counts["邊軍世家"], 1);
   for (const faction of major) {
-    assert.ok(world.people.some(person => person.factionId === faction.id && person.role === "領導者"));
-    assert.ok(world.people.filter(person => person.factionId === faction.id && person.role === "核心幹部").length >= 2);
-    assert.ok(world.people.filter(person => person.factionId === faction.id && person.role === "重要成員").length >= 3);
+    assert.ok(world.people.some(person => person.factionId === faction.id && person.role === "勢力之主"));
+    assert.ok(world.people.filter(person => person.factionId === faction.id && person.role === "核心英傑").length >= 2);
+    assert.ok(world.people.filter(person => person.factionId === faction.id && person.role === "帳下英傑").length >= 3);
     assert.ok(faction.headquartersCountyId);
   }
-  assert.ok(["商業競逐型","地方派系型","產業發展型","權力競爭型","外來勢力型"].includes(world.worldTendency));
-  assert.equal(world.generatorVersion, "1.3.0");
+  assert.ok(["藩鎮割據型","世家爭衡型","商路競逐型","武林結盟型","義軍四起型"].includes(world.worldTendency));
+  assert.equal(world.generatorVersion, "2.0.0");
   for (const person of world.people) {
     for (const key of ["combat","intelligence","leadership","charisma","management","prestige","loyalty"]) {
       assert.ok(Number.isInteger(person[key]) && person[key] >= 0 && person[key] <= 100, `${key} must be 0-100`);
@@ -70,7 +71,7 @@ test("V1.1 generates the approved eight faction archetypes and complete characte
   }
 });
 
-test("V1.1 preserves balanced territory counts and places active major factions at their headquarters", () => {
+test("Ancient world preserves balanced territory counts and places active major factions at their headquarters", () => {
   const world = createWorld(20261122);
   const counts = countWorld(world);
   assert.equal(counts.controlled, 36);
@@ -83,10 +84,10 @@ test("V1.1 preserves balanced territory counts and places active major factions 
   }
 });
 
-test("V1.1 generates independent local and institutional key figures", () => {
+test("Ancient world generates wandering talents and court figures", () => {
   const world = createWorld(20261122);
-  assert.equal(world.people.filter(person => person.role === "地方關鍵人物").length, 6);
-  for (const role of ["政治人物","行政人物","執法人員","司法人物"]) {
+  assert.equal(world.people.filter(person => person.role === "在野賢才").length, 6);
+  for (const role of ["朝廷命官","州府長史","邊關守將","御史言官"]) {
     assert.equal(world.people.filter(person => person.role === role).length, 1);
   }
 });
