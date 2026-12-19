@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Hero={level:number,exp:number,hp:number,maxHp:number,mp:number,maxMp:number,atk:number,def:number,potion:number,stage:number};
 const init:Hero={level:1,exp:0,hp:120,maxHp:120,mp:30,maxMp:30,atk:18,def:6,potion:3,stage:0};
 const houses=[{x:60,y:60,w:110,h:80},{x:430,y:50,w:130,h:90},{x:90,y:320,w:120,h:85},{x:450,y:330,w:120,h:80}];
+const npcSets=[["母親","村長","山賊頭目"],["阿蘿","客棧掌櫃","錦衣衛追兵"],["擂台主持","唐門弟子","鐵掌幫主"],["老兵","機關師","唐門長老"],["方丈","武僧","銅人陣首領"],["阿蘿","殺手","血衣樓主"],["鎮北舊部","宰相","錦衣衛指揮使"]];
 const npcs=[{id:"mom",x:320,y:140,n:"母親",c:"#855"},{id:"chief",x:180,y:240,n:"村長",c:"#888"},{id:"bandit",x:500,y:230,n:"山賊頭目",c:"#622"}];
 const chapters=[
  {name:"第二章・青石鎮客棧",npc:"阿蘿",boss:"錦衣衛追兵",hp:150,atk:20,exp:90,talk:"阿蘿：「兵符借我看看！錦衣衛來了，先打退他們！」",intro:"陳破軍下山投宿青石鎮客棧，丐幫少女阿蘿盯上兵符。",clue:"阿蘿：「兵符是鎮北軍的！錦衣衛已經進鎮了。」",choice:"你決定護住阿蘿，錦衣衛破門夜襲！",ending:"阿蘿加入隊伍：「我陪你查冤案。」"},
@@ -76,7 +77,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
    else{npcs.forEach((n,i)=>{const nx=n.x+Math.sin(frame/40+i*2)*12;const im=(window as any)["__npc"+i]||((window as any)["__npc"+i]=new Image(),(window as any)["__npc"+i].src=npcImgs[i],(window as any)["__npc"+i]);
     if(im.complete){const hh=104,hw=hh*im.width/im.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(nx,n.y+18,hw/3,6,0,0,7);x.fill();x.shadowColor="rgba(255,220,150,.9)";x.shadowBlur=12;x.drawImage(im,nx-hw/2,n.y-hh+18,hw,hh);x.shadowBlur=0;
-    x.fillStyle="rgba(20,12,8,.85)";x.fillRect(nx-26,n.y-104,52,20);x.strokeStyle="#b98a3e";x.strokeRect(nx-26,n.y-104,52,20);x.fillStyle="#ffe9bb";x.font="bold 13px sans-serif";x.textAlign="center";x.fillText(n.n,nx,n.y-90)}else person(nx,n.y,n.c,n.n)});
+    x.fillStyle="rgba(20,12,8,.85)";x.fillRect(nx-26,n.y-104,52,20);x.strokeStyle="#b98a3e";x.strokeRect(nx-26,n.y-104,52,20);x.fillStyle="#ffe9bb";x.font="bold 13px sans-serif";x.textAlign="center";x.fillText(npcSets[Math.min(6,Math.max(0,hero.stage-2))][i],nx,n.y-90)}else person(nx,n.y,n.c,n.n)});
     const hi=(window as any).__heroImg||((window as any).__heroImg=new Image(),(window as any).__heroImg.src=heroImg,(window as any).__heroImg);
     if(hi.complete){const hh=124,hw=hh*hi.width/hi.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(p.x,p.y+18,hw/3,6,0,0,7);x.fill();x.shadowColor="rgba(255,220,150,.95)";x.shadowBlur=14;x.drawImage(hi,p.x-hw/2,p.y-hh+18+Math.sin(frame/6)*2,hw,hh);x.shadowBlur=0}else person(p.x,p.y,"#333","陳破軍");
     x.fillStyle="rgba(20,12,8,.85)";x.fillRect(p.x-30,p.y-132,60,20);x.strokeStyle="#e0a458";x.strokeRect(p.x-30,p.y-132,60,20);x.fillStyle="#ffe9bb";x.font="bold 13px sans-serif";x.textAlign="center";x.fillText("陳破軍",p.x,p.y-118)}
@@ -85,7 +86,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const hold=(key:string)=>(e:any)=>{e.preventDefault();keys.current[key]=e.type==="pointerdown"?1:0};
  const bar=(v:number,m:number,c:string)=><div style={{background:"#333",height:14,width:260,maxWidth:"80vw"}}><div style={{background:c,height:14,width:`${Math.max(0,v/m*100)}%`}}/></div>;
  return <main className="shell"><section className="panel">
- <div className="kicker">《破軍行》第一章・斷刀覺醒</div>
+ <div className="kicker">《破軍行》{["第一章・斷刀覺醒","第二章・青石鎮客棧","第三章・洛陽擂台","第四章・唐門蜀道","第五章・少林寺","第六章・血衣樓","第七章・京城皇宮"][Math.min(6,Math.max(0,hero.stage-2))]}</div>
  <div className="game-wrap" style={{backgroundImage:`url(${scenes[Math.min(6,Math.max(0,hero.stage-2))]})`,backgroundSize:"cover",backgroundPosition:"center"}}>
  <div className="hud">陳破軍 Lv{hero.level}<div className="bar"><div className="hp" style={{width:`${hero.hp/hero.maxHp*100}%`}}/></div>生命 {hero.hp}/{hero.maxHp}<div className="bar"><div className="mp" style={{width:`${hero.mp/hero.maxMp*100}%`}}/></div>內力 {hero.mp}/{hero.maxMp}</div>
  <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
