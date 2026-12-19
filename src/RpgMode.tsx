@@ -10,9 +10,10 @@ import {transformedImg} from "./transformed";
 import {aluoUnit} from "./aluoUnit";
 import {fusionGif} from "./fusion";
 export default function RpgMode({onBack}:{onBack:()=>void}){
- const [hero,setHero]=useState({x:1,y:4,hp:120});const [enemy,setEnemy]=useState({x:6,y:1,hp:90});
+ let saved:any=null;try{saved=JSON.parse(localStorage.getItem("autosave")||"null")}catch{}
+ const [hero,setHero]=useState(saved?.hero||{x:1,y:4,hp:120});const [enemy,setEnemy]=useState(saved?.enemy||{x:6,y:1,hp:90});
  const [sel,setSel]=useState(false);const [msg,setMsg]=useState("關卡1都市覺醒：獸甲失控，點陳破軍移動，藍格移動、紅格攻擊鬣狗甲。");
- const [turn,setTurn]=useState(1);const [level,setLevel]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(30);const [aluo,setAluo]=useState({x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);const [ask,setAsk]=useState("");const [talk,setTalk]=useState(0);const [learned,setLearned]=useState(false);const [midTalk,setMidTalk]=useState(-1);const [guard,setGuard]=useState(false);
+ const [turn,setTurn]=useState(saved?.turn||1);const [level,setLevel]=useState(saved?.level||1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState(saved?.hero?{x:saved.hero.x,y:saved.hero.y}:{x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(!!saved?.transformed);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(saved?.energy??30);const [aluo,setAluo]=useState(saved?.aluo||{x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);const [ask,setAsk]=useState("");const [talk,setTalk]=useState(saved?.talk??0);const [learned,setLearned]=useState(!!saved?.learned);const [midTalk,setMidTalk]=useState(-1);const [guard,setGuard]=useState(false);
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
   if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAsk("阿蘿");setMsg("阿蘿行動決定：第一段：選技能或待機？第二段確認結束才灰暗");return}
@@ -33,7 +34,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    if(hp>0)enemyTurn();return}
   if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setAsk("陳破軍");setMsg("陳破軍行動決定：第一段：選技能或待機？第二段確認結束才灰暗");setSel(false)}
  }
- localStorage.setItem("autosave",JSON.stringify({level,turn,hero,aluo,enemy,energy,transformed}));
+ localStorage.setItem("autosave",JSON.stringify({level,turn,hero,aluo,enemy,energy,transformed,talk,learned}));
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});if(dist(enemy,hero)<=1)setHero(h=>({...h,hp:Math.max(0,h.hp-(guard?5:10))}));setTurn(t=>t+1);setGuard(false);setActed(false);setAluoMoved(false);setAluoOrigin({x:aluo.x,y:aluo.y});setOrigin({x:hero.x,y:hero.y});setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
  const skillDesc:Record<string,string>={"拳擊":"1格・傷害12","格擋":"本回合敵人傷害減半","獸魂爆發":"與狂虎合體變身","虎爪擊":"1格・傷害25","獸魂斬":"直線2格・傷害35・能量10","虎尾鏈":"5格內敵人，尾鏈纏住拉到身邊・傷害20・能量12","兔跳踢":"1格・跳踢攻擊","雷達掃描":"標記敵人位置","月光治療":"回復我方生命","兔甲變身":"與跳跳合體"};
 const talkLines:[string,string][]=[["","雨夜，現代都市霓虹閃爍，獸甲突然失控衝上街道，市民驚慌逃散。"],["","陳破軍逆著人群衝進危險區救人，他父親是獸甲工程師，多年前失蹤，只留下腰間一枚吊墜。"],["","危急時刻吊墜發光，裡面沉睡的力量甦醒，白虎機甲現身保護他，血衣集團鬣狗甲也盯上了他腰間的吊墜。"],["陳破軍","吊墜在發光…這是父親留下的？"],["狂虎","破軍，我是狂虎，獸魂覺醒，我來保護你！"],["陳破軍","狂虎…我還不會用你的力量，怎麼戰鬥？"],["狂虎","別怕，跟著我的節奏，先擋住他！"],["鬣狗甲","核心交出來！"],["陳破軍","核心？什麼核心？我身上只有父親留下的吊墜，誰都別想搶！"]];

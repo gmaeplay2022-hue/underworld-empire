@@ -6,22 +6,22 @@ import {aluoImg} from "./aluo";
 import {mechaImg} from "./mecha";
 import {fusionGif} from "./fusion";
 export default function App(){
- const [mode,setMode]=useState<"home"|"rpg">("home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
- if(mode==="rpg")return <RpgMode onBack={()=>setMode("home")}/>;
+ const [mode,setMode]=useState<"home"|"rpg">(()=>localStorage.getItem("mode")==="rpg"?"rpg":"home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
+ if(mode==="rpg")return <RpgMode onBack={()=>{localStorage.setItem("mode","home");setMode("home")}}/>;
  let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{}
  return <main className="shell"><section className="panel">
  <div className="hero-title">機甲獸魂</div><div className="kicker">MECHA BEAST SOUL・現代SLG戰棋</div>
  <h1>變身附體，獸魂覺醒</h1>
  <p>陳破軍，現代都市獸甲駕駛員。獸甲失控事件後白虎甲覺醒，變身附體追查血衣集團核心陰謀，事因從小到大，無結局持續擴充。</p>
  <p>主角等級 Lv{save?.level??1}｜生命 {save?.hp??120}/{save?.maxHp??120}｜能量 {save?.mp??30}/{save?.maxMp??30}｜關卡1・都市覺醒</p>
- <button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入關卡1・都市覺醒 →</button><button onClick={()=>alert("儲存點10格：自動儲存每回合，戰鬥匯出JSON，匯入還原")}>儲存點</button>
- <button onClick={()=>{localStorage.removeItem("pojun");setMode("rpg")}}>重新開始</button>
+ <button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入關卡1・都市覺醒 →</button>{localStorage.getItem("autosave")&&<button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>繼續戰鬥紀錄</button>}<button onClick={()=>alert("儲存點10格：自動儲存每回合，戰鬥匯出JSON，匯入還原")}>儲存點</button>
+ <button onClick={()=>{localStorage.removeItem("pojun");localStorage.removeItem("autosave");localStorage.setItem("mode","rpg");setMode("rpg")}}>重新開始</button>
  <button onClick={()=>{const n=!music;setMusic(n);toggleMusic(n)}}>{music?"音樂：開":"音樂：關"}</button>
  <p>獸甲變身・SLG走格子戰棋・升級成長・關卡擴充</p>
  <div className="home-btns">{["世界觀","角色圖鑑","機甲圖鑑","關卡劇本","技能圖鑑"].map(t=><button key={t} className={tab===t?"primary":""} onClick={()=>setTab(t)}>{t}</button>)}</div>
  {tab==="世界觀"&&<div className="tab-panel"><p>現代文明都市，動物機甲「獸甲」是科技核心。血衣集團操控獸甲核心引發失控，陳破軍白虎甲覺醒變身附體，事因從小到大追查陰謀，無結局持續擴充新關卡。</p></div>}
  {tab==="角色圖鑑"&&<div className="tab-panel"><div className="home-btns">{["陳破軍","阿蘿"].map(c=><button key={c} className={char===c?"primary":""} onClick={()=>setChar(c)}>{c}</button>)}</div>{char==="陳破軍"?<div className="codex-layout"><div className="codex-left"><img src={portraitImg} className="codex-portrait"/><img src={fusionGif} className="codex-fusion"/></div><div className="codex-info"><div className="codex-name">陳破軍</div><p>狂虎駕駛員・SSR主角・18歲</p><p>生命 ★★★★<br/>攻擊 ★★★★★<br/>移動 3格<br/>能量 30</p><p>技能（共4招）虎爪擊・獸魂斬・虎尾鏈擊・獸魂爆發</p><p>「獸魂覺醒，我的路自己殺出來！」</p></div></div>:<div className="codex-layout"><div className="codex-left"><img src={aluoImg} className="codex-portrait"/></div><div className="codex-info"><div className="codex-name">阿蘿</div><p>兔甲跳跳駕駛員・關卡2新同伴・16歲</p><p>生命 ★★★<br/>攻擊 ★★★<br/>移動 4格<br/>能量 25</p><p>技能：兔跳踢・雷達掃描・月光治療・兔甲變身</p><p>身世：霓虹客棧偵察員，掌握血衣集團核心線索。</p></div></div>}</div>}
  {tab==="機甲圖鑑"&&<div className="tab-panel"><div className="codex-layout"><img src={mechaImg} alt="狂虎半身立繪" className="codex-portrait"/><div className="codex-info"><div className="codex-name">狂虎</div><p>白虎動物機甲・陳破軍專屬<br/>尚未穿上，變身附體合體</p><p>攻擊 ★★★★★<br/>防禦 ★★★★<br/>速度 ★★★★<br/>移動 3格</p><p>武器：虎爪、虎尾鏈、咆哮炮、獸魂核心</p><p>技能4招：虎爪擊、獸魂斬、虎尾鏈擊、獸魂爆發</p><p>來源：父親工程師遺留核心，關卡1覺醒，血衣集團追奪。</p></div></div></div>}
- {tab==="關卡劇本"&&<div className="tab-panel"><button className="primary" onClick={()=>setMode("rpg")}>挑選關卡1・都市覺醒</button> <button onClick={()=>setMode("rpg")}>挑選關卡2・霓虹客棧</button><p>關卡1都市覺醒：獸甲失控救人，鬣狗甲逃走留標誌。<br/>關卡2霓虹客棧：阿蘿線索，狼甲夜襲奪核心。<br/>關卡3競技擂台：核心黑市，猩甲守擂。<br/>關卡4峽谷工廠：量產失控核心，蛇甲機關。<br/>關卡5獸甲基地：犀甲試煉，學獸魂爆發。<br/>關卡6血衣大樓：奪名單，蝠甲阻攔。<br/>關卡7首都決戰：龍甲決戰，首腦逃走，新獸魂訊號，持續擴充。</p></div>}
+ {tab==="關卡劇本"&&<div className="tab-panel"><button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>挑選關卡1・都市覺醒</button> <button onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>挑選關卡2・霓虹客棧</button><p>關卡1都市覺醒：獸甲失控救人，鬣狗甲逃走留標誌。<br/>關卡2霓虹客棧：阿蘿線索，狼甲夜襲奪核心。<br/>關卡3競技擂台：核心黑市，猩甲守擂。<br/>關卡4峽谷工廠：量產失控核心，蛇甲機關。<br/>關卡5獸甲基地：犀甲試煉，學獸魂爆發。<br/>關卡6血衣大樓：奪名單，蝠甲阻攔。<br/>關卡7首都決戰：龍甲決戰，首腦逃走，新獸魂訊號，持續擴充。</p></div>}
  {tab==="技能圖鑑"&&<div className="tab-panel"><p>虎爪擊（1格）、獸魂斬（直線2格）、虎尾鏈擊（拉敵人）、獸魂爆發（變身強化），共4招。</p></div>}
  </section></main>}
