@@ -6,7 +6,7 @@ import {aluoImg} from "./aluo";
 import {mechaImg} from "./mecha";
 import {fusionGif} from "./fusion";
 export default function App(){
- const [mode,setMode]=useState<"home"|"rpg">("home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
+ const [mode,setMode]=useState<"home"|"rpg">(()=>localStorage.getItem("mode")==="rpg"?"rpg":"home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");
  if(mode==="rpg")return <RpgMode onBack={()=>setMode("home")}/>;
  let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{}
  return <main className="shell"><section className="panel">
@@ -14,7 +14,7 @@ export default function App(){
  <h1>變身附體，獸魂覺醒</h1>
  <p>陳破軍，現代都市獸甲駕駛員。獸甲失控事件後白虎甲覺醒，變身附體追查血衣集團核心陰謀，事因從小到大，無結局持續擴充。</p>
  <p>主角等級 Lv{save?.level??1}｜生命 {save?.hp??120}/{save?.maxHp??120}｜能量 {save?.mp??30}/{save?.maxMp??30}｜關卡1・都市覺醒</p>
- <button className="primary" onClick={()=>setMode("rpg")}>進入關卡1・都市覺醒 →</button>
+ <button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入關卡1・都市覺醒 →</button>
  <button onClick={()=>{localStorage.removeItem("pojun");setMode("rpg")}}>重新開始</button>
  <button onClick={()=>{const n=!music;setMusic(n);toggleMusic(n)}}>{music?"音樂：開":"音樂：關"}</button>
  <p>獸甲變身・SLG走格子戰棋・升級成長・關卡擴充</p>
