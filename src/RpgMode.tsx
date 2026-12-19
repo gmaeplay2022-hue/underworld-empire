@@ -84,7 +84,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const bar=(v:number,m:number,c:string)=><div style={{background:"#333",height:14,width:260,maxWidth:"80vw"}}><div style={{background:c,height:14,width:`${Math.max(0,v/m*100)}%`}}/></div>;
  return <main className="shell"><section className="panel">
  <div className="kicker">《破軍行》第一章・斷刀覺醒</div>
- <div className="game-wrap" style={{backgroundImage:`url(${scenes[Math.min(3,Math.max(0,hero.stage-2))]})`,backgroundSize:"cover",backgroundPosition:"center"}}>
+ <div className="game-wrap" style={{backgroundImage:`url(${scenes[Math.min(6,Math.max(0,hero.stage-2))]})`,backgroundSize:"cover",backgroundPosition:"center"}}>
  <div className="hud">陳破軍 Lv{hero.level}<div className="bar"><div className="hp" style={{width:`${hero.hp/hero.maxHp*100}%`}}/></div>生命 {hero.hp}/{hero.maxHp}<div className="bar"><div className="mp" style={{width:`${hero.mp/hero.maxMp*100}%`}}/></div>內力 {hero.mp}/{hero.maxMp}</div>
  <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  <canvas ref={ref} width={640} height={480} style={{maxWidth:"100%",height:"auto"}}/>
