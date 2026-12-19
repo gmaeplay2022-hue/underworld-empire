@@ -22,6 +22,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const act=(kind:string)=>{if(!battle)return;let h={...hero};let dmg=0,label="";
   if(kind==="atk"){dmg=h.atk+Math.floor(Math.random()*8);label="劈砍"}
   if(kind==="skill"){if(h.mp<10){setBattle({...battle,log:"內力不足！"});return}h.mp-=10;dmg=h.atk*2+Math.floor(Math.random()*10);label="破軍斬"}
+  if(kind==="chain"){if(h.mp<12){setBattle({...battle,log:"內力不足！"});return}h.mp-=12;dmg=h.atk*2+18;label="鐵鏈飛斬"}
   if(kind==="combo"){if(h.level<3){setBattle({...battle,log:"Lv3才學會疾風連斬。"});return}if(h.mp<14){setBattle({...battle,log:"內力不足！"});return}h.mp-=14;dmg=h.atk*3;label="疾風連斬"}
   if(kind==="defend"){label="防禦";const hurt=Math.max(1,Math.floor((battle.atk-hero.def)/2));const h2={...hero,hp:hero.hp-hurt};save(h2);setBattle({...battle,log:`陳破軍橫刀防禦，只受 ${hurt} 傷。`});return}
   if(kind==="flee"){setBattle(null);setMsg("陳破軍退回村裡，保命要緊。再去挑戰山賊頭目！");return}
@@ -72,7 +73,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  <p>{battle?battle.log:msg}</p>
  {battle&&<><p>{battle.name} 生命 {battle.hp}/{battle.max}</p>{bar(battle.hp,battle.max,"#c33")}
  <div><button onClick={()=>act("atk")}>劈砍</button><button onClick={()=>act("skill")}>破軍斬（內力10）</button>
- <button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button><button onClick={()=>act("defend")}>防禦</button><button onClick={()=>act("flee")}>逃跑</button></div></>}
+ <button onClick={()=>act("chain")}>鐵鏈飛斬（內力12）</button><button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button><button onClick={()=>act("defend")}>防禦</button><button onClick={()=>act("flee")}>逃跑</button></div></>}
  {!battle&&<div>
   <button onPointerDown={hold("arrowup")} onPointerUp={hold("arrowup")} onPointerLeave={hold("arrowup")}>↑</button><br/>
   <button onPointerDown={hold("arrowleft")} onPointerUp={hold("arrowleft")} onPointerLeave={hold("arrowleft")}>←</button>
