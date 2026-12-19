@@ -40,16 +40,19 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   const hit=(nx:number,ny:number)=>houses.some(h=>nx>h.x-14&&nx<h.x+h.w+14&&ny>h.y-10&&ny<h.y+h.h+18)||nx<20||nx>620||ny<30||ny>460;
   const person=(px:number,py:number,c:string,label:string,big=false)=>{const bob=Math.sin(frame/6)*2,s=big?1.4:1;
    x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(px,py+18*s,14*s,5,0,0,7);x.fill();
-   x.fillStyle=c;x.fillRect(px-10*s,py-6*s+bob,20*s,24*s);x.fillStyle="#f2c79b";x.beginPath();x.arc(px,py-16*s+bob,10*s,0,7);x.fill();
+   x.fillStyle=c;x.beginPath();x.moveTo(px-12*s,py+20*s);x.lineTo(px-8*s,py-8*s+bob);x.lineTo(px+8*s,py-8*s+bob);x.lineTo(px+12*s,py+20*s);x.fill();
+   x.fillStyle="#a83226";x.fillRect(px-9*s,py+4*s+bob,18*s,4*s);x.fillStyle="#f2c79b";x.beginPath();x.arc(px,py-16*s+bob,10*s,0,7);x.fill();
    x.fillStyle="#222";x.fillRect(px-10*s,py-26*s+bob,20*s,7*s);x.fillRect(px-9*s,py+18*s,7*s,12*s);x.fillRect(px+2*s,py+18*s,7*s,12*s);
    x.fillStyle="#ddd";x.fillRect(px+12*s,py-4*s+bob,16*s,4*s);
    x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText(label,px,py-34*s+bob)};
   const loop=()=>{frame++;const k=keys.current;
    if(!battle){const dx=(k.arrowright||k.d?3:0)-(k.arrowleft||k.a?3:0),dy=(k.arrowdown||k.s?3:0)-(k.arrowup||k.w?3:0);
     if(dx||dy){if(!hit(p.x+dx,p.y))p.x+=dx;if(!hit(p.x,p.y+dy))p.y+=dy}}
-   x.fillStyle="#6f8f52";x.fillRect(0,0,640,480);x.fillStyle="#c2a878";x.fillRect(0,215,640,55);x.fillRect(295,0,55,480);
+   const grad=x.createLinearGradient(0,0,0,480);grad.addColorStop(0,"#8aa06a");grad.addColorStop(1,"#5f7a4a");x.fillStyle=grad;x.fillRect(0,0,640,480);
+   x.fillStyle="rgba(40,60,40,.18)";for(let i=0;i<40;i++){x.beginPath();x.ellipse((i*97)%640,(i*61)%430,26,9,0,0,7);x.fill()}
+   x.fillStyle="#c9b183";x.fillRect(0,215,640,55);x.fillRect(295,0,55,480);
    x.fillStyle="#5b8db8";x.fillRect(0,430,640,50);
-   houses.forEach(h=>{x.fillStyle="#e8dcc0";x.fillRect(h.x,h.y,h.w,h.h);x.fillStyle="#6b4a2f";x.beginPath();x.moveTo(h.x-8,h.y);x.lineTo(h.x+h.w/2,h.y-32);x.lineTo(h.x+h.w+8,h.y);x.fill();
+   houses.forEach(h=>{x.fillStyle="#e6d7b8";x.fillRect(h.x,h.y,h.w,h.h);x.strokeStyle="#8a6d45";x.strokeRect(h.x,h.y,h.w,h.h);x.fillStyle="#4a3a2e";x.beginPath();x.moveTo(h.x-8,h.y);x.lineTo(h.x+h.w/2,h.y-32);x.lineTo(h.x+h.w+8,h.y);x.fill();
     x.fillStyle="#4a3220";x.fillRect(h.x+h.w/2-12,h.y+h.h-36,24,36);x.fillStyle="#ffd98a";x.fillRect(h.x+14,h.y+22,18,18);x.fillRect(h.x+h.w-32,h.y+22,18,18);
     x.fillStyle="#c33";x.beginPath();x.arc(h.x+h.w/2-22,h.y+8,6,0,7);x.arc(h.x+h.w/2+22,h.y+8,6,0,7);x.fill()});
    [[30,180],[600,180],[30,400],[600,400],[200,40],[440,420]].forEach(([tx,ty])=>{x.fillStyle="#5a3d22";x.fillRect(tx-4,ty,8,24);x.fillStyle="#2f6b2f";x.beginPath();x.arc(tx,ty-14,24,0,7);x.fill()});
