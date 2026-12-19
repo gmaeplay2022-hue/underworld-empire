@@ -5,13 +5,13 @@ import {fusionGif} from "./fusion";
 export default function RpgMode({onBack}:{onBack:()=>void}){
  const [hero,setHero]=useState({x:1,y:4,hp:120});const [enemy,setEnemy]=useState({x:6,y:1,hp:90});
  const [sel,setSel]=useState(false);const [msg,setMsg]=useState("關卡1都市覺醒：獸甲失控，點陳破軍移動，藍格移動、紅格攻擊鬣狗甲。");
- const [turn,setTurn]=useState(1);const [fusion,setFusion]=useState(false);
+ const [turn,setTurn]=useState(1);const [acted,setActed]=useState(false);const [fusion,setFusion]=useState(false);
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
   if(x===enemy.x&&y===enemy.y){if(sel&&dist(hero,enemy)<=2){const hp=enemy.hp-25;setEnemy({...enemy,hp});setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌，事因擴大！":"虎爪擊命中，敵人生命 "+hp);setSel(false);enemyTurn()}else setMsg("敵人鬣狗甲，先移動靠近再攻擊");return}
-  if(sel&&dist(hero,{x,y})<=3&&dist(hero,{x,y})>0){setHero({...hero,x,y});setMsg("移動完成，點紅格敵人攻擊，或結束回合");setSel(false)}
+  if(sel&&!acted&&dist(hero,{x,y})<=3&&dist(hero,{x,y})>0){setHero({...hero,x,y});setActed(true);setMsg("本回合已移動一次，點敵人攻擊或結束回合");setSel(false)}
  }
- function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});setHero(h=>({...h,hp:Math.max(1,h.hp-10)}));setTurn(t=>t+1);setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
+ function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});setHero(h=>({...h,hp:Math.max(1,h.hp-10)}));setTurn(t=>t+1);setActed(false);setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
  return <main className="shell"><section className="panel">
  <div className="slg-top"><span>回合 {turn}｜勝利：擊退鬣狗甲</span><button onClick={enemyTurn}>結束回合</button><button onClick={onBack}>返回首頁</button></div>
  <div className="slg-board">{Array.from({length:48},(_,i)=>{const x=i%8,y=Math.floor(i/8);const move=sel&&dist(hero,{x,y})<=3&&dist(hero,{x,y})>0;const atk=sel&&x===enemy.x&&y===enemy.y;
@@ -19,6 +19,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    {x===hero.x&&y===hero.y&&<div onClick={e=>{e.stopPropagation();setSel(true);setMsg("陳破軍移動3格，點藍格移動")}} className="unit"><img src={portraitImg}/><span>陳破軍 {hero.hp}</span></div>}
    {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><img src={mechaImg}/><span>鬣狗甲 {enemy.hp}</span></div>}
   </div>})}</div>
+ {enemy.hp<=0&&<div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button onClick={onBack}>返回首頁</button></div>}
  {fusion&&<img src={fusionGif} className="codex-fusion" alt="合體動畫"/>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量30/30</div>
  <div className="slg-skills"><button onClick={()=>setSel(true)}>虎爪擊</button><button onClick={()=>setMsg("獸魂斬直線2格")}>獸魂斬</button><button onClick={()=>setMsg("虎尾鏈擊拉敵人")}>虎尾鏈</button><button onClick={()=>{setFusion(true);setMsg("獸魂爆發，陳破軍與狂虎合體！")}}>獸魂爆發</button></div></div>

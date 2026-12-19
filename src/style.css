@@ -422,3 +422,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit img{width:92%;height:78%;object-fit:cover;border-radius:10px}
 .slg-board{background:linear-gradient(135deg,#2a4a7a,#162c52 50%,#243f68)}
 .slg-cell:nth-child(odd){background:rgba(120,190,255,.22)}
+.slg-cell.move{background:#2196ff!important;box-shadow:inset 0 0 0 3px #bfe6ff}
+.unit img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
