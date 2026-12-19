@@ -433,3 +433,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-cell.move{background:#00a2ff!important;box-shadow:inset 0 0 0 4px #fff,0 0 12px #00a2ff}
 .slg-cell.atk{background:#ff2d20!important;box-shadow:inset 0 0 0 4px #ffe600,0 0 14px #ff2d20}
 .unit{outline:3px solid #ffe600;outline-offset:-3px;border-radius:10px}
+.slg-board{max-width:680px;background:linear-gradient(160deg,#1b3a66,#0e2142 55%,#274b7d);border:2px solid #35a7ff}
+.slg-cell{background:rgba(90,160,255,.18);border:1px solid rgba(160,210,255,.55)}
+.unit img{width:96%;height:82%}
