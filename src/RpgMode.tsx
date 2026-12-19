@@ -34,6 +34,8 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  <div className="slg-board">{Array.from({length:48},(_,i)=>{const x=i%8,y=Math.floor(i/8);const move=sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0;const atk=sel&&x===enemy.x&&y===enemy.y;
   return <div key={i} onClick={()=>cell(x,y)} className={"slg-cell"+(move?" move":"")+(atk?" atk":"")}>
    {x===hero.x&&y===hero.y&&<div onClick={e=>{e.stopPropagation();setSel(true);setMsg("陳破軍移動3格，點藍格移動")}} className="unit"><span className="hpbar"><i style={{width:(hero.hp/120*100)+"%"}}/></span><img src={transformed?transformedImg:dirs.down}/><span>{transformed?"狂虎":"陳破軍"} {hero.hp}</span></div>}
+   {level===2&&x===5&&y===0&&<div className="unit"><span className="hpbar enemy-hp"><i style={{width:"100%"}}/></span><img src={enemyImg}/><span>鼠甲小兵 50</span></div>}
+   {level===2&&x===7&&y===2&&<div className="unit"><span className="hpbar enemy-hp"><i style={{width:"100%"}}/></span><img src={enemyImg}/><span>鴉甲小兵 45</span></div>}
    {level===2&&x===1&&y===5&&<div className="unit"><span className="hpbar"><i style={{width:"100%"}}/></span><img src={aluoUnit}/><span>阿蘿 90</span></div>}
    {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><span className="hpbar enemy-hp"><i style={{width:(enemy.hp/90*100)+"%"}}/></span><img src={enemyImg}/><span>{level===1?"鬣狗甲":"狼甲BOSS"} {enemy.hp}</span></div>}
   </div>})}</div>
