@@ -68,12 +68,12 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    x.fillStyle="#ffe9bb";x.font="bold 18px sans-serif";x.textAlign="center";x.fillText(scenes[si],320,31);
    if(si>=1){x.fillStyle="rgba(60,30,20,.25)";x.fillRect(0,0,640,480)}
    if(battle){x.fillStyle="rgba(20,10,10,.88)";x.fillRect(0,0,640,480);
-    const hi2=(window as any).__heroImg;if(hi2&&hi2.complete)x.drawImage(hi2,80,150,140,210);else person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
+    const hi2=(window as any).__heroImg;if(hi2&&hi2.complete){const hh=200,hw=hh*hi2.width/hi2.height;x.drawImage(hi2,150-hw/2,320-hh,hw,hh)}else person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
    else{npcs.forEach((n,i)=>person(n.x+Math.sin(frame/40+i*2)*12,n.y,n.c,n.n));
     const hi=(window as any).__heroImg||((window as any).__heroImg=new Image(),(window as any).__heroImg.src=heroImg,(window as any).__heroImg);
-    if(hi.complete)x.drawImage(hi,p.x-28,p.y-64+Math.sin(frame/6)*2,56,84);else person(p.x,p.y,"#333","陳破軍");
-    x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText("陳破軍",p.x,p.y-70)}
+    if(hi.complete){const hh=80,hw=hh*hi.width/hi.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(p.x,p.y+18,hw/3,6,0,0,7);x.fill();x.drawImage(hi,p.x-hw/2,p.y-hh+18+Math.sin(frame/6)*2,hw,hh)}else person(p.x,p.y,"#333","陳破軍");
+    x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText("陳破軍",p.x,p.y-68)}
    raf=requestAnimationFrame(loop)};
   loop();return()=>{cancelAnimationFrame(raf);removeEventListener("keydown",kd);removeEventListener("keyup",ku)}});
  const hold=(key:string)=>(e:any)=>{e.preventDefault();keys.current[key]=e.type==="pointerdown"?1:0};
