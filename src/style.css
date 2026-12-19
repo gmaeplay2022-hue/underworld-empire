@@ -436,3 +436,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-board{max-width:680px;background:linear-gradient(160deg,#1b3a66,#0e2142 55%,#274b7d);border:2px solid #35a7ff}
 .slg-cell{background:rgba(90,160,255,.18);border:1px solid rgba(160,210,255,.55)}
 .unit img{width:96%;height:82%}
+.hpbar{display:block;height:8px;background:#222;border:1px solid #fff;border-radius:4px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:#2ecc71}
+.hpbar.enemy-hp i{background:#ff3b30}
