@@ -360,3 +360,13 @@ button{background:#241a12;color:#f0d9a8;border:1px solid #b98a3e;border-radius:8
 button:hover{background:#3a2818}
 button.primary{background:#a83226;color:#fff;border-color:#e0a458}
 canvas{border:2px solid #b98a3e;border-radius:10px;width:100%}
+.game-wrap{position:relative}
+.hud{position:absolute;top:8px;left:8px;background:rgba(20,12,8,.78);color:#f0d9a8;padding:8px 12px;border:1px solid #b98a3e;border-radius:10px;font-size:14px;z-index:3}
+.hud .bar{width:180px;height:12px;background:#333;margin:3px 0}
+.hud .hp{background:#c33;height:12px}.hud .mp{background:#36c;height:12px}
+.menu-btns{position:absolute;top:8px;right:8px;z-index:3}
+.menu-btns button{padding:6px 10px;font-size:14px;background:rgba(36,26,18,.85)}
+.dpad{position:absolute;left:10px;bottom:10px;z-index:3;text-align:center}
+.dpad button{width:48px;height:48px;border-radius:50%;background:rgba(36,26,18,.8);font-size:18px}
+.talk-btn{position:absolute;right:14px;bottom:18px;z-index:3;width:72px;height:72px;border-radius:50%;background:rgba(168,50,38,.9);color:#fff;font-size:18px}
+.msg-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:86%;background:rgba(20,12,8,.82);color:#ffe9bb;padding:8px 12px;border:1px solid #b98a3e;border-radius:10px;z-index:2;text-align:center}

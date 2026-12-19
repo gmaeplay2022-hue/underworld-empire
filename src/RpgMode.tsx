@@ -67,6 +67,9 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  <p>陳破軍 Lv{hero.level}｜經驗 {hero.exp}/{hero.level*50}｜攻擊 {hero.atk} 防禦 {hero.def}｜金創藥 {hero.potion}</p>
  <p>生命 {hero.hp}/{hero.maxHp}</p>{bar(hero.hp,hero.maxHp,"#c33")}
  <p>內力 {hero.mp}/{hero.maxMp}</p>{bar(hero.mp,hero.maxMp,"#36c")}
+ <div className="game-wrap">
+ <div className="hud">陳破軍 Lv{hero.level}<div className="bar"><div className="hp" style={{width:`${hero.hp/hero.maxHp*100}%`}}/></div>生命 {hero.hp}/{hero.maxHp}<div className="bar"><div className="mp" style={{width:`${hero.mp/hero.maxMp*100}%`}}/></div>內力 {hero.mp}/{hero.maxMp}</div>
+ <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  <canvas ref={ref} width={640} height={480} style={{maxWidth:"100%",height:"auto"}}/>
  <div>{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  {panel==="地圖"&&<p>員山村（目前）→青石鎮→洛陽擂台→唐門蜀道→少林寺→血衣樓→京城皇宮</p>}
@@ -74,7 +77,13 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  {panel==="背包"&&<p>斷刀、半塊兵符、金創藥 x{hero.potion}</p>}
  {panel==="武功"&&<p>劈砍、破軍斬{hero.level>=3?"、疾風連斬":"（Lv3解鎖）"}{hero.level>=5?"、熱血爆發":"（Lv5解鎖）"}</p>}
  {panel==="系統"&&<p>自動存檔中。方向鍵/WASD移動，空白鍵對話，手機用觸控按鈕。</p>}
- <p>{battle?battle.log:msg}</p>
+ <div className="msg-bar">{battle?battle.log:msg}</div>
+ {!battle&&<><div className="dpad"><button onPointerDown={hold("arrowup")} onPointerUp={hold("arrowup")} onPointerLeave={hold("arrowup")}>↑</button><br/>
+ <button onPointerDown={hold("arrowleft")} onPointerUp={hold("arrowleft")} onPointerLeave={hold("arrowleft")}>←</button>
+ <button onPointerDown={hold("arrowright")} onPointerUp={hold("arrowright")} onPointerLeave={hold("arrowright")}>→</button><br/>
+ <button onPointerDown={hold("arrowdown")} onPointerUp={hold("arrowdown")} onPointerLeave={hold("arrowdown")}>↓</button></div>
+ <button className="talk-btn" onClick={talk}>對話</button></>}
+ </div>
  {battle&&<><p>{battle.name} 生命 {battle.hp}/{battle.max}</p>{bar(battle.hp,battle.max,"#c33")}
  <div><button onClick={()=>act("atk")}>劈砍</button><button onClick={()=>act("skill")}>破軍斬（內力10）</button>
  <button onClick={()=>act("chain")}>鐵鏈飛斬（內力12）</button><button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button><button onClick={()=>act("defend")}>防禦</button><button onClick={()=>act("flee")}>逃跑</button></div></>}
