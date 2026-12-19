@@ -354,3 +354,9 @@ input,select{background:#171310!important;border:1px solid rgba(195,154,74,.45)!
   .choice{padding:14px 12px}
   .primary,.turn-actions button,.district-actions button,.event-choices button{min-height:42px}
 }
+.shell{max-width:960px;margin:0 auto;padding:12px}
+.panel{text-align:left}
+button{background:#241a12;color:#f0d9a8;border:1px solid #b98a3e;border-radius:8px;padding:10px 16px;margin:4px;cursor:pointer;font-size:16px}
+button:hover{background:#3a2818}
+button.primary{background:#a83226;color:#fff;border-color:#e0a458}
+canvas{border:2px solid #b98a3e;border-radius:10px;width:100%}

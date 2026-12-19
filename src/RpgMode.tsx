@@ -49,7 +49,11 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
     if(dx||dy){if(!hit(p.x+dx,p.y))p.x+=dx;if(!hit(p.x,p.y+dy))p.y+=dy}}
    x.fillStyle="#6f8f52";x.fillRect(0,0,640,480);x.fillStyle="#c2a878";x.fillRect(0,215,640,55);x.fillRect(295,0,55,480);
    x.fillStyle="#5b8db8";x.fillRect(0,430,640,50);
-   houses.forEach(h=>{x.fillStyle="#e8dcc0";x.fillRect(h.x,h.y,h.w,h.h);x.fillStyle="#6b4a2f";x.beginPath();x.moveTo(h.x-8,h.y);x.lineTo(h.x+h.w/2,h.y-32);x.lineTo(h.x+h.w+8,h.y);x.fill()});
+   houses.forEach(h=>{x.fillStyle="#e8dcc0";x.fillRect(h.x,h.y,h.w,h.h);x.fillStyle="#6b4a2f";x.beginPath();x.moveTo(h.x-8,h.y);x.lineTo(h.x+h.w/2,h.y-32);x.lineTo(h.x+h.w+8,h.y);x.fill();
+    x.fillStyle="#4a3220";x.fillRect(h.x+h.w/2-12,h.y+h.h-36,24,36);x.fillStyle="#ffd98a";x.fillRect(h.x+14,h.y+22,18,18);x.fillRect(h.x+h.w-32,h.y+22,18,18);
+    x.fillStyle="#c33";x.beginPath();x.arc(h.x+h.w/2-22,h.y+8,6,0,7);x.arc(h.x+h.w/2+22,h.y+8,6,0,7);x.fill()});
+   [[30,180],[600,180],[30,400],[600,400],[200,40],[440,420]].forEach(([tx,ty])=>{x.fillStyle="#5a3d22";x.fillRect(tx-4,ty,8,24);x.fillStyle="#2f6b2f";x.beginPath();x.arc(tx,ty-14,24,0,7);x.fill()});
+   x.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<8;i++)x.fillRect(40+i*75,448+((frame+i*13)%10),34,3);
    if(battle){x.fillStyle="rgba(20,10,10,.88)";x.fillRect(0,0,640,480);
     person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
