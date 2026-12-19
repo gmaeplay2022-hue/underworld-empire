@@ -14,9 +14,9 @@ export default function App(){
  <h1>變身附體，獸魂覺醒</h1>
  <p>陳破軍，現代都市獸甲駕駛員。獸甲失控事件後白虎甲覺醒，變身附體追查血衣集團核心陰謀，事因從小到大，無結局持續擴充。</p>
  <p>主角等級 Lv{save?.level??1}｜生命 {save?.hp??120}/{save?.maxHp??120}｜能量 {save?.mp??30}/{save?.maxMp??30}｜關卡1・都市覺醒</p>
- <button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入關卡1・都市覺醒 →</button>
+ <button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入關卡1・都市覺醒 →</button><button onClick={()=>alert("儲存點10格：自動儲存每回合，戰鬥匯出JSON，匯入還原")}>儲存點</button>
  <button onClick={()=>{localStorage.removeItem("pojun");setMode("rpg")}}>重新開始</button>
- <button onClick={()=>{const n=!music;setMusic(n);toggleMusic(n)}}>{music?"儲存點：開":"儲存點：關"}</button>
+ <button onClick={()=>{const n=!music;setMusic(n);toggleMusic(n)}}>{music?"音樂：開":"音樂：關"}</button>
  <p>獸甲變身・SLG走格子戰棋・升級成長・關卡擴充</p>
  <div className="home-btns">{["世界觀","角色圖鑑","機甲圖鑑","關卡劇本","技能圖鑑"].map(t=><button key={t} className={tab===t?"primary":""} onClick={()=>setTab(t)}>{t}</button>)}</div>
  {tab==="世界觀"&&<div className="tab-panel"><p>現代文明都市，動物機甲「獸甲」是科技核心。血衣集團操控獸甲核心引發失控，陳破軍白虎甲覺醒變身附體，事因從小到大追查陰謀，無結局持續擴充新關卡。</p></div>}
