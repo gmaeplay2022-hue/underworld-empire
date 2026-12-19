@@ -397,3 +397,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .codex-portrait{width:46%;border-radius:10px;border:1px solid #35a7ff}
 .codex-info{flex:1}
 @media(max-width:640px){.codex-layout{flex-direction:column}.codex-portrait{width:100%}}
+.home-btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.home-btns button{flex:1;min-width:120px;padding:14px;font-size:17px}
+.tab-panel{background:#101f3d;border:1px solid #35a7ff;border-radius:10px;padding:14px}
