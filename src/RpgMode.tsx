@@ -3,6 +3,13 @@ type Hero={level:number,exp:number,hp:number,maxHp:number,mp:number,maxMp:number
 const init:Hero={level:1,exp:0,hp:120,maxHp:120,mp:30,maxMp:30,atk:18,def:6,potion:3,stage:0};
 const houses=[{x:60,y:60,w:110,h:80},{x:430,y:50,w:130,h:90},{x:90,y:320,w:120,h:85},{x:450,y:330,w:120,h:80}];
 const npcs=[{id:"mom",x:320,y:140,n:"母親",c:"#855"},{id:"chief",x:180,y:240,n:"村長",c:"#888"},{id:"bandit",x:500,y:230,n:"山賊頭目",c:"#622"}];
+const chapters=[
+ {name:"第二章・青石鎮客棧",npc:"阿蘿",boss:"錦衣衛追兵",hp:150,atk:20,exp:90,talk:"阿蘿：「兵符借我看看！錦衣衛來了，先打退他們！」"},
+ {name:"第三章・洛陽擂台",npc:"擂台主持",boss:"鐵掌幫主",hp:190,atk:24,exp:120,talk:"主持：「擂台連勝者，鐵掌幫主親自下場！」"},
+ {name:"第四章・唐門蜀道",npc:"老兵",boss:"唐門長老",hp:240,atk:28,exp:160,talk:"老兵：「少主，唐門長老守著棧道，小心暗器！」"},
+ {name:"第五章・少林寺",npc:"方丈",boss:"銅人陣首領",hp:300,atk:32,exp:210,talk:"方丈：「破銅人陣，方能學鎮山訣。」"},
+ {name:"第六章・血衣樓",npc:"阿蘿",boss:"血衣樓主",hp:380,atk:38,exp:280,talk:"阿蘿：「證據在樓主身上，今夜奪回來！」"},
+ {name:"第七章・京城皇宮",npc:"鎮北舊部",boss:"錦衣衛指揮使",hp:480,atk:45,exp:400,talk:"舊部：「少主，兵符合一，洗冤就在今夜！」"}];
 export default function RpgMode({onBack}:{onBack:()=>void}){
  const ref=useRef<HTMLCanvasElement>(null);const keys=useRef<Record<string,number>>({});const pos=useRef({x:320,y:300});
  const [hero,setHero]=useState<Hero>(()=>{try{return{...init,...JSON.parse(localStorage.getItem("pojun")||"{}")}}catch{return init}});
@@ -14,7 +21,8 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   if(hero.stage===0&&n.id==="mom"){save({...hero,stage:1});setMsg("母親：「破軍，你爹的斷刀和半塊兵符，娘藏了十年。今夜山賊襲村，你若拔刀，就再也回不了頭。」任務：找村長。")}
   else if(hero.stage===1&&n.id==="chief"){save({...hero,stage:2});setMsg("村長：「山賊頭目在村東糧倉！破軍，村子靠你了！」任務：去村東挑戰山賊頭目。")}
   else if(hero.stage===2&&n.id==="bandit"){setBattle({name:"山賊頭目",hp:110,max:110,atk:16,exp:60,log:"山賊頭目：「小子，交出糧倉，饒你不死！」陳破軍拔出斷刀：「我陳破軍的路，自己殺出來！」"})}
-  else if(hero.stage>=3)setMsg("村長：「你救了全村。下山吧，查清你爹的冤案。」第一章完成，第二章待續。");
+  else if(hero.stage>=3&&hero.stage<9){const ch=chapters[hero.stage-3];setBattle({name:ch.boss,hp:ch.hp,max:ch.hp,atk:ch.atk,exp:ch.exp,log:ch.name+"："+ch.talk})}
+  else if(hero.stage>=9)setMsg("冤案洗清，陳破軍封將。江湖路遠，破軍行全章完成！");
   else setMsg(n.n+"：「先完成眼前的事。」")};
  const gainExp=(h:Hero,exp:number)=>{let n={...h,exp:h.exp+exp};let up="";
   while(n.exp>=n.level*50){n.exp-=n.level*50;n.level++;n.maxHp+=25;n.maxMp+=8;n.atk+=5;n.def+=2;n.hp=n.maxHp;n.mp=n.maxMp;up+=` 升級！Lv${n.level}，生命與內力回滿。${n.level===3?"學會疾風連斬！":n.level===5?"學會熱血爆發！":""}`}
@@ -28,7 +36,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   if(kind==="flee"){setBattle(null);setMsg("陳破軍退回村裡，保命要緊。再去挑戰山賊頭目！");return}
   if(kind==="potion"){if(h.potion<=0){setBattle({...battle,log:"沒有金創藥了。"});return}h.potion--;h.hp=Math.min(h.maxHp,h.hp+50);label="金創藥"}
   const enemyHp=battle.hp-dmg;
-  if(enemyHp<=0){const{n,up}=gainExp({...h,stage:3},battle.exp);save(n);setBattle(null);setMsg(`勝利！獲得經驗 ${battle.exp}。${up} 山賊退去，村民歡呼。去找村長。`);return}
+  if(enemyHp<=0){const{n,up}=gainExp({...h,stage:Math.min(9,h.stage+1)},battle.exp);save(n);setBattle(null);setMsg(`勝利！獲得經驗 ${battle.exp}。${up} 繼續找NPC推進下一章。`);return}
   const hurt=Math.max(1,battle.atk-h.def+Math.floor(Math.random()*6));h.hp-=hurt;
   if(h.hp<=0){h.hp=Math.floor(h.maxHp/2);save(h);setBattle(null);setMsg("陳破軍倒下了……母親把他拖回家，生命恢復一半。再去挑戰山賊頭目！");return}
   save(h);setBattle({...battle,hp:enemyHp,log:`陳破軍${label}${dmg?`，造成 ${dmg} 傷害`:"，恢復生命"}；${battle.name}反擊，你受 ${hurt} 傷。`})};
@@ -72,7 +80,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
  <canvas ref={ref} width={640} height={480} style={{maxWidth:"100%",height:"auto"}}/>
  {panel==="地圖"&&<p>員山村（目前）→青石鎮→洛陽擂台→唐門蜀道→少林寺→血衣樓→京城皇宮</p>}
- {panel==="任務"&&<p>{hero.stage===0?"找母親說話":hero.stage===1?"找村長":hero.stage===2?"挑戰村東山賊頭目":"第一章完成，準備下山"}</p>}
+ {panel==="任務"&&<p>{hero.stage===0?"找母親說話":hero.stage===1?"找村長":hero.stage===2?"挑戰村東山賊頭目":hero.stage<9?chapters[hero.stage-3].name+"：找NPC挑戰Boss":"全章完成"}</p>}
  {panel==="背包"&&<p>斷刀、半塊兵符、金創藥 x{hero.potion}</p>}
  {panel==="武功"&&<p>劈砍、破軍斬{hero.level>=3?"、疾風連斬":"（Lv3解鎖）"}{hero.level>=5?"、熱血爆發":"（Lv5解鎖）"}</p>}
  {panel==="系統"&&<p>自動存檔中。方向鍵/WASD移動，空白鍵對話，手機用觸控按鈕。</p>}
