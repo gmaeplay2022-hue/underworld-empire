@@ -17,7 +17,7 @@ const chapters=[
 export default function RpgMode({onBack}:{onBack:()=>void}){
  const ref=useRef<HTMLCanvasElement>(null);const keys=useRef<Record<string,number>>({});const pos=useRef({x:320,y:300});
  const [hero,setHero]=useState<Hero>(()=>{try{return{...init,...JSON.parse(localStorage.getItem("pojun")||"{}")}}catch{return init}});
- const [msg,setMsg]=useState("《破軍行》第一章：陳破軍，去找母親說話。方向鍵/WASD或觸控移動，靠近按對話。");
+ const [msg,setMsg]=useState("《機甲獸魂》第一章：陳破軍，去找母親說話。方向鍵/WASD或觸控移動，靠近按對話。");
  const [panel,setPanel]=useState("");const [sub,setSub]=useState(0);const [grid,setGrid]=useState({hx:1,hy:4,ex:6,ey:1,moved:false});const [battle,setBattle]=useState<null|{name:string,hp:number,max:number,atk:number,exp:number,log:string}>(null);
  const save=(h:Hero)=>{setHero(h);localStorage.setItem("pojun",JSON.stringify(h))};
  const talk=()=>{const p=pos.current;const n=npcs.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<60);
@@ -86,7 +86,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const hold=(key:string)=>(e:any)=>{e.preventDefault();keys.current[key]=e.type==="pointerdown"?1:0};
  const bar=(v:number,m:number,c:string)=><div style={{background:"#333",height:14,width:260,maxWidth:"80vw"}}><div style={{background:c,height:14,width:`${Math.max(0,v/m*100)}%`}}/></div>;
  return <main className="shell"><section className="panel">
- <div className="kicker">《破軍行》{["第一章・斷刀覺醒","第二章・青石鎮客棧","第三章・洛陽擂台","第四章・唐門蜀道","第五章・少林寺","第六章・血衣樓","第七章・京城皇宮"][Math.min(6,Math.max(0,hero.stage-2))]}</div>
+ <div className="kicker">《機甲獸魂》{["第一章・斷刀覺醒","第二章・青石鎮客棧","第三章・洛陽擂台","第四章・唐門蜀道","第五章・少林寺","第六章・血衣樓","第七章・京城皇宮"][Math.min(6,Math.max(0,hero.stage-2))]}</div>
  <div className="game-wrap" style={{backgroundImage:`url(${scenes[Math.min(6,Math.max(0,hero.stage-2))]})`,backgroundSize:"cover",backgroundPosition:"center"}}>
  <div className="hud">陳破軍 Lv{hero.level}<div className="bar"><div className="hp" style={{width:`${hero.hp/hero.maxHp*100}%`}}/></div>生命 {hero.hp}/{hero.maxHp}<div className="bar"><div className="mp" style={{width:`${hero.mp/hero.maxMp*100}%`}}/></div>內力 {hero.mp}/{hero.maxMp}</div>
  <div className="menu-btns">{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
