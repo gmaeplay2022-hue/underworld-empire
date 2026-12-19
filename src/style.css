@@ -370,3 +370,5 @@ canvas{border:2px solid #b98a3e;border-radius:10px;width:100%}
 .dpad button{width:48px;height:48px;border-radius:50%;background:rgba(36,26,18,.8);font-size:18px}
 .talk-btn{position:absolute;right:14px;bottom:18px;z-index:3;width:72px;height:72px;border-radius:50%;background:rgba(168,50,38,.9);color:#fff;font-size:18px}
 .msg-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:86%;background:rgba(20,12,8,.82);color:#ffe9bb;padding:8px 12px;border:1px solid #b98a3e;border-radius:10px;z-index:2;text-align:center}
+.msg-bar{width:60%;bottom:110px;font-size:15px;line-height:1.5;border-radius:14px;padding:10px 14px}
+@media(max-width:640px){.msg-bar{width:72%;bottom:150px;font-size:14px}}
