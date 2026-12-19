@@ -1,5 +1,6 @@
 import {scenes} from "./scenes";
 import {heroImg} from "./hero";
+import {npcImgs} from "./npcs";
 import { useEffect, useRef, useState } from "react";
 type Hero={level:number,exp:number,hp:number,maxHp:number,mp:number,maxMp:number,atk:number,def:number,potion:number,stage:number};
 const init:Hero={level:1,exp:0,hp:120,maxHp:120,mp:30,maxMp:30,atk:18,def:6,potion:3,stage:0};
@@ -70,9 +71,11 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    if(battle){x.fillStyle="rgba(20,10,10,.88)";x.fillRect(0,0,640,480);
     const hi2=(window as any).__heroImg;if(hi2&&hi2.complete){const hh=200,hw=hh*hi2.width/hi2.height;x.drawImage(hi2,150-hw/2,320-hh,hw,hh)}else person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
-   else{npcs.forEach((n,i)=>person(n.x+Math.sin(frame/40+i*2)*12,n.y,n.c,n.n));
+   else{npcs.forEach((n,i)=>{const nx=n.x+Math.sin(frame/40+i*2)*12;const im=(window as any)["__npc"+i]||((window as any)["__npc"+i]=new Image(),(window as any)["__npc"+i].src=npcImgs[i],(window as any)["__npc"+i]);
+    if(im.complete){const hh=76,hw=hh*im.width/im.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(nx,n.y+18,hw/3,6,0,0,7);x.fill();x.drawImage(im,nx-hw/2,n.y-hh+18,hw,hh);
+    x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText(n.n,nx,n.y-64)}else person(nx,n.y,n.c,n.n)});
     const hi=(window as any).__heroImg||((window as any).__heroImg=new Image(),(window as any).__heroImg.src=heroImg,(window as any).__heroImg);
-    if(hi.complete){const hh=80,hw=hh*hi.width/hi.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(p.x,p.y+18,hw/3,6,0,0,7);x.fill();x.drawImage(hi,p.x-hw/2,p.y-hh+18+Math.sin(frame/6)*2,hw,hh)}else person(p.x,p.y,"#333","陳破軍");
+    if(hi.complete){const hh=96,hw=hh*hi.width/hi.height;x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(p.x,p.y+18,hw/3,6,0,0,7);x.fill();x.drawImage(hi,p.x-hw/2,p.y-hh+18+Math.sin(frame/6)*2,hw,hh)}else person(p.x,p.y,"#333","陳破軍");
     x.fillStyle="#fff";x.font="12px sans-serif";x.textAlign="center";x.fillText("陳破軍",p.x,p.y-68)}
    raf=requestAnimationFrame(loop)};
   loop();return()=>{cancelAnimationFrame(raf);removeEventListener("keydown",kd);removeEventListener("keyup",ku)}});
