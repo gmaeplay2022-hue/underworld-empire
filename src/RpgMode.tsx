@@ -11,7 +11,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const [turn,setTurn]=useState(1);const [level,setLevel]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(30);const [aluo,setAluo]=useState({x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
-  if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAluoMoved(true);setMsg("阿蘿移動完成，輪到陳破軍或結束回合");return}
+  if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAluoMoved(true);setMsg("阿蘿行動決定：確認結束行動，或選技能/結束回合？");return}
   if(x===enemy.x&&y===enemy.y&&enemy.hp>0){
    if(!pending){setMsg("已選取敵人鬣狗甲，請選技能再決定施放");return}
    const k=pending;const d=dist(hero,enemy);const straight=hero.x===enemy.x||hero.y===enemy.y;
@@ -27,7 +27,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    setEnemy({x:ex,y:ey,hp});setPending("");setSel(false);
    setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌！":k+"命中傷害"+dmg+"，敵人生命"+hp);
    if(hp>0)enemyTurn();return}
-  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setActed(true);setMsg("移動完成，選取敵人再決定技能施放");setSel(false)}
+  if(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0&&!(x===enemy.x&&y===enemy.y)&&!(level===2&&x===aluo.x&&y===aluo.y)){setHero({...hero,x,y});setActed(true);setMsg("陳破軍行動決定：確認結束行動，或選技能施放？");setSel(false)}
  }
  localStorage.setItem("autosave",JSON.stringify({level,turn,hero,aluo,enemy,energy,transformed}));
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});if(dist(enemy,hero)<=1)setHero(h=>({...h,hp:Math.max(0,h.hp-10)}));setTurn(t=>t+1);setActed(false);setAluoMoved(false);setAluoOrigin({x:aluo.x,y:aluo.y});setOrigin({x:hero.x,y:hero.y});setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
