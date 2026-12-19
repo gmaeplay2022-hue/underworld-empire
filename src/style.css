@@ -439,3 +439,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .hpbar{display:block;height:8px;background:#222;border:1px solid #fff;border-radius:4px;overflow:hidden}
 .hpbar i{display:block;height:100%;background:#2ecc71}
 .hpbar.enemy-hp i{background:#ff3b30}
+.unit img{background:transparent!important}
