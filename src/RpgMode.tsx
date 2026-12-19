@@ -17,7 +17,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const ref=useRef<HTMLCanvasElement>(null);const keys=useRef<Record<string,number>>({});const pos=useRef({x:320,y:300});
  const [hero,setHero]=useState<Hero>(()=>{try{return{...init,...JSON.parse(localStorage.getItem("pojun")||"{}")}}catch{return init}});
  const [msg,setMsg]=useState("《破軍行》第一章：陳破軍，去找母親說話。方向鍵/WASD或觸控移動，靠近按對話。");
- const [panel,setPanel]=useState("");const [sub,setSub]=useState(0);const [battle,setBattle]=useState<null|{name:string,hp:number,max:number,atk:number,exp:number,log:string}>(null);
+ const [panel,setPanel]=useState("");const [sub,setSub]=useState(0);const [grid,setGrid]=useState({hx:1,hy:4,ex:6,ey:1,moved:false});const [battle,setBattle]=useState<null|{name:string,hp:number,max:number,atk:number,exp:number,log:string}>(null);
  const save=(h:Hero)=>{setHero(h);localStorage.setItem("pojun",JSON.stringify(h))};
  const talk=()=>{const p=pos.current;const n=npcs.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<60);
   if(!n){setMsg("附近沒有人。");return}
@@ -27,13 +27,15 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   else if(hero.stage>=3&&hero.stage<9){const ch:any=chapters[hero.stage-3];
    if(sub===0){setSub(1);setMsg(ch.name+"："+ch.intro+"（再找NPC繼續）")}
    else if(sub===1){setSub(2);setMsg(ch.clue+"（再找NPC繼續）")}
-   else{setSub(0);setBattle({name:ch.boss,hp:ch.hp,max:ch.hp,atk:ch.atk,exp:ch.exp,log:ch.choice})}}
+   else{setSub(0);setGrid({hx:1,hy:4,ex:6,ey:1,moved:false});setBattle({name:ch.boss,hp:ch.hp,max:ch.hp,atk:ch.atk,exp:ch.exp,log:ch.choice})}}
   else if(hero.stage>=9)setMsg("冤案洗清，陳破軍封將。江湖路遠，破軍行全章完成！");
   else setMsg(n.n+"：「先完成眼前的事。」")};
  const gainExp=(h:Hero,exp:number)=>{let n={...h,exp:h.exp+exp};let up="";
   while(n.exp>=n.level*50){n.exp-=n.level*50;n.level++;n.maxHp+=25;n.maxMp+=8;n.atk+=5;n.def+=2;n.hp=n.maxHp;n.mp=n.maxMp;up+=` 升級！Lv${n.level}，生命與內力回滿。${n.level===3?"學會疾風連斬！":n.level===5?"學會熱血爆發！":""}`}
   return{n,up}};
- const act=(kind:string)=>{if(!battle)return;let h={...hero};let dmg=0,label="";
+ const act=(kind:string)=>{if(!battle)return;const dist=Math.abs(grid.hx-grid.ex)+Math.abs(grid.hy-grid.ey);
+  const range=kind==="chain"||kind==="skill"?2:1;
+  if(["atk","skill","chain","combo"].includes(kind)&&dist>range){setBattle({...battle,log:`距離太遠！先走格子靠近（目前距離${dist}，攻擊範圍${range}）`});return}let h={...hero};let dmg=0,label="";
   if(kind==="atk"){dmg=h.atk+Math.floor(Math.random()*8);label="劈砍"}
   if(kind==="skill"){if(h.mp<10){setBattle({...battle,log:"內力不足！"});return}h.mp-=10;dmg=h.atk*2+Math.floor(Math.random()*10);label="破軍斬"}
   if(kind==="chain"){if(h.mp<12){setBattle({...battle,log:"內力不足！"});return}h.mp-=12;dmg=h.atk*2+18;label="鐵鏈飛斬"}
@@ -45,6 +47,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   if(enemyHp<=0){const{n,up}=gainExp({...h,stage:Math.min(9,h.stage+1)},battle.exp);save(n);setBattle(null);setMsg(`勝利！獲得經驗 ${battle.exp}。${up} ${(chapters[Math.max(0,hero.stage-3)] as any)?.ending||""} 繼續找NPC推進下一章。`);return}
   const hurt=Math.max(1,battle.atk-h.def+Math.floor(Math.random()*6));h.hp-=hurt;
   if(h.hp<=0){h.hp=Math.floor(h.maxHp/2);save(h);setBattle(null);setMsg("陳破軍倒下了……母親把他拖回家，生命恢復一半。再去挑戰山賊頭目！");return}
+  setGrid(g=>{let{ex,ey}=g;for(let i=0;i<2;i++){if(Math.abs(ex-g.hx)+Math.abs(ey-g.hy)<=1)break;if(ex>g.hx)ex--;else if(ex<g.hx)ex++;else if(ey>g.hy)ey--;else if(ey<g.hy)ey--}return{...g,ex,ey,moved:false}});
   save(h);setBattle({...battle,hp:enemyHp,log:`陳破軍${label}${dmg?`，造成 ${dmg} 傷害`:"，恢復生命"}；${battle.name}反擊，你受 ${hurt} 傷。`})};
  useEffect(()=>{const cv=ref.current!,x=cv.getContext("2d")!;
   const kd=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=1;if(e.key===" "){e.preventDefault();talk()}};
@@ -92,6 +95,11 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  {panel==="背包"&&<p>斷刀、半塊兵符、金創藥 x{hero.potion}</p>}
  {panel==="武功"&&<p>劈砍、破軍斬{hero.level>=3?"、疾風連斬":"（Lv3解鎖）"}{hero.level>=5?"、熱血爆發":"（Lv5解鎖）"}</p>}
  {panel==="系統"&&<p>自動存檔中。方向鍵/WASD移動，空白鍵對話，手機用觸控按鈕。</p>}
+ {battle&&<div className="grid-board">{Array.from({length:48},(_,i)=>{const gx=i%8,gy=Math.floor(i/8);
+   const isH=gx===grid.hx&&gy===grid.hy,isE=gx===grid.ex&&gy===grid.ey;
+   const d=Math.abs(gx-grid.hx)+Math.abs(gy-grid.hy);
+   const cls=isH?"cell hero":isE?"cell enemy":!grid.moved&&d<=3?"cell move":d<=2?"cell atk":"cell";
+   return <button key={i} className={cls} onClick={()=>{if(!grid.moved&&d<=3&&!isE){setGrid({...grid,hx:gx,hy:gy,moved:true});setBattle({...battle,log:"陳破軍移動完成，選擇攻擊技能。"})}}}>{isH?"破軍":isE?battle.name.slice(0,2):""}</button>})}</div>}
  <div className="msg-bar">{battle?battle.log:msg}</div>
  {!battle&&<><div className="dpad"><button onPointerDown={hold("arrowup")} onPointerUp={hold("arrowup")} onPointerLeave={hold("arrowup")}>↑</button><br/>
  <button onPointerDown={hold("arrowleft")} onPointerUp={hold("arrowleft")} onPointerLeave={hold("arrowleft")}>←</button>
