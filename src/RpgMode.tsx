@@ -11,6 +11,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const [turn,setTurn]=useState(1);const [level,setLevel]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState(30);const [aluo,setAluo]=useState({x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
+  if(aluoSel&&dist(aluo,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setMsg("阿蘿移動完成，輪到陳破軍或結束回合");return}
   if(x===enemy.x&&y===enemy.y&&enemy.hp>0){
    if(!pending){setMsg("已選取敵人鬣狗甲，請選技能再決定施放");return}
    const k=pending;const d=dist(hero,enemy);const straight=hero.x===enemy.x||hero.y===enemy.y;
