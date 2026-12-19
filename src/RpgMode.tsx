@@ -7,7 +7,7 @@ import {fusionGif} from "./fusion";
 export default function RpgMode({onBack}:{onBack:()=>void}){
  const [hero,setHero]=useState({x:1,y:4,hp:120});const [enemy,setEnemy]=useState({x:6,y:1,hp:90});
  const [sel,setSel]=useState(false);const [msg,setMsg]=useState("關卡1都市覺醒：獸甲失控，點陳破軍移動，藍格移動、紅格攻擊鬣狗甲。");
- const [turn,setTurn]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");
+ const [turn,setTurn]=useState(1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState({x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(false);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
   if(x===enemy.x&&y===enemy.y){if(sel&&dist(hero,enemy)<=2){const hp=enemy.hp-25;setEnemy({...enemy,hp});setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌，事因擴大！":"虎爪擊命中，敵人生命 "+hp);setSel(false);enemyTurn()}else setMsg("敵人鬣狗甲，先移動靠近再攻擊");return}
@@ -22,7 +22,8 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><img src={mechaImg}/><span>鬣狗甲 {enemy.hp}</span></div>}
   </div>})}</div>
  {enemy.hp<=0&&<div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button onClick={onBack}>返回首頁</button></div>}
+ {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"&&!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setSel(true);setMsg(k+"已確定，點藍格移動或敵人攻擊")}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
  {fusion&&<div className="fusion-overlay"><img src={fusionGif} alt="合體動畫"/></div>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量30/30</div>
- <div className="slg-skills"><button onClick={()=>setSel(true)}>虎爪擊</button><button onClick={()=>setMsg("獸魂斬直線2格")}>獸魂斬</button><button onClick={()=>setMsg("虎尾鏈擊拉敵人")}>虎尾鏈</button><button onClick={()=>{if(transformed)return;setFusion(true);setTransformed(true);setMsg("獸魂爆發合體，之後以狂虎型態戰鬥");setTimeout(()=>setFusion(false),10000)}}>獸魂爆發</button></div></div>
+ <div className="slg-skills">{["虎爪擊","獸魂斬","虎尾鏈","獸魂爆發"].map(k=><button key={k} onClick={()=>setSkill(k)}>{k}</button>)}</div></div>
  </section></main>}
