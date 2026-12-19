@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {portraitImg} from "./portrait";
-import {mechaImg} from "./mecha";
+import {enemyImg} from "./enemy";
 import {dirs} from "./dirs";
 import {transformedImg} from "./transformed";
 import {aluoUnit} from "./aluoUnit";
@@ -35,7 +35,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   return <div key={i} onClick={()=>cell(x,y)} className={"slg-cell"+(move?" move":"")+(atk?" atk":"")}>
    {x===hero.x&&y===hero.y&&<div onClick={e=>{e.stopPropagation();setSel(true);setMsg("陳破軍移動3格，點藍格移動")}} className="unit"><span className="hpbar"><i style={{width:(hero.hp/120*100)+"%"}}/></span><img src={transformed?transformedImg:dirs.down}/><span>{transformed?"狂虎":"陳破軍"} {hero.hp}</span></div>}
    {level===2&&x===1&&y===5&&<div className="unit"><span className="hpbar"><i style={{width:"100%"}}/></span><img src={aluoUnit}/><span>阿蘿 90</span></div>}
-   {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><span className="hpbar enemy-hp"><i style={{width:(enemy.hp/90*100)+"%"}}/></span><img src={mechaImg}/><span>{level===1?"鬣狗甲":"狼甲BOSS"} {enemy.hp}</span></div>}
+   {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><span className="hpbar enemy-hp"><i style={{width:(enemy.hp/90*100)+"%"}}/></span><img src={enemyImg}/><span>{level===1?"鬣狗甲":"狼甲BOSS"} {enemy.hp}</span></div>}
   </div>})}</div>
  {enemy.hp<=0&&<div className="fusion-overlay"><div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button className="primary" onClick={()=>{setLevel(2);setEnemy({x:6,y:1,hp:120});setHero({x:1,y:4,hp:120});setOrigin({x:1,y:4});setTurn(1);setEnergy(30);setTransformed(false);setMsg("關卡2霓虹客棧：鼠甲小兵、鴉甲小兵、狼甲追兵BOSS共3位敵人，擊退全部")}}>進入關卡2・霓虹客棧</button> <button onClick={onBack}>返回首頁</button></div></div>}
  {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"){if(!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setMsg("獸魂爆發變身狂虎型態，不需選敵人")}else{setPending(k);setMsg("已選取敵人，決定施放"+k+"：點敵人施放，或選其他技能取消")}}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
