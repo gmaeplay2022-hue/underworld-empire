@@ -379,3 +379,7 @@ canvas{border:2px solid #b98a3e;border-radius:10px;width:100%}
 .cell{background:rgba(80,140,200,.28);border:1px solid rgba(255,233,187,.65);border-radius:4px;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .cell.move{background:rgba(60,140,255,.55)}.cell.atk{background:rgba(220,60,40,.55)}
 .cell.hero{background:rgba(240,200,90,.75);color:#241a12;font-weight:bold}.cell.enemy{background:rgba(160,30,30,.8);font-weight:bold}
+.grid-board{inset:90px 30px 150px}
+.cell{background:rgba(40,90,160,.18)}
+.cell.move{background:rgba(60,160,255,.45)}
+.cell.atk{background:rgba(255,70,50,.35)}
