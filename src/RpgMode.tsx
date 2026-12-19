@@ -7,7 +7,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const ref=useRef<HTMLCanvasElement>(null);const keys=useRef<Record<string,number>>({});const pos=useRef({x:320,y:300});
  const [hero,setHero]=useState<Hero>(()=>{try{return{...init,...JSON.parse(localStorage.getItem("pojun")||"{}")}}catch{return init}});
  const [msg,setMsg]=useState("《破軍行》第一章：陳破軍，去找母親說話。方向鍵/WASD或觸控移動，靠近按對話。");
- const [battle,setBattle]=useState<null|{name:string,hp:number,max:number,atk:number,exp:number,log:string}>(null);
+ const [panel,setPanel]=useState("");const [battle,setBattle]=useState<null|{name:string,hp:number,max:number,atk:number,exp:number,log:string}>(null);
  const save=(h:Hero)=>{setHero(h);localStorage.setItem("pojun",JSON.stringify(h))};
  const talk=()=>{const p=pos.current;const n=npcs.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<60);
   if(!n){setMsg("附近沒有人。");return}
@@ -23,6 +23,8 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
   if(kind==="atk"){dmg=h.atk+Math.floor(Math.random()*8);label="劈砍"}
   if(kind==="skill"){if(h.mp<10){setBattle({...battle,log:"內力不足！"});return}h.mp-=10;dmg=h.atk*2+Math.floor(Math.random()*10);label="破軍斬"}
   if(kind==="combo"){if(h.level<3){setBattle({...battle,log:"Lv3才學會疾風連斬。"});return}if(h.mp<14){setBattle({...battle,log:"內力不足！"});return}h.mp-=14;dmg=h.atk*3;label="疾風連斬"}
+  if(kind==="defend"){label="防禦";const hurt=Math.max(1,Math.floor((battle.atk-hero.def)/2));const h2={...hero,hp:hero.hp-hurt};save(h2);setBattle({...battle,log:`陳破軍橫刀防禦，只受 ${hurt} 傷。`});return}
+  if(kind==="flee"){setBattle(null);setMsg("陳破軍退回村裡，保命要緊。再去挑戰山賊頭目！");return}
   if(kind==="potion"){if(h.potion<=0){setBattle({...battle,log:"沒有金創藥了。"});return}h.potion--;h.hp=Math.min(h.maxHp,h.hp+50);label="金創藥"}
   const enemyHp=battle.hp-dmg;
   if(enemyHp<=0){const{n,up}=gainExp({...h,stage:3},battle.exp);save(n);setBattle(null);setMsg(`勝利！獲得經驗 ${battle.exp}。${up} 山賊退去，村民歡呼。去找村長。`);return}
@@ -61,10 +63,16 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  <p>生命 {hero.hp}/{hero.maxHp}</p>{bar(hero.hp,hero.maxHp,"#c33")}
  <p>內力 {hero.mp}/{hero.maxMp}</p>{bar(hero.mp,hero.maxMp,"#36c")}
  <canvas ref={ref} width={640} height={480} style={{maxWidth:"100%",height:"auto"}}/>
+ <div>{["地圖","任務","背包","武功","系統"].map(b=><button key={b} onClick={()=>setPanel(panel===b?"":b)}>{b}</button>)}</div>
+ {panel==="地圖"&&<p>員山村（目前）→青石鎮→洛陽擂台→唐門蜀道→少林寺→血衣樓→京城皇宮</p>}
+ {panel==="任務"&&<p>{hero.stage===0?"找母親說話":hero.stage===1?"找村長":hero.stage===2?"挑戰村東山賊頭目":"第一章完成，準備下山"}</p>}
+ {panel==="背包"&&<p>斷刀、半塊兵符、金創藥 x{hero.potion}</p>}
+ {panel==="武功"&&<p>劈砍、破軍斬{hero.level>=3?"、疾風連斬":"（Lv3解鎖）"}{hero.level>=5?"、熱血爆發":"（Lv5解鎖）"}</p>}
+ {panel==="系統"&&<p>自動存檔中。方向鍵/WASD移動，空白鍵對話，手機用觸控按鈕。</p>}
  <p>{battle?battle.log:msg}</p>
  {battle&&<><p>{battle.name} 生命 {battle.hp}/{battle.max}</p>{bar(battle.hp,battle.max,"#c33")}
  <div><button onClick={()=>act("atk")}>劈砍</button><button onClick={()=>act("skill")}>破軍斬（內力10）</button>
- <button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button></div></>}
+ <button onClick={()=>act("combo")}>疾風連斬 Lv3</button><button onClick={()=>act("potion")}>金創藥</button><button onClick={()=>act("defend")}>防禦</button><button onClick={()=>act("flee")}>逃跑</button></div></>}
  {!battle&&<div>
   <button onPointerDown={hold("arrowup")} onPointerUp={hold("arrowup")} onPointerLeave={hold("arrowup")}>↑</button><br/>
   <button onPointerDown={hold("arrowleft")} onPointerUp={hold("arrowleft")} onPointerLeave={hold("arrowleft")}>←</button>
