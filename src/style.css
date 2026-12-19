@@ -390,3 +390,6 @@ button.primary{background:#e53935;color:#fff}
 .shell{font-size:17px;line-height:1.7}
 details{background:#101f3d;border:1px solid #35a7ff;border-radius:10px;padding:10px 14px;margin:8px 0}
 summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.codex-card{background:#162c52;border:1px solid #35a7ff;border-radius:10px;padding:12px}
+.codex-name{font-size:20px;font-weight:bold;color:#7fd4ff}
