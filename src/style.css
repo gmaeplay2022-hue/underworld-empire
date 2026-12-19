@@ -415,3 +415,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-face{width:72px;height:72px;object-fit:cover;border-radius:8px}
 .slg-skills{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .slg-skills button{border-radius:50%;width:64px;height:64px}
+.slg-board{max-width:760px;margin:auto;background:linear-gradient(135deg,#23406e,#10233f 60%,#1d3558)}
+.slg-skills button{width:72px;height:72px;font-size:14px;line-height:1.2;padding:4px;overflow:hidden}
+.unit span{display:block;background:rgba(0,0,0,.65);border-radius:4px}
