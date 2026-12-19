@@ -9,7 +9,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
   if(x===enemy.x&&y===enemy.y){if(sel&&dist(hero,enemy)<=2){const hp=enemy.hp-25;setEnemy({...enemy,hp});setMsg(hp<=0?"鬣狗甲擊退，留下血衣標誌，事因擴大！":"虎爪擊命中，敵人生命 "+hp);setSel(false);enemyTurn()}else setMsg("敵人鬣狗甲，先移動靠近再攻擊");return}
-  if(sel&&!acted&&dist(hero,{x,y})<=3&&dist(hero,{x,y})>0){setHero({...hero,x,y});setActed(true);setMsg("本回合已移動一次，點敵人攻擊或結束回合");setSel(false)}
+  if(sel&&dist(hero,{x,y})<=3&&dist(hero,{x,y})>0){setHero({...hero,x,y});setActed(true);setMsg("本回合已移動一次，點敵人攻擊或結束回合");setSel(false)}
  }
  function enemyTurn(){setTimeout(()=>{setEnemy(e=>{if(dist(e,hero)<=1)return e;let nx=e.x,ny=e.y;if(Math.abs(hero.x-e.x)>=Math.abs(hero.y-e.y))nx+=hero.x>e.x?1:-1;else ny+=hero.y>e.y?1:-1;if(nx===hero.x&&ny===hero.y)return e;return{...e,x:nx,y:ny}});setHero(h=>({...h,hp:Math.max(1,h.hp-10)}));setTurn(t=>t+1);setActed(false);setMsg("敵人回合攻擊，停在相鄰格，輪到你")},600)}
  return <main className="shell"><section className="panel">
