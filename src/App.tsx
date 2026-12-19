@@ -47,7 +47,7 @@ const initialStats: Stats = { reputation: 18, trust: 42, cash: 24, heat: 8 };
 
 export default function App() {
   const [protagonistName, setProtagonistName] = useState("");
-  const [mode, setMode] = useState<"world" | "story" | "rpg">("rpg");
+  const [mode, setMode] = useState<"home" | "world" | "story" | "rpg">("home");
   const [chapterIndex, setChapterIndex] = useState(0);
   const [stats, setStats] = useState<Stats>(initialStats);
   const [log, setLog] = useState<string[]>(["傳記尚未開始。"]);
@@ -85,7 +85,17 @@ export default function App() {
     setShowResult(false);
   }
 
-  return mode === "rpg" ? <RpgMode onBack={() => setMode("world")} /> : mode === "world" ? <WorldGame onRpg={() => setMode("rpg")} onStory={(name) => { setProtagonistName(name); setLog([`故事開始：${name}接下了老驛丞留下的義旗。`]); setMode("story"); }} /> : !displayName ? (
+  return mode === "home" ? (()=>{let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{}
+ return <main className="shell"><section className="panel">
+ <div className="kicker">破軍行 POJUN XING・武俠RPG</div>
+ <h1>斷刀少年，熱血江湖</h1>
+ <p>陳破軍，邊關將門之後。父親戰死被誣通敵，陳家被抄，他持父親斷刀與半塊兵符下山，查冤案、闖江湖、戰群雄。</p>
+ <p>主角等級 Lv{save?.level??1}｜生命 {save?.hp??120}/{save?.maxHp??120}｜內力 {save?.mp??30}/{save?.maxMp??30}｜第一章・斷刀覺醒</p>
+ <button className="primary" onClick={()=>setMode("rpg")}>進入第一章・斷刀覺醒 →</button>
+ <button onClick={()=>{localStorage.removeItem("pojun");setMode("rpg")}}>重新開始</button>
+ <p>破軍刀法・回合制戰鬥・升級成長・江湖章節</p>
+ <button onClick={()=>setMode("world")}>天下策略（舊SLG）</button>
+ </section></main>})() : mode === "rpg" ? <RpgMode onBack={() => setMode("home")} /> : mode === "world" ? <WorldGame onRpg={() => setMode("rpg")} onStory={(name) => { setProtagonistName(name); setLog([`故事開始：${name}接下了老驛丞留下的義旗。`]); setMode("story"); }} /> : !displayName ? (
     <main className="shell"><section className="panel"><div className="kicker">故事篇章・人物設定</div><h1>書寫你的英雄傳</h1><p>請輸入主角姓名。姓名是唯一可自訂的角色欄位；出身固定為雲嶺州青石驛的驛丞之家。</p><form onSubmit={(event) => { event.preventDefault(); const field = new FormData(event.currentTarget).get("protagonistName"); if (typeof field === "string" && field.trim()) setProtagonistName(field.trim()); }}><label>主角姓名<input name="protagonistName" required maxLength={20} autoComplete="off" /></label><button className="primary" type="submit">提筆入傳 →</button></form><button onClick={() => setMode("world")}>返回天下入口</button></section></main>
   ) : (
     <main className="shell">
