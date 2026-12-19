@@ -404,3 +404,14 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .codex-left .codex-portrait{width:100%}
 .codex-fusion{width:100%;border-radius:10px;border:1px solid #35a7ff}
 @media(max-width:640px){.codex-left{width:100%}}
+.slg-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slg-board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:linear-gradient(#1b3a66,#0d213f);padding:8px;border-radius:10px}
+.slg-cell{aspect-ratio:1;background:rgba(90,160,255,.18);border:1px solid rgba(140,210,255,.5);border-radius:4px;position:relative;cursor:pointer}
+.slg-cell.move{background:rgba(40,140,255,.75)}
+.slg-cell.atk{background:rgba(255,60,60,.8)}
+.unit{position:absolute;inset:0;text-align:center;font-size:11px;color:#fff}
+.unit img{width:82%;height:72%;object-fit:cover;border-radius:50%}
+.slg-bottom{display:flex;gap:10px;align-items:center;margin-top:10px}
+.slg-face{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.slg-skills{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.slg-skills button{border-radius:50%;width:64px;height:64px}
