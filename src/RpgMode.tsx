@@ -1,6 +1,5 @@
 import {useState} from "react";
 import {portraitImg} from "./portrait";
-import {portraitImg} from "./unit";
 import {mechaImg} from "./mecha";
 import {fusionGif} from "./fusion";
 export default function RpgMode({onBack}:{onBack:()=>void}){
