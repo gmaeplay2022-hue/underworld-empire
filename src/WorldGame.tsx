@@ -7,7 +7,7 @@ import { getOrganizationTier, tierCapacity } from "./game/competition";
 const categoryLabel:Record<string,string>={community:"鄉里",organization:"勢力",diplomacy:"外交",economy:"府庫",territory:"城池"};
 const relationLabel:Record<string,string>={allied:"同盟",friendly:"友好",neutral:"中立",rival:"競爭",hostile:"敵對"};
 const mapOrder = ["lienchiang","kinmen","taipei","new-taipei","keelung","taoyuan","hsinchu-city","hsinchu-county","yilan","miaoli","taichung","changhua","nantou","yunlin","hualien","chiayi-city","chiayi-county","tainan","kaohsiung","taitung","pingtung","penghu"];
-export default function WorldGame({onStory}:{onStory:(name:string)=>void}){
+export default function WorldGame({onStory,onRpg}:{onStory:(name:string)=>void,onRpg:()=>void}){
  const [world,setWorld]=useState<WorldState|null>(null); const [activeTab,setActiveTab]=useState<"overview"|"map"|"territory"|"factions"|"people"|"finance"|"diplomacy"|"competition"|"squads"|"events"|"saves">("overview"); const [selectedCounty,setSelectedCounty]=useState("taipei"); const [selectedDistrict,setSelectedDistrict]=useState<string|null>(null); const [slots,setSlots]=useState<WorldSave[]>([]); const [worldLibrary,setWorldLibrary]=useState<WorldSave[]>([]); const [message,setMessage]=useState(""); const [importCandidate,setImportCandidate]=useState<WorldState|null>(null);
  const [seedInput,setSeedInput]=useState(""); const [organizationName,setOrganizationName]=useState("新立義軍"); const [leaderName,setLeaderName]=useState(""); const [peopleSearch,setPeopleSearch]=useState(""); const [peopleGroup,setPeopleGroup]=useState<"all"|"leaders"|"cadres"|"members">("all");
  const stats=useMemo(()=>world?countWorld(world):null,[world]);
@@ -34,12 +34,12 @@ function newGame(){setLeaderName("");const seed=seedInput.trim()?Number(seedInpu
  return <main className="world-shell home-shell">
   <header className="world-top home-top">
    <a className="brand" href="#"><span className="brand-mark">義</span><span>SHANHE JUYI<small>山河聚義・聚義廳</small></span></a>
-   <div className="world-actions home-top-actions"><span className="mode-pill">單人策略</span><button onClick={()=>onStory(leaderName.trim()||"")}>故事篇章</button></div>
+   <div className="world-actions home-top-actions"><button className="primary" onClick={onRpg}>故事RPG・第一章</button><span className="mode-pill">單人策略</span><button onClick={()=>onStory(leaderName.trim()||"")}>故事篇章</button></div>
   </header>
   {!world?<section className="home-dashboard">
    <div className="home-hero">
     <div className="home-hero-copy"><div className="kicker">SHANHE JUYI · 大衡末年</div><h1>山河破碎，<em>英雄聚義。</em></h1><p>招募英傑、建立據點、經營州府城池，在藩鎮、世家、商幫與義軍之間逐鹿天下。每個天下都有獨立種子與長期卷宗。</p>
-     <div className="home-hero-actions"><button className="primary" onClick={newGame}>開創新天下 <span>→</span></button>{worldLibrary[0]&&<button className="home-secondary" onClick={()=>loadRecord(worldLibrary[0])}>繼續上次天下</button>}</div>
+     <div className="home-hero-actions"><button className="primary" onClick={onRpg}>進入故事RPG・第一章村口流民 →</button><button className="home-secondary" onClick={newGame}>開創新天下</button>{worldLibrary[0]&&<button className="home-secondary" onClick={()=>loadRecord(worldLibrary[0])}>繼續上次天下</button>}</div>
     </div>
     <div className="home-seal"><span>大衡王朝</span><b>聚義</b><small>英雄錄</small></div>
    </div>

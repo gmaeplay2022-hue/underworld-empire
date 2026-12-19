@@ -85,7 +85,7 @@ export default function App() {
     setShowResult(false);
   }
 
-  return mode === "rpg" ? <RpgMode onBack={() => setMode("world")} /> : mode === "world" ? <WorldGame onStory={(name) => { setProtagonistName(name); setLog([`故事開始：${name}接下了老驛丞留下的義旗。`]); setMode("story"); }} /> : !displayName ? (
+  return mode === "rpg" ? <RpgMode onBack={() => setMode("world")} /> : mode === "world" ? <WorldGame onRpg={() => setMode("rpg")} onStory={(name) => { setProtagonistName(name); setLog([`故事開始：${name}接下了老驛丞留下的義旗。`]); setMode("story"); }} /> : !displayName ? (
     <main className="shell"><section className="panel"><div className="kicker">故事篇章・人物設定</div><h1>書寫你的英雄傳</h1><p>請輸入主角姓名。姓名是唯一可自訂的角色欄位；出身固定為雲嶺州青石驛的驛丞之家。</p><form onSubmit={(event) => { event.preventDefault(); const field = new FormData(event.currentTarget).get("protagonistName"); if (typeof field === "string" && field.trim()) setProtagonistName(field.trim()); }}><label>主角姓名<input name="protagonistName" required maxLength={20} autoComplete="off" /></label><button className="primary" type="submit">提筆入傳 →</button></form><button onClick={() => setMode("world")}>返回天下入口</button></section></main>
   ) : (
     <main className="shell">
