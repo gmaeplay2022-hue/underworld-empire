@@ -68,6 +68,11 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
     x.fillStyle="#c33";x.beginPath();x.arc(h.x+h.w/2-22,h.y+8,6,0,7);x.arc(h.x+h.w/2+22,h.y+8,6,0,7);x.fill()});
    [[30,180],[600,180],[30,400],[600,400],[200,40],[440,420]].forEach(([tx,ty])=>{x.fillStyle="#5a3d22";x.fillRect(tx-4,ty,8,24);x.fillStyle="#2f6b2f";x.beginPath();x.arc(tx,ty-14,24,0,7);x.fill()});
    x.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<8;i++)x.fillRect(40+i*75,448+((frame+i*13)%10),34,3);
+   const scenes=["員山村","青石鎮客棧","洛陽擂台","唐門蜀道","少林寺","血衣樓","京城皇宮"];
+   const si=Math.min(6,Math.max(0,hero.stage-2));
+   x.fillStyle="rgba(20,12,8,.72)";x.fillRect(240,8,160,34);x.strokeStyle="#b98a3e";x.strokeRect(240,8,160,34);
+   x.fillStyle="#ffe9bb";x.font="bold 18px sans-serif";x.textAlign="center";x.fillText(scenes[si],320,31);
+   if(si>=1){x.fillStyle="rgba(60,30,20,.25)";x.fillRect(0,0,640,480)}
    if(battle){x.fillStyle="rgba(20,10,10,.88)";x.fillRect(0,0,640,480);
     person(150,300,"#333","陳破軍",true);person(490,300,"#622",battle.name,true);
     x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("回合制戰鬥",320,70)}
