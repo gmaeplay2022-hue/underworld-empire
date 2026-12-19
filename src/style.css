@@ -374,3 +374,4 @@ canvas{border:2px solid #b98a3e;border-radius:10px;width:100%}
 @media(max-width:640px){.msg-bar{width:72%;bottom:150px;font-size:14px}}
 .game-wrap canvas{background:transparent}
 .game-wrap{border:2px solid #b98a3e;border-radius:10px;overflow:hidden}
+.game-wrap{background-blend-mode:multiply}
