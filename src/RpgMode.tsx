@@ -22,7 +22,7 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
    {x===enemy.x&&y===enemy.y&&enemy.hp>0&&<div className="unit enemy"><img src={mechaImg}/><span>鬣狗甲 {enemy.hp}</span></div>}
   </div>})}</div>
  {enemy.hp<=0&&<div className="tab-panel"><h2>勝利！擊退鬣狗甲</h2><p>獎勵經驗+50，留下血衣標誌，關卡2霓虹客棧解鎖。</p><button onClick={onBack}>返回首頁</button></div>}
- {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"&&!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setSel(true);setMsg(k+"已確定，點藍格移動或敵人攻擊")}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
+ {skill&&<div className="fusion-overlay"><div className="tab-panel"><h2>確認使用技能：{skill}</h2><p>確定施放或取消，不消耗回合。</p><button className="primary" onClick={()=>{const k=skill;setSkill("");if(k==="獸魂爆發"&&!transformed){setFusion(true);setTransformed(true);setTimeout(()=>setFusion(false),10000)}setSel(true);setMsg(k+"已確定，請選取紅格敵人攻擊，範圍外先移動靠近")}}>確定使用</button> <button onClick={()=>setSkill("")}>取消</button></div></div>}
  {fusion&&<div className="fusion-overlay"><img src={fusionGif} alt="合體動畫"/></div>}
  <div className="slg-bottom"><img src={portraitImg} className="slg-face"/><div>{msg}<br/>陳破軍 Lv1 生命{hero.hp}/120 能量30/30</div>
  <div className="slg-skills">{["虎爪擊","獸魂斬","虎尾鏈","獸魂爆發"].map(k=><button key={k} onClick={()=>setSkill(k)}>{k}</button>)}</div></div>
