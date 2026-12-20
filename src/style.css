@@ -514,3 +514,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-board{width:min(960px,96vw)!important;margin:0 auto}
 .slg-cell{aspect-ratio:1}
 .slg-board{max-width:960px!important}
+.unit>span:last-child{max-width:100%;box-sizing:border-box}
