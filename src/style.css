@@ -536,3 +536,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img:last-child{height:400px!important}
 .talk-img:last-child{height:460px!important}
 .talk-img:first-child{transform:translateY(48px)}
+.talk-img:first-child{height:520px!important;transform:translateY(48px)}
+.talk-img:last-child{height:400px!important}
