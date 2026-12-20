@@ -489,3 +489,7 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .info-panel{width:340px;max-width:36vw;bottom:16px}
 .info-left{left:16px}
 .info-right{right:16px;bottom:132px}
+.slg-board{max-width:760px;margin:0 auto}
+.info-panel{width:280px;max-width:24vw;top:50%;bottom:auto;transform:translateY(-50%)}
+.info-left{left:16px;right:auto}
+.info-right{right:16px;left:auto;bottom:auto}
