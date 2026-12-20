@@ -528,3 +528,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img{height:460px!important}
 .talk-stage{align-items:flex-start}
 .talk-img{object-position:top}
+.talk-stage{align-items:flex-end}
+.talk-img:first-child{transform:translateY(36px)}
