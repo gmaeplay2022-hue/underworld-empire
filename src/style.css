@@ -533,3 +533,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img:first-child{transform:none}
 .talk-stage{align-items:flex-end;margin-bottom:-24px}
 .talk-img{height:460px!important;object-position:bottom}
+.talk-img:last-child{height:400px!important}
