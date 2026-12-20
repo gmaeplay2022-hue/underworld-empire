@@ -517,3 +517,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit>span:last-child{max-width:100%;box-sizing:border-box}
 .unit>span:last-child{display:none}
 .unit img{max-height:88%}
+.shell{display:flex;justify-content:center}
+.panel{width:min(1040px,98vw);max-width:1040px;margin:0 auto;box-sizing:border-box}
+.slg-board{margin-left:auto;margin-right:auto}
