@@ -524,3 +524,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-stage{display:flex;align-items:flex-end;justify-content:space-between}
 .talk-img{width:42%!important;height:420px!important;object-fit:contain!important;object-position:bottom}
 .talk-img{width:auto!important;max-width:45%;height:420px!important}
+.talk-stage{overflow:visible;margin-bottom:-40px}
+.talk-img{height:460px!important}
