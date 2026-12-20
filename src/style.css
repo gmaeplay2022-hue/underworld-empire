@@ -470,3 +470,7 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .info-head h3{margin:0;font-size:22px}.info-head p{margin:2px 0;color:#9fd8ff}
 .info-bar{height:12px;background:#333;border-radius:6px;margin:4px 0 8px}.info-bar i{display:block;height:12px;border-radius:6px}
 .info-close{float:right}
+
+.info-panel{width:260px;top:120px}
+.info-left{left:18px;right:auto}
+.info-right{right:18px;left:auto}
