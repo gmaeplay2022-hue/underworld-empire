@@ -24,11 +24,12 @@ export default function RpgMode({onBack}:{onBack:()=>void}){
  const [hero,setHero]=useState<{x:number;y:number;hp:number}>(saved?.hero||{x:1,y:4,hp:120});const [enemy,setEnemy]=useState<{x:number;y:number;hp:number}>(saved?.enemy||{x:6,y:1,hp:90});
  const [sel,setSel]=useState(false);const [msg,setMsg]=useState("關卡1都市覺醒：獸甲失控，點陳破軍移動，藍格移動、紅格攻擊噬血鬣狗。");
  const [turn,setTurn]=useState<number>(saved?.turn||1);const [level,setLevel]=useState<number>(saved?.level||1);const [acted,setActed]=useState(false);const [origin,setOrigin]=useState(saved?.hero?{x:saved.hero.x,y:saved.hero.y}:{x:1,y:4});const [fusion,setFusion]=useState(false);const [transformed,setTransformed]=useState(!!saved?.transformed);const [dir,setDir]=useState("down");const [skill,setSkill]=useState("");const [pending,setPending]=useState("");const [energy,setEnergy]=useState<number>(saved?.energy??30);const [aluo,setAluo]=useState<{x:number;y:number;hp:number}>(saved?.aluo||{x:1,y:5,hp:90});const [aluoSel,setAluoSel]=useState(false);const [aluoOrigin,setAluoOrigin]=useState({x:1,y:5});const [aluoMoved,setAluoMoved]=useState(false);const [ask,setAsk]=useState("");const [talk,setTalk]=useState<number>(saved?.talk??0);const [learned,setLearned]=useState(!!saved?.learned);const [midTalk,setMidTalk]=useState(-1);const [guard,setGuard]=useState(false);const [talk2,setTalk2]=useState<number>(saved?.talk2??0);const [aluoFusion,setAluoFusion]=useState(false);const [info,setInfo]=useState("");
+ useEffect(()=>{if(!msg)return;const t=setTimeout(()=>setMsg(""),msg.includes("勝利")||msg.includes("變身")?4000:2500);return()=>clearTimeout(t)},[msg]);
  const dist=(a:any,b:any)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function cell(x:number,y:number){
   if(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0&&!(x===hero.x&&y===hero.y)&&!(x===enemy.x&&y===enemy.y)){setAluo({...aluo,x,y});setAluoSel(false);setAsk("阿蘿");setMsg("阿蘿行動決定：第一段：選技能或待機？第二段確認結束才灰暗");return}
   if(x===enemy.x&&y===enemy.y&&enemy.hp>0){
-   if(!pending){setMsg("已選取敵人噬血鬣狗，請選技能再決定施放");return}
+   if(!pending){setMsg("已選取敵人"+(level===1?"噬血鬣狗":"狂血狼")+"，請選技能再決定施放");return}
    const k=pending;const d=dist(hero,enemy);const straight=hero.x===enemy.x||hero.y===enemy.y;
    const ok=k==="拳擊"||k==="虎爪擊"?d<=1:k==="獸魂斬"?(straight&&d<=2):k==="虎尾鏈"?d<=5:false;
    if(!ok){setMsg(k+"範圍不足，先移動靠近");return}
