@@ -13,6 +13,7 @@ import {bg2Img} from "./bg2";
 import {bg2AlleyImg} from "./bg2alley";
 import {aluoTalkImg} from "./aluoTalk";
 import {aluoFusionGif} from "./aluoFusion";
+import {heroBigImg} from "./heroBig";
 export default function RpgMode({onBack}:{onBack:()=>void}){
  let saved:any=null;try{saved=JSON.parse(localStorage.getItem("autosave")||"null")}catch{}
  const [hero,setHero]=useState<{x:number;y:number;hp:number}>(saved?.hero||{x:1,y:4,hp:120});const [enemy,setEnemy]=useState<{x:number;y:number;hp:number}>(saved?.enemy||{x:6,y:1,hp:90});
@@ -52,7 +53,7 @@ const talkLines:[string,string][]=[["","雨夜，現代都市霓虹閃爍，獸�
  <div className="slg-top"><span>關卡{level}｜回合 {turn}｜勝利：擊退{level===1?"鬣狗甲":"狼甲追兵"}</span><button onClick={enemyTurn}>結束回合</button><button onClick={()=>{const d=localStorage.getItem("autosave")||"{}";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:"application/json"}));a.download="機甲獸魂儲存點.json";a.click()}}>匯出儲存</button><label className="save-btn">匯入儲存<input style={{display:"none"}} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)f.text().then(t=>{localStorage.setItem("autosave",t);try{const d=JSON.parse(t);if(d.level)setLevel(d.level);if(d.turn)setTurn(d.turn);if(d.hero)setHero(d.hero);if(d.aluo)setAluo(d.aluo);if(d.enemy)setEnemy(d.enemy);if(d.energy!==undefined)setEnergy(d.energy);setTransformed(!!d.transformed);setMsg("匯入儲存點完成，已還原")}catch{setMsg("匯入失敗，檔案錯誤")}})}}/></label><button onClick={onBack}>返回首頁</button></div>
  <div className="slg-board">{Array.from({length:48},(_,i)=>{const x=i%8,y=Math.floor(i/8);const move=(sel&&dist(origin,{x,y})<=3&&dist(hero,{x,y})>0)||(aluoSel&&dist(aluoOrigin,{x,y})<=4&&dist(aluo,{x,y})>0);const atk=sel&&x===enemy.x&&y===enemy.y;
   return <div key={i} onClick={()=>cell(x,y)} className={"slg-cell"+(move?" move":"")+(atk?" atk":"")}>
-   {x===hero.x&&y===hero.y&&<div onClick={e=>{e.stopPropagation();if(!acted)setSel(true);setMsg(acted?"陳破軍已結束行動，灰暗待機":"陳破軍移動3格，點藍格移動")}} className={"unit"+(acted?" done":"")}><span className="hpbar"><i style={{width:(hero.hp/120*100)+"%"}}/></span><img src={transformed?transformedImg:dirs.down}/><span>{transformed?"狂虎":"陳破軍"} {hero.hp}</span></div>}
+   {x===hero.x&&y===hero.y&&<div onClick={e=>{e.stopPropagation();if(!acted)setSel(true);setMsg(acted?"陳破軍已結束行動，灰暗待機":"陳破軍移動3格，點藍格移動")}} className={"unit"+(acted?" done":"")}><span className="hpbar"><i style={{width:(hero.hp/120*100)+"%"}}/></span><img src={transformed?transformedImg:heroBigImg}/><span>{transformed?"狂虎":"陳破軍"} {hero.hp}</span></div>}
    {level===2&&x===5&&y===0&&<div className="unit"><span className="hpbar enemy-hp"><i style={{width:"100%"}}/></span><img src={enemyImg}/><span>鼠甲小兵 50</span></div>}
    {level===2&&x===7&&y===2&&<div className="unit"><span className="hpbar enemy-hp"><i style={{width:"100%"}}/></span><img src={enemyImg}/><span>鴉甲小兵 45</span></div>}
    {level===2&&x===aluo.x&&y===aluo.y&&<div onClick={e=>{e.stopPropagation();if(!aluoMoved){setAluoSel(true);setSel(false)};setMsg("阿蘿移動4格，點藍格移動")}} className={"unit"+(aluoMoved?" done":"")}><span className="hpbar"><i style={{width:"100%"}}/></span><img src={aluoUnit}/><span>阿蘿 90</span></div>}
