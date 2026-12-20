@@ -513,3 +513,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit>span:last-child{flex:0 0 16px;font-size:11px;line-height:16px;width:100%;white-space:nowrap;overflow:hidden}
 .slg-board{width:min(960px,96vw)!important;margin:0 auto}
 .slg-cell{aspect-ratio:1}
+.slg-board{max-width:960px!important}
