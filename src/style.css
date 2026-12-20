@@ -506,3 +506,8 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .panel h1{font-size:40px}
 .panel p{font-size:18px;line-height:1.7}
 .panel button{min-height:56px;font-size:18px;border-radius:14px;padding:10px 22px;margin:4px}
+.slg-cell{overflow:hidden;position:relative}
+.unit{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.unit .hpbar{flex:0 0 8px;width:92%}
+.unit img{flex:1 1 auto;min-height:0;width:92%;height:auto;max-height:72%}
+.unit>span:last-child{flex:0 0 16px;font-size:11px;line-height:16px;width:100%;white-space:nowrap;overflow:hidden}
