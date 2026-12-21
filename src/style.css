@@ -559,3 +559,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .info-left{top:80px!important}
 .action-window{top:430px!important;max-height:none!important;overflow:hidden!important;font-size:15px!important}
 .talk-stage{align-items:flex-end!important}.talk-img{object-position:bottom!important}
+.talk-stage{display:flex!important;align-items:flex-end!important;margin-bottom:-10px!important}.talk-img{height:440px!important;object-fit:contain!important;object-position:bottom!important;transform:none!important}
