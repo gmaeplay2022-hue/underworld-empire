@@ -1,7 +1,7 @@
 import {useState,useEffect} from "react";
 import {portraitImg} from "./portrait";
 import {aluoImg} from "./aluo";
-import {enemyImg} from "./enemy";import {wolfImg} from "./wolf";import {wolfTalkImg} from "./wolfTalk";
+import {enemyImg} from "./enemy";import {wolfImg} from "./wolf";import {crocImg} from "./croc";import {crocTalkImg} from "./crocTalk";import {wolfTalkImg} from "./wolfTalk";
 import {hyenaImg} from "./hyena";
 import {heroTalkImg} from "./heroTalk";import {heroTalkNormalImg} from "./heroTalkNormal";
 import {kuangTalkFusionImg} from "./kuangTalkFusion";
