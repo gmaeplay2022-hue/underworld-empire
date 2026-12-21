@@ -544,3 +544,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img[alt="狂血狼"]{height:460px!important}
 .talk-img[alt="狂虎"]{height:480px!important;transform:translateY(48px)}
 .talk-img[alt="陳破軍"]{height:480px!important;transform:translateY(48px)}
+
+.msg-toast{top:auto!important;bottom:18px}

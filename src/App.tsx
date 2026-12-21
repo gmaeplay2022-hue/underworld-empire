@@ -9,7 +9,7 @@ import {aluoFusionGif} from "./aluoFusion";
 export default function App(){
  const [mode,setMode]=useState<"home"|"rpg">(()=>localStorage.getItem("mode")==="rpg"?"rpg":"home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳破軍");const [mecha,setMecha]=useState("狂虎");const [slots,setSlots]=useState(false);const [tabOpen,setTabOpen]=useState(false);const [,force]=useState(0);
  if(mode==="rpg")return <RpgMode onBack={()=>{localStorage.setItem("mode","home");setMode("home")}}/>;
- let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{} let auto:any=null;try{auto=JSON.parse(localStorage.getItem("autosave")||"null")}catch{} const lv=auto?.level||1;const lvName=lv===2?"關卡2・霓虹客棧":"關卡1・都市覺醒";
+ let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{} let auto:any=null;try{auto=JSON.parse(localStorage.getItem("autosave")||"null")}catch{} const lv=auto?.level||1;const lvName=lv===3?"關卡3・競技擂台":lv===2?"關卡2・霓虹客棧":"關卡1・都市覺醒";
  return <main className="shell"><section className="panel">
  <div className="hero-title">機甲獸魂</div><div className="kicker">MECHA BEAST SOUL・現代SLG戰棋</div>
  <h1>變身附體，獸魂覺醒</h1>
