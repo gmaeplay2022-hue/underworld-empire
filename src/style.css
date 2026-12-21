@@ -553,3 +553,8 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .action-window{top:calc(90px + 44vh)!important;bottom:auto!important;max-height:48vh}
 .info-panel.info-left{transform:none!important;top:90px!important;bottom:auto!important;left:18px!important;right:auto!important;max-height:40vh!important}
 .action-window{transform:none!important;top:calc(100px + 42vh)!important;bottom:auto!important;left:18px!important;right:auto!important;max-height:46vh!important}
+.info-panel{font-size:15px!important;line-height:1.35!important;padding:10px!important;overflow:hidden!important;max-height:none!important}
+.info-panel img{width:72px!important;height:72px!important}
+.info-panel h3{font-size:20px!important;margin:0!important}
+.info-left{top:80px!important}
+.action-window{top:430px!important;max-height:none!important;overflow:hidden!important;font-size:15px!important}
