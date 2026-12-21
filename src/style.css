@@ -560,3 +560,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .action-window{top:430px!important;max-height:none!important;overflow:hidden!important;font-size:15px!important}
 .talk-stage{align-items:flex-end!important}.talk-img{object-position:bottom!important}
 .talk-stage{display:flex!important;align-items:flex-end!important;margin-bottom:-10px!important}.talk-img{height:440px!important;object-fit:contain!important;object-position:bottom!important;transform:none!important}
+.talk-stage{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;height:440px!important;overflow:hidden!important;margin-bottom:0!important}.talk-img{height:440px!important;width:auto!important;max-width:46%!important;object-fit:contain!important;object-position:bottom center!important;transform:none!important}
