@@ -551,3 +551,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .action-window{position:fixed!important;left:18px!important;top:auto!important;bottom:18px!important;right:auto!important;width:300px;max-height:42vh;overflow:auto;z-index:60}
 .info-left{position:fixed!important;left:18px!important;top:90px!important;bottom:auto!important;width:300px;max-height:42vh;overflow:auto;z-index:55}
 .action-window{top:calc(90px + 44vh)!important;bottom:auto!important;max-height:48vh}
+.info-panel.info-left{transform:none!important;top:90px!important;bottom:auto!important;left:18px!important;right:auto!important;max-height:40vh!important}
+.action-window{transform:none!important;top:calc(100px + 42vh)!important;bottom:auto!important;left:18px!important;right:auto!important;max-height:46vh!important}
