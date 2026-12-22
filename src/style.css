@@ -618,3 +618,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-board{transform:perspective(1200px) rotateX(28deg) rotateZ(-2deg)!important}
 .cell.move{background:rgba(60,160,255,.35)!important}
 .cell.enemy{background:rgba(255,60,60,.35)!important}
+.slg-board{transform:none!important;width:min(1400px,99vw)!important}
+.cell{background:rgba(255,255,255,.08)!important}
