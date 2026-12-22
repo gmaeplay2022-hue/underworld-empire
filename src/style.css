@@ -404,7 +404,7 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .codex-left .codex-portrait{width:100%}
 .codex-fusion{width:100%;border-radius:10px;border:1px solid #35a7ff}
 @media(max-width:640px){.codex-left{width:100%}}
-.slg-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slg-top{display:flex;justify-content:flex-start;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.slg-top-info{display:flex;gap:14px;align-items:center;white-space:nowrap;font-size:15px}
 .slg-board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:linear-gradient(#1b3a66,#0d213f);padding:8px;border-radius:10px}
 .slg-cell{aspect-ratio:1;background:rgba(90,160,255,.18);border:1px solid rgba(140,210,255,.5);border-radius:4px;position:relative;cursor:pointer}
 .slg-cell.move{background:rgba(40,140,255,.75)}
