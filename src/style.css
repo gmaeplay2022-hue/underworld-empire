@@ -592,3 +592,8 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit img{max-height:82%!important;transform:perspective(500px) rotateX(-8deg) scale(1)!important;object-fit:contain}
 .talk-panel{width:min(1400px,99vw)!important}
 .talk-img{height:260px!important;width:260px!important;object-fit:cover;border-radius:12px}
+.fusion-overlay{align-items:flex-end!important;background:transparent!important;pointer-events:none}
+.fusion-overlay>*{pointer-events:auto}
+.talk-panel{width:min(1400px,99vw)!important;background:linear-gradient(180deg,#f5e6c8,#e8d5a8)!important;color:#2b1d0e!important;border:3px solid #6b4a1f!important;border-radius:16px!important;margin-bottom:12px}
+.talk-stage{display:flex;gap:16px;justify-content:flex-start}
+.talk-img{height:200px!important;width:200px!important;object-fit:cover;border:3px solid #2b5ea7;border-radius:12px}
