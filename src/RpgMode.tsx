@@ -3,7 +3,7 @@ import {portraitImg} from "./portrait";
 import {aluoImg} from "./aluo";
 import {enemyImg} from "./enemy";import {wolfImg} from "./wolf";import {crocImg} from "./croc";import {crocTalkImg} from "./crocTalk";import {wolfTalkImg} from "./wolfTalk";
 import {hyenaImg} from "./hyena";
-import {img as heroTalkImg} from "./chenxiang";import {img as heroTalkNormalImg} from "./chenxiang";
+import {heroTalkImg} from "./heroTalk";import {heroTalkImg as heroTalkNormalImg} from "./heroTalk";
 import {kuangTalkFusionImg} from "./kuangTalkFusion";
 import {kuangTalkImg} from "./kuangTalk";
 import {dirs} from "./dirs";
