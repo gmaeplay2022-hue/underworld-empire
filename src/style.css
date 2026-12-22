@@ -590,3 +590,5 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit>span:first-child{display:none!important}
 .unit{overflow:visible!important}
 .unit img{max-height:82%!important;transform:perspective(500px) rotateX(-8deg) scale(1)!important;object-fit:contain}
+.talk-panel{width:min(1400px,99vw)!important}
+.talk-img{height:260px!important;width:260px!important;object-fit:cover;border-radius:12px}
