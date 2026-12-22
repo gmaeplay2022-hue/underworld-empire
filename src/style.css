@@ -615,3 +615,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img{width:170px!important;height:170px!important;object-fit:contain!important;object-position:top!important}
 .fusion-overlay{width:min(1500px,99vw)!important;bottom:6vh!important}
 .unit img{height:110%!important;width:auto!important}
+.slg-board{transform:perspective(1200px) rotateX(28deg) rotateZ(-2deg)!important}
+.cell.move{background:rgba(60,160,255,.35)!important}
+.cell.enemy{background:rgba(255,60,60,.35)!important}
