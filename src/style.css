@@ -580,3 +580,7 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .home-sub-btns button{min-height:40px;font-size:15px;padding:6px 14px}
 .home-panel .home-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .home-panel .home-btns button{flex:1 1 160px;max-width:190px}
+/* 亂世英雄等角大地圖 */
+.shell{max-width:1280px!important}
+.slg-board{width:min(1240px,98vw)!important;max-width:1240px!important;transform:perspective(900px) rotateX(18deg);transform-origin:top center;background:linear-gradient(160deg,#2e5440,#1d3a2c)!important}
+.fusion-overlay .talk-panel{width:min(1240px,98vw)}
