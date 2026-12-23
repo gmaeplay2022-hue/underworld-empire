@@ -625,3 +625,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-board{display:grid!important;grid-template-columns:repeat(8,1fr)!important;grid-template-rows:repeat(6,1fr)!important;aspect-ratio:8/6!important;width:min(1200px,99vw)!important}
 .slg-cell{aspect-ratio:auto!important;width:100%!important;height:100%!important}
 .unit img{border-radius:50%!important;width:70%!important;height:70%!important;object-fit:cover!important}
+.unit img{width:110px!important;height:110px!important;aspect-ratio:1!important;border-radius:50%!important;object-fit:cover!important}
