@@ -637,3 +637,4 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-img{width:140px!important;height:140px!important}
 .talk-panel h2{font-size:18px!important;margin:4px!important}
 .talk-panel p{font-size:18px!important;margin:4px!important}
+.talk-panel{display:none!important}
