@@ -1,27 +1,24 @@
-import { useState } from "react";
-import RpgMode from "./RpgMode";
-import {toggleMusic} from "./music";
-import {portraitImg} from "./portrait";
-import {aluoImg} from "./aluo";
-import {mechaImg} from "./mecha";import {tiaotiaoImg} from "./tiaotiao";
-import {fusionGif} from "./fusion";
-import {aluoFusionGif} from "./aluoFusion";
+import {useState} from "react";
+import {img as heroImg} from "./chenxiang";
+import {enemyImg} from "./enemy";
+import {bg1Img} from "./bg1";
+const scenes=[{name:"員山村外",filter:"none"},{name:"員山村內",filter:"sepia(.35) saturate(1.2)"},{name:"糧倉",filter:"brightness(.85) sepia(.5)"},{name:"縣城",filter:"hue-rotate(25deg) saturate(1.3)"}];
 export default function App(){
- const [mode,setMode]=useState<"home"|"rpg">(()=>localStorage.getItem("mode")==="rpg"?"rpg":"home");const [music,setMusic]=useState(false);const [tab,setTab]=useState("角色圖鑑");const [char,setChar]=useState("陳翔");const [mecha,setMecha]=useState("義軍");const [slots,setSlots]=useState(false);const [tabOpen,setTabOpen]=useState(false);const [,force]=useState(0);
- if(mode==="rpg")return <RpgMode onBack={()=>{localStorage.setItem("mode","home");setMode("home")}}/>;
- let save:any=null;try{save=JSON.parse(localStorage.getItem("pojun")||"null")}catch{} let auto:any=null;try{auto=JSON.parse(localStorage.getItem("autosave")||"null")}catch{} const lv=auto?.level||1;const lvName=lv===3?"關卡3・縣城風雲":lv===2?"關卡2・鄰村救災":"關卡1・員山村守村";
- return <main className="shell"><section className="panel home-panel">
- <div className="hero-title">亂世英雄</div><div className="kicker">大曜王朝・末日亂世SLG戰棋</div>
- <h1>小村民，亂世稱王</h1>
- <p>陳翔，員山村小村民。大曜王朝末年旱災亂世，王三夜襲搶糧，他帶民兵50守村，一步步成為亂世君王統一天下。</p>
- <div className="home-main-btns"><button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>進入{lvName} →</button>{localStorage.getItem("autosave")&&<button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>繼續戰鬥紀錄</button>}</div><div className="home-sub-btns"><button onClick={()=>setSlots(!slots)}>儲存點</button>
- <button onClick={()=>{localStorage.removeItem("pojun");localStorage.removeItem("autosave");localStorage.setItem("mode","rpg");setMode("rpg")}}>重新開始</button>
- <button onClick={()=>{const n=!music;setMusic(n);toggleMusic(n)}}>{music?"音樂：開":"音樂：關"}</button></div>
- {slots&&<div className="tab-panel"><h2>手動儲存點（10個儲存槽）</h2>{Array.from({length:10},(_,i)=>{let d:any=null;try{d=JSON.parse(localStorage.getItem("slot"+(i+1))||"null")}catch{}return <div key={i} style={{display:"flex",gap:8,alignItems:"center",margin:"8px 0"}}><b>儲存槽{i+1}</b><span style={{flex:1}}>{d?`關卡${d.level||1}・回合${d.turn||1}・${d.time||""}`:"空槽"}</span><button onClick={()=>{const a=localStorage.getItem("autosave");if(a){const o=JSON.parse(a);o.time=new Date().toLocaleString();localStorage.setItem("slot"+(i+1),JSON.stringify(o));force(x=>x+1)}}}>儲存</button><button disabled={!d} onClick={()=>{localStorage.setItem("autosave",localStorage.getItem("slot"+(i+1))||"");localStorage.setItem("mode","rpg");setMode("rpg")}}>讀取</button><button disabled={!d} onClick={()=>{localStorage.removeItem("slot"+(i+1));force(x=>x+1)}}>刪除</button></div>})}</div>}<p>武將帶軍隊・SLG等角戰棋・村莊經營・長期劇本</p>
- <div className="home-btns">{["世界觀","角色圖鑑","軍隊","關卡劇本","技能圖鑑"].map(t=><button key={t} className={tab===t?"primary":""} onClick={()=>{setTab(t);setTabOpen(true)}}>{t}</button>)}</div>
- {tabOpen&&<div className="fusion-overlay" onClick={()=>setTabOpen(false)}><div style={{width:"min(1080px,96vw)",maxHeight:"88vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}><button style={{float:"right"}} onClick={()=>setTabOpen(false)}>關閉 ✕</button>{tab==="世界觀"&&<div className="tab-panel"><p>大曜王朝立國三百年，末代皇帝昏庸、宦官專權、賦稅沉重，連年旱災蝗災，七大諸侯割據，盜賊流民四起。員山村小村民陳翔字子浚，為守護糧倉與好友李寒鋒一起守村，一步步走向亂世君王，統一天下。</p></div>}
- {tab==="角色圖鑑"&&<div className="tab-panel"><div className="home-btns">{["陳翔","李寒鋒"].map(c=><button key={c} className={char===c?"primary":""} onClick={()=>setChar(c)}>{c}</button>)}</div>{char==="陳翔"?<div className="codex-layout"><div className="codex-left"><img src={portraitImg} className="codex-portrait"/><video src={fusionGif} className="codex-fusion" autoPlay muted loop playsInline/></div><div className="codex-info"><div className="codex-name">陳翔</div><p>義軍義軍首領・SSR主角・18歲</p><p>生命 ★★★★<br/>攻擊 ★★★★★<br/>移動 3格<br/>能量 30</p><p>技能（共4招）砍柴刀法・長刀斬・拖刀計擊・振奮軍心</p><p>「獸魂覺醒，我的路自己殺出來！」</p></div></div>:<div className="codex-layout"><div className="codex-left"><img src={aluoImg} className="codex-portrait"/><video src={aluoFusionGif} className="codex-fusion" autoPlay muted loop playsInline/></div><div className="codex-info"><div className="codex-name">李寒鋒</div><p>獵弓隊義軍首領・關卡2新同伴・16歲</p><p>生命 ★★★<br/>攻擊 ★★★<br/>移動 4格<br/>能量 25</p><p>技能：獵刀突襲・弓箭齊射・鼓舞士氣・兔甲變身</p><p>身世：鄰村救災偵察員，掌握貪官勢力糧倉線索。</p></div></div>}</div>}
- {tab==="軍隊"&&<div className="tab-panel"><button className={mecha==="義軍"?"primary":""} onClick={()=>setMecha("義軍")}>義軍</button> <button className={mecha==="獵弓隊"?"primary":""} onClick={()=>setMecha("獵弓隊")}>獵弓隊</button><div className="codex-layout"><img src={mecha==="獵弓隊"?tiaotiaoImg:mechaImg} className="codex-portrait"/><div className="codex-info"><div className="codex-name">{mecha}</div>{mecha==="獵弓隊"?<p>兔子動物機甲・李寒鋒專屬<br/>粉白可愛，長耳雷達，圓尾能量燈<br/>移動 4格<br/>技能：獵刀突襲、弓箭齊射、鼓舞士氣</p>:<p>白虎動物機甲・陳翔專屬<br/>尚未穿上，變身附體合體<br/>攻擊 ★★★★★ 防禦 ★★★★ 速度 ★★★★ 移動 3格<br/>武器：虎爪、拖刀計、獸魂糧倉</p>}</div></div></div>}
- {tab==="關卡劇本"&&<div className="tab-panel"><button className="primary" onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>挑選關卡1・員山村守村</button> <button onClick={()=>{localStorage.setItem("mode","rpg");setMode("rpg")}}>挑選關卡2・鄰村救災</button><p>關卡1員山村守村：軍隊失控救人，盜賊逃走留標誌。<br/>關卡2鄰村救災：李寒鋒線索，山賊頭目夜襲奪糧倉。<br/>關卡3縣城風雲：糧倉黑市，猩甲守擂。<br/>關卡4峽谷工廠：量產失控糧倉，蛇甲機關。<br/>關卡5軍隊基地：犀甲試煉，學振奮軍心。<br/>關卡6血衣大樓：奪名單，蝠甲阻攔。<br/>關卡7首都決戰：龍甲決戰，首腦逃走，新獸魂訊號，持續擴充。</p></div>}
- {tab==="技能圖鑑"&&<div className="tab-panel"><p>砍柴刀法（1格）、長刀斬（直線2格）、拖刀計擊（拉敵人）、振奮軍心（變身強化），共4招。</p></div>}
-</div></div>}</section></main>}
+ const [scene,setScene]=useState(0);const [pos,setPos]=useState({x:18,y:78});const [enemyPos]=useState({x:78,y:24});
+ const [heroTroop,setHeroTroop]=useState(50);const [enemyTroop,setEnemyTroop]=useState(80);const [turn,setTurn]=useState(1);
+ const [buff,setBuff]=useState(0);const [guard,setGuard]=useState(false);const [msg,setMsg]=useState("點場地移動陳翔，靠近王三戰鬥");const [over,setOver]=useState("");
+ const near=Math.hypot(pos.x-enemyPos.x,pos.y-enemyPos.y)<24;
+ const move=(e:any)=>{if(over)return;const r=e.currentTarget.getBoundingClientRect();const x=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100));const y=Math.max(8,Math.min(92,(e.clientY-r.top)/r.height*100));setPos({x,y});setMsg(Math.hypot(x-enemyPos.x,y-enemyPos.y)<24?"靠近王三，選軍令戰鬥":"陳翔移動中")};
+ const enemyTurn=(et:number)=>{if(et<=0){setOver("勝利：擊退王三，守住員山村");return}const dmg=guard?4:8;const ht=heroTroop-dmg;setHeroTroop(ht);setGuard(false);setTurn(turn+1);if(ht<=0)setOver("失敗：民兵潰散");else setMsg(`王三反擊，民兵-${dmg}`)};
+ const act=(k:string)=>{if(over||!near)return;if(k==="振奮軍心"){setBuff(10);setMsg("振奮軍心！下次揮刀+10");enemyTurn(enemyTroop);return}if(k==="結陣"){setGuard(true);setMsg("結陣，本回合受傷減半");enemyTurn(enemyTroop);return}if(k==="待機"){enemyTurn(enemyTroop);return}const dmg=12+buff;setBuff(0);const et=enemyTroop-dmg;setEnemyTroop(et);setMsg(`揮刀命中，盜賊-${dmg}`);setTimeout(()=>enemyTurn(et),350)};
+ const restart=()=>{setScene(0);setPos({x:18,y:78});setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setOver("");setMsg("重新開始")};
+ return <div className="wrap"><header><h1>亂世英雄</h1><span>大曜王朝・RPG</span><span>{scenes[scene].name}・回合{turn}</span><button onClick={restart}>重新開始</button></header>
+ <div className="sceneBtns">{scenes.map((s,i)=><button key={s.name} className={i===scene?"on":""} onClick={()=>{setScene(i);setMsg("場景更換："+s.name)}}>{s.name}</button>)}</div>
+ <div className="board" onClick={move} style={{backgroundImage:`url(${bg1Img})`,filter:scenes[scene].filter}}>
+  <div className="unit" style={{left:pos.x+"%",top:pos.y+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
+  <div className="unit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>
+  {over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
+ </div>
+ <div className="panel"><div><b>陳翔</b> 主動：振奮軍心（下次揮刀+10）<br/>被動：天下興亡，匹夫有責（兵力低不潰逃）</div>
+ <div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} disabled={!near||!!over} onClick={()=>act(k)}>{k}</button>)}</div></div>
+ <p className="msg">{msg}{near?"":"（靠近王三才能戰鬥）"}</p></div>}
