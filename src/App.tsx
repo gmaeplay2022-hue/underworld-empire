@@ -5,7 +5,7 @@ import {bgOutImg} from "./bgOut";
 import {bgInImg} from "./bgIn";
 const scenes=[{name:"員山村外",img:bgOutImg},{name:"員山村內",img:bgInImg}];
 export default function App(){
- const [scene,setScene]=useState(0);const [pos,setPos]=useState({x:18,y:78});const [enemyPos]=useState({x:78,y:24});
+ const [scene,setScene]=useState(1);const [battle,setBattle]=useState(false);const [pos,setPos]=useState({x:18,y:78});const [enemyPos]=useState({x:78,y:24});
  const [heroTroop,setHeroTroop]=useState(50);const [enemyTroop,setEnemyTroop]=useState(80);const [turn,setTurn]=useState(1);
  const [buff,setBuff]=useState(0);const [guard,setGuard]=useState(false);const [msg,setMsg]=useState("點場地移動陳翔，靠近王三戰鬥");const [over,setOver]=useState("");
  const near=scene===0&&enemyTroop>0&&Math.hypot(pos.x-enemyPos.x,pos.y-enemyPos.y)<18;
