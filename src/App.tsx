@@ -8,18 +8,18 @@ export default function App(){
  const [scene,setScene]=useState(0);const [pos,setPos]=useState({x:18,y:78});const [enemyPos]=useState({x:78,y:24});
  const [heroTroop,setHeroTroop]=useState(50);const [enemyTroop,setEnemyTroop]=useState(80);const [turn,setTurn]=useState(1);
  const [buff,setBuff]=useState(0);const [guard,setGuard]=useState(false);const [msg,setMsg]=useState("點場地移動陳翔，靠近王三戰鬥");const [over,setOver]=useState("");
- const near=Math.hypot(pos.x-enemyPos.x,pos.y-enemyPos.y)<24;
- const move=(e:any)=>{if(over)return;const r=e.currentTarget.getBoundingClientRect();const x=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100));const y=Math.max(8,Math.min(92,(e.clientY-r.top)/r.height*100));setPos({x,y});setMsg(Math.hypot(x-enemyPos.x,y-enemyPos.y)<24?"靠近王三，選軍令戰鬥":"陳翔移動中")};
- const enemyTurn=(et:number)=>{if(et<=0){setOver("勝利：擊退王三，守住員山村");return}const dmg=guard?4:8;const ht=heroTroop-dmg;setHeroTroop(ht);setGuard(false);setTurn(turn+1);if(ht<=0)setOver("失敗：民兵潰散");else setMsg(`王三反擊，民兵-${dmg}`)};
- const act=(k:string)=>{if(over||!near)return;if(k==="振奮軍心"){setBuff(10);setMsg("振奮軍心！下次揮刀+10");enemyTurn(enemyTroop);return}if(k==="結陣"){setGuard(true);setMsg("結陣，本回合受傷減半");enemyTurn(enemyTroop);return}if(k==="待機"){enemyTurn(enemyTroop);return}const dmg=12+buff;setBuff(0);const et=enemyTroop-dmg;setEnemyTroop(et);setMsg(`揮刀命中，盜賊-${dmg}`);setTimeout(()=>enemyTurn(et),350)};
- const restart=()=>{setScene(0);setPos({x:18,y:78});setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setOver("");setMsg("重新開始")};
+ const near=scene===0&&enemyTroop>0&&Math.hypot(pos.x-enemyPos.x,pos.y-enemyPos.y)<18;
+ const move=(e:any)=>{if(over)return;const r=e.currentTarget.getBoundingClientRect();const x=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100));const y=Math.max(8,Math.min(92,(e.clientY-r.top)/r.height*100));setPos({x,y});if(scene===0&&enemyTroop>0&&Math.hypot(x-enemyPos.x,y-enemyPos.y)<18){setBattle(true);setMsg("遇到王三，進入戰鬥畫面")}else setMsg(scene===1?"陳翔在村內行走":"陳翔移動中")};
+ const enemyTurn=(et:number)=>{if(et<=0){setBattle(false);setMsg("勝利：擊退王三，回到村外場景");return}const dmg=guard?4:8;const ht=heroTroop-dmg;setHeroTroop(ht);setGuard(false);setTurn(turn+1);if(ht<=0)setOver("失敗：民兵潰散");else setMsg(`王三反擊，民兵-${dmg}`)};
+ const act=(k:string)=>{if(over||!battle)return;if(k==="振奮軍心"){setBuff(10);setMsg("振奮軍心！下次揮刀+10");enemyTurn(enemyTroop);return}if(k==="結陣"){setGuard(true);setMsg("結陣，本回合受傷減半");enemyTurn(enemyTroop);return}if(k==="待機"){enemyTurn(enemyTroop);return}const dmg=12+buff;setBuff(0);const et=enemyTroop-dmg;setEnemyTroop(et);setMsg(`揮刀命中，盜賊-${dmg}`);setTimeout(()=>enemyTurn(et),350)};
+ const restart=()=>{setScene(1);setBattle(false);setPos({x:18,y:78});setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setOver("");setMsg("重新開始")};
  return <div className="wrap"><header><h1>亂世英雄</h1><span>大曜王朝・RPG</span><span>{scenes[scene].name}・回合{turn}</span><button onClick={restart}>重新開始</button></header>
  <div className="sceneBtns">{scenes.map((s,i)=><button key={s.name} className={i===scene?"on":""} onClick={()=>{setScene(i);setMsg("場景更換："+s.name)}}>{s.name}</button>)}</div>
  <div className="board" onClick={move} style={{backgroundImage:`url(${scenes[scene].img})`}}>
   <div className="unit hero-unit" style={{left:pos.x+"%",top:pos.y+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
-  <div className="unit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>
-  {over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
+  {scene===0&&enemyTroop>0&&<div className="unit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>}
+  {battle&&<div className="battle"><h2>戰鬥畫面・回合{turn}</h2><div className="battleUnits"><div className="unit hero-unit static"><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div><b className="vs">VS</b><div className="unit static"><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div></div><div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} onClick={()=>act(k)}>{k}</button>)}</div><p>{msg}</p></div>}{over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
  </div>
  <div className="panel"><div><b>陳翔</b> 主動：振奮軍心（下次揮刀+10）<br/>被動：天下興亡，匹夫有責（兵力低不潰逃）</div>
- <div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} disabled={!near||!!over} onClick={()=>act(k)}>{k}</button>)}</div></div>
- <p className="msg">{msg}{near?"":"（靠近王三才能戰鬥）"}</p></div>}
+ <div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} disabled={!battle||!!over} onClick={()=>act(k)}>{k}</button>)}</div></div>
+ <p className="msg">{msg}{scene===0&&!battle?"（走近王三進入戰鬥）":""}</p></div>}
