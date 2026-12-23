@@ -626,3 +626,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .slg-cell{aspect-ratio:auto!important;width:100%!important;height:100%!important}
 .unit img{border-radius:50%!important;width:70%!important;height:70%!important;object-fit:cover!important}
 .unit img{width:110px!important;height:110px!important;aspect-ratio:1!important;border-radius:50%!important;object-fit:cover!important}
+.unit>span:first-child{display:none!important}
+.unit .troop{display:block!important;background:#000;color:#fff;border:2px solid #2b7fff;border-radius:6px;padding:2px 8px;font-weight:bold}
+.unit .enemy-troop{border-color:#e33}
