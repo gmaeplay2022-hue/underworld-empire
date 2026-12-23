@@ -629,3 +629,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .unit>span:first-child{display:none!important}
 .unit .troop{display:block!important;background:#000;color:#fff;border:2px solid #2b7fff;border-radius:6px;padding:2px 8px;font-weight:bold}
 .unit .enemy-troop{border-color:#e33}
+.talk-panel{max-height:none!important;height:auto!important;overflow:visible!important}
+.talk-stage{display:flex!important;justify-content:space-between!important;height:220px!important;overflow:visible!important}
+.talk-img{width:220px!important;height:220px!important;object-fit:contain!important;object-position:top center!important}
