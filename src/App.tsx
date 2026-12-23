@@ -16,7 +16,7 @@ export default function App(){
  return <div className="wrap"><header><h1>亂世英雄</h1><span>大曜王朝・RPG</span><span>{scenes[scene].name}・回合{turn}</span><button onClick={restart}>重新開始</button></header>
  <div className="sceneBtns">{scenes.map((s,i)=><button key={s.name} className={i===scene?"on":""} onClick={()=>{setScene(i);setMsg("場景更換："+s.name)}}>{s.name}</button>)}</div>
  <div className="board" onClick={move} style={{backgroundImage:`url(${scenes[scene].img})`}}>
-  <div className="unit" style={{left:pos.x+"%",top:pos.y+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
+  <div className="unit hero-unit" style={{left:pos.x+"%",top:pos.y+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
   <div className="unit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>
   {over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
  </div>
