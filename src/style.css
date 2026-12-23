@@ -632,3 +632,8 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-panel{max-height:none!important;height:auto!important;overflow:visible!important}
 .talk-stage{display:flex!important;justify-content:space-between!important;height:220px!important;overflow:visible!important}
 .talk-img{width:220px!important;height:220px!important;object-fit:contain!important;object-position:top center!important}
+.talk-panel{width:min(1100px,96vw)!important;padding:10px!important}
+.talk-stage{height:140px!important}
+.talk-img{width:140px!important;height:140px!important}
+.talk-panel h2{font-size:18px!important;margin:4px!important}
+.talk-panel p{font-size:18px!important;margin:4px!important}
