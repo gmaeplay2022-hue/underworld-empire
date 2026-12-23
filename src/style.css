@@ -2,3 +2,6 @@
 .hero-unit img{width:auto;height:140px;aspect-ratio:auto;border-radius:0;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
 .hero-unit img{height:84px}.battle{position:absolute;inset:0;background:rgba(10,16,24,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5}.battleUnits{display:flex;align-items:center;gap:36px}.unit.static{position:static;transform:none}.battle .hero-unit img{height:150px}.vs{font-size:30px;color:#ffd98a}
 .hero-unit img{height:56px!important}
+
+.board{background-size:145% 145%!important;background-position:center 55%!important}
+.gridcell{position:absolute;width:10%;height:10%;border:1px solid rgba(255,255,255,.18);cursor:pointer;z-index:1}.gridcell.reach{background:rgba(40,140,255,.45);box-shadow:inset 0 0 0 2px #bfe6ff}.unit{z-index:2}
