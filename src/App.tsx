@@ -1,8 +1,9 @@
 import {useState} from "react";
 import {img as heroImg} from "./chenxiang";
 import {enemyImg} from "./enemy";
-import {bg1Img} from "./bg1";
-const scenes=[{name:"員山村外",filter:"none"},{name:"員山村內",filter:"sepia(.35) saturate(1.2)"},{name:"糧倉",filter:"brightness(.85) sepia(.5)"},{name:"縣城",filter:"hue-rotate(25deg) saturate(1.3)"}];
+import {bgOutImg} from "./bgOut";
+import {bgInImg} from "./bgIn";
+const scenes=[{name:"員山村外",img:bgOutImg},{name:"員山村內",img:bgInImg}];
 export default function App(){
  const [scene,setScene]=useState(0);const [pos,setPos]=useState({x:18,y:78});const [enemyPos]=useState({x:78,y:24});
  const [heroTroop,setHeroTroop]=useState(50);const [enemyTroop,setEnemyTroop]=useState(80);const [turn,setTurn]=useState(1);
@@ -14,7 +15,7 @@ export default function App(){
  const restart=()=>{setScene(0);setPos({x:18,y:78});setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setOver("");setMsg("重新開始")};
  return <div className="wrap"><header><h1>亂世英雄</h1><span>大曜王朝・RPG</span><span>{scenes[scene].name}・回合{turn}</span><button onClick={restart}>重新開始</button></header>
  <div className="sceneBtns">{scenes.map((s,i)=><button key={s.name} className={i===scene?"on":""} onClick={()=>{setScene(i);setMsg("場景更換："+s.name)}}>{s.name}</button>)}</div>
- <div className="board" onClick={move} style={{backgroundImage:`url(${bg1Img})`,filter:scenes[scene].filter}}>
+ <div className="board" onClick={move} style={{backgroundImage:`url(${scenes[scene].img})`}}>
   <div className="unit" style={{left:pos.x+"%",top:pos.y+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
   <div className="unit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>
   {over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
