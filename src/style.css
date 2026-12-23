@@ -638,3 +638,6 @@ summary{font-weight:bold;color:#7fd4ff;cursor:pointer}
 .talk-panel h2{font-size:18px!important;margin:4px!important}
 .talk-panel p{font-size:18px!important;margin:4px!important}
 .talk-panel{display:none!important}
+.unit{overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+.unit img{width:88px!important;height:88px!important}
+.unit .troop{line-height:1.4!important;padding:2px 10px!important;white-space:nowrap!important;overflow:visible!important}
