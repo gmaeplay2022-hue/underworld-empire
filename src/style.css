@@ -22,3 +22,13 @@
 .talkText p{margin:8px 0;font-size:20px;line-height:1.6;color:#fff}
 .talkText small{color:#b8a888}
 @media(max-width:560px){.talkBar img{width:92px;height:108px;flex-basis:92px}.talkText p{font-size:17px}}
+html,body,#root{height:100%;overscroll-behavior:none}
+.wrap{max-width:none;width:100vw;height:100dvh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#101820}
+.wrap header{padding:6px 10px;flex:0 0 auto}
+.sceneBtns{padding:0 10px 6px;margin:0;flex:0 0 auto}
+.board{width:100%;flex:1 1 auto;min-height:0;aspect-ratio:auto;margin:0;border:none;border-radius:0;touch-action:none}
+.viewport{position:absolute;inset:0;background-size:145% 145%;background-position:center 55%;transform-origin:center center}
+.talkBar{flex:0 0 auto;width:100%;margin:0;border-left:none;border-right:none;border-radius:0}
+.panel{flex:0 0 auto;margin:0;border-radius:0;padding:8px 10px}
+.msg{flex:0 0 auto;margin:4px 0}
+.home{min-height:100dvh;width:100vw}
