@@ -82,3 +82,19 @@ html,body,#root{height:100%;overscroll-behavior:none}
  .battleField{gap:6px}.vs{font-size:20px}
  .battleActs button{font-size:16px;padding:11px 14px}
 }
+
+/* Manual save slots (no autosave) */
+.modalShade{position:fixed;inset:0;z-index:50;background:rgba(5,8,14,.68);display:flex;align-items:center;justify-content:center;padding:16px}
+.confirmShade{z-index:60}
+.saveMenu,.confirmBox{background:rgba(11,11,11,.96);border:2px solid #c9a45c;border-radius:14px;color:#fff;padding:20px;width:min(620px,96vw);max-height:92dvh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.saveMenu h2,.confirmBox h2{margin:0 0 8px;color:#ffe9b8;letter-spacing:.15em}
+.saveNote{color:#d8c9a3;margin:0 0 14px}
+.slotRow{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid rgba(201,164,92,.55);border-radius:10px;padding:12px;margin-bottom:10px;flex-wrap:wrap;background:rgba(255,250,238,.05)}
+.slotInfo{display:flex;flex-direction:column;gap:4px;line-height:1.5;min-width:220px}
+.slotInfo b{color:#ffe9b8;font-size:18px}
+.slotInfo .corrupt{color:#ffb3ab}
+.slotBtns{display:flex;gap:8px;flex-wrap:wrap}
+.slotBtns button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:10px 18px}
+.closeMenu{width:100%;margin-top:4px;background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px}
+.confirmBox{width:min(460px,96vw);text-align:center}
+.confirmBox .slotBtns{justify-content:center;margin-top:16px}
