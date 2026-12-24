@@ -1,35 +1,237 @@
-import {useState,useRef} from "react";
+import {useState,useRef,useEffect} from "react";
 import {img as heroImg} from "./chenxiang";
-import {enemyImg} from "./enemy";
-import {bgOutImg} from "./bgOut";
+import {wangFullImg} from "./wangFull";
+import {wangTalkImg} from "./wangTalk";
+import {bgInImg} from "./bgIn";
 import {homeBgImg} from "./homeBg";
 import {heroTalkInkImg} from "./heroTalkInk";
+
+const SAVE_KEY="luanshi-plan-d-v1";
+type Stage="explore"|"talk"|"battle"|"won"|"lost";
+type Save={stage:Stage;heroTroop:number;enemyTroop:number;turn:number;pos:{x:number;y:number};buff:number};
+const fresh:Save={stage:"explore",heroTroop:50,enemyTroop:80,turn:1,pos:{x:44,y:60},buff:0};
+function loadSave():Save{
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+    if(s&&typeof s.heroTroop==="number"&&typeof s.enemyTroop==="number"&&s.pos) return {...fresh,...s,stage:s.stage==="talk"?"explore":s.stage};
+  }catch{}
+  return fresh;
+}
+const enemyPos={x:66,y:76};
+const talkLines=[
+  {name:"王三",img:wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
+  {name:"陳翔",img:heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
+];
+
 export default function App(){
- const [screen,setScreen]=useState("home");const [battle,setBattle]=useState(false);const [pos,setPos]=useState({x:1,y:8});const [enemyPos]=useState({x:7,y:2});const [sel,setSel]=useState(false);
- const [heroTroop,setHeroTroop]=useState(50);const [enemyTroop,setEnemyTroop]=useState(80);const [turn,setTurn]=useState(1);
- const [buff,setBuff]=useState(0);const [guard,setGuard]=useState(false);const [msg,setMsg]=useState("點陳翔選取，藍格SLG移動，靠近王三戰鬥");const [over,setOver]=useState("");const [talk,setTalk]=useState(0);
- const [view,setView]=useState({scale:1,x:0,y:0});const boardRef=useRef<HTMLDivElement>(null);const dragRef=useRef<any>(null);const pinchRef=useRef<any>(null);const suppressRef=useRef(false);
- const clampView=(v:any)=>{const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;const scale=Math.min(3,Math.max(1,v.scale));const mx=w*(scale-1)/2,my=h*(scale-1)/2;return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))}};
- const onWheel=(e:any)=>{const el=boardRef.current;if(!el)return;const r=el.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;setView(v=>{const ns=Math.min(3,Math.max(1,v.scale*(e.deltaY<0?1.12:0.89)));const k=ns/v.scale;return clampView({scale:ns,x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k})})};
- const onPointerDown=(e:any)=>{if(e.pointerType==="touch"){const pts=pinchRef.current?.pts||{};pts[e.pointerId]={x:e.clientX,y:e.clientY};pinchRef.current={pts};if(Object.keys(pts).length===2){const a:any=Object.values(pts);pinchRef.current.dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchRef.current.view=view;suppressRef.current=true}return}dragRef.current={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false}};
- const onPointerMove=(e:any)=>{if(e.pointerType==="touch"&&pinchRef.current?.pts?.[e.pointerId]){pinchRef.current.pts[e.pointerId]={x:e.clientX,y:e.clientY};const a:any=Object.values(pinchRef.current.pts);if(a.length===2&&pinchRef.current.dist){const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);setView(clampView({...pinchRef.current.view,scale:pinchRef.current.view.scale*d/pinchRef.current.dist}))}return}const d=dragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){d.moved=true;suppressRef.current=true;setView(v=>clampView({...v,x:d.vx+dx,y:d.vy+dy}))}};
- const onPointerUp=(e:any)=>{if(pinchRef.current?.pts)delete pinchRef.current.pts[e.pointerId];dragRef.current=null;setTimeout(()=>suppressRef.current=false,50)};
- const fullscreen=()=>{const el=document.documentElement as any;if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen()};
- const talkLines=["糧倉沒了，全村都得餓死！民兵，跟我守村！","王三，誰派你來的？","天下興亡，匹夫有責。員山村，我來守！"];
- const near=enemyTroop>0&&Math.abs(pos.x-enemyPos.x)+Math.abs(pos.y-enemyPos.y)<=1;
- const move=(cx:number,cy:number)=>{if(suppressRef.current||over||battle)return;if(cx===pos.x&&cy===pos.y){setSel(!sel);setMsg(sel?"取消選取":"選取陳翔，藍格為移動範圍");return}if(!sel){setMsg("先點陳翔，再點藍格移動");return}if(Math.abs(cx-pos.x)+Math.abs(cy-pos.y)>3){setMsg("超出移動範圍（3格）");return}if(cx===enemyPos.x&&cy===enemyPos.y){setMsg("王三所在格不能進入，走到旁邊戰鬥");return}setPos({x:cx,y:cy});setSel(false);if(enemyTroop>0&&Math.abs(cx-enemyPos.x)+Math.abs(cy-enemyPos.y)<=1){setBattle(true);setMsg("遇到王三，進入戰鬥畫面")}else setMsg("陳翔移動到格子 "+(cx+1)+","+(cy+1))};
- const enemyTurn=(et:number)=>{if(et<=0){setBattle(false);setMsg("勝利：擊退王三，回到員山村場景");return}const dmg=guard?4:8;const ht=heroTroop-dmg;setHeroTroop(ht);setGuard(false);setTurn(turn+1);if(ht<=0)setOver("失敗：民兵潰散");else setMsg(`王三反擊，民兵-${dmg}`)};
- const act=(k:string)=>{if(over||!battle)return;if(k==="振奮軍心"){setBuff(10);setMsg("振奮軍心！下次揮刀+10");enemyTurn(enemyTroop);return}if(k==="結陣"){setGuard(true);setMsg("結陣，本回合受傷減半");enemyTurn(enemyTroop);return}if(k==="待機"){enemyTurn(enemyTroop);return}const dmg=12+buff;setBuff(0);const et=enemyTroop-dmg;setEnemyTroop(et);setMsg(`揮刀命中，盜賊-${dmg}`);setTimeout(()=>enemyTurn(et),350)};
- const restart=()=>{setBattle(false);setPos({x:1,y:8});setSel(false);setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setOver("");setMsg("重新開始")};
- if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><p className="homeSub">大曜王朝・末日亂世</p><h1 className="homeTitle">亂世英雄</h1><p className="homeTag">大曜王朝・員山村守村</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("info")}>角色資訊</button></div></div></div>;
- if(screen==="info")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="infoCard"><img src={heroImg} alt="陳翔"/><h2>陳翔，字子浚</h2><p>2026年現代人，穿越回大曜王朝末年員山村。帶現代科技文明知識，在古代發揮專長：水車灌溉、改良農具、製藥防疫、火藥兵器、村莊防禦。</p><p>帶民兵50守村，逐步走向統一天下。</p><p><b>主動：振奮軍心</b>（下次揮刀+10）<br/><b>被動：天下興亡，匹夫有責</b>（兵力低不潰逃）</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("home")}>回首頁</button></div></div></div>;
- return <div className="wrap"><header><h1>亂世英雄</h1><span>大曜王朝・陳翔2026穿越</span><button onClick={()=>setScreen("home")}>首頁</button><span>員山村・回合{turn}</span><button onClick={restart}>重新開始</button><button onClick={fullscreen}>全螢幕</button><button onClick={()=>setView({scale:1,x:0,y:0})}>重置視角</button></header>
- <div className="board" ref={boardRef} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}><div className="viewport" style={{backgroundImage:`url(${bgOutImg})`,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>{Array.from({length:100},(_,i)=>{const cx=i%10,cy=Math.floor(i/10);const reach=sel&&Math.abs(cx-pos.x)+Math.abs(cy-pos.y)<=3&&!(cx===pos.x&&cy===pos.y);return <div key={i} className={"gridcell"+(reach?" reach":"")} style={{left:cx*10+"%",top:cy*10+"%"}} onClick={()=>move(cx,cy)}/>})}
-  <div className="unit hero-unit" style={{left:(pos.x*10+5)+"%",top:(pos.y*10+5)+"%"}}><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div>
-  {enemyTroop>0&&<div className="unit" style={{left:(enemyPos.x*10+5)+"%",top:(enemyPos.y*10+5)+"%"}}><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div>}
-  </div>{battle&&<div className="battle"><h2>戰鬥畫面・回合{turn}</h2><div className="battleUnits"><div className="unit hero-unit static"><img src={heroImg}/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b></div><b className="vs">VS</b><div className="unit static"><img src={enemyImg}/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b></div></div><div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} onClick={()=>act(k)}>{k}</button>)}</div><p>{msg}</p></div>}{over&&<div className="over">{over}<button onClick={restart}>再來</button></div>}
- </div>
- {talk<talkLines.length&&<div className="talkBar" onClick={()=>setTalk(talk+1)}><img src={heroTalkInkImg} alt="陳翔對話立繪"/><div className="talkText"><b>陳翔</b><p>{talkLines[talk]}</p><small>{talk+1} / {talkLines.length}　點一下繼續</small></div></div>}
- <div className="panel"><div><b>陳翔</b> 2026穿越・現代科技知識<br/>主動：振奮軍心（下次揮刀+10）<br/>被動：天下興亡，匹夫有責（兵力低不潰逃）</div>
- <div className="acts">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} disabled={!battle||!!over} onClick={()=>act(k)}>{k}</button>)}</div></div>
- <p className="msg">{msg}{enemyTroop>0&&!battle?"（走近王三進入戰鬥）":""}</p></div>}
+  const [init]=useState<Save>(loadSave);
+  const [screen,setScreen]=useState("home");
+  const [stage,setStage]=useState<Stage>(init.stage);
+  const [pos,setPos]=useState(init.pos);
+  const [heroTroop,setHeroTroop]=useState(init.heroTroop);
+  const [enemyTroop,setEnemyTroop]=useState(init.enemyTroop);
+  const [turn,setTurn]=useState(init.turn);
+  const [buff,setBuff]=useState(init.buff||0);
+  const [guard,setGuard]=useState(false);
+  const [talk,setTalk]=useState(0);
+  const [busy,setBusy]=useState(false);
+  const [fx,setFx]=useState<{side:string;dmg:number;key:number}|null>(null);
+  const [msg,setMsg]=useState(init.stage==="won"?"村民推陳翔當村長，下一關待續":init.stage==="battle"?"戰鬥繼續：選擇指令":"點地面移動，前往村口找王三");
+  const [view,setView]=useState({scale:1,x:0,y:0});
+  const boardRef=useRef<HTMLDivElement>(null);
+  const dragRef=useRef<any>(null);
+  const pinchRef=useRef<any>(null);
+  const suppressRef=useRef(false);
+  const timers=useRef<number[]>([]);
+
+  useEffect(()=>{
+    const save:Save={stage,heroTroop,enemyTroop,turn,pos,buff};
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}
+  },[stage,heroTroop,enemyTroop,turn,pos,buff]);
+  useEffect(()=>()=>{timers.current.forEach(clearTimeout)},[]);
+  const later=(fn:()=>void,ms:number)=>{timers.current.push(window.setTimeout(fn,ms))};
+
+  const clampView=(v:any)=>{
+    const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;
+    const scale=Math.min(3,Math.max(1,v.scale));
+    const mx=w*(scale-1)/2,my=h*(scale-1)/2;
+    return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))};
+  };
+  const onWheel=(e:any)=>{
+    const el=boardRef.current;if(!el)return;
+    const r=el.getBoundingClientRect();
+    const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
+    setView(v=>{const ns=Math.min(3,Math.max(1,v.scale*(e.deltaY<0?1.12:0.89)));const k=ns/v.scale;return clampView({scale:ns,x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k})});
+  };
+  const onPointerDown=(e:any)=>{
+    if(e.pointerType==="touch"){
+      const pts=pinchRef.current?.pts||{};pts[e.pointerId]={x:e.clientX,y:e.clientY};pinchRef.current={pts};
+      if(Object.keys(pts).length===2){const a:any=Object.values(pts);pinchRef.current.dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchRef.current.view=view;suppressRef.current=true}
+      return;
+    }
+    dragRef.current={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+  };
+  const onPointerMove=(e:any)=>{
+    if(e.pointerType==="touch"&&pinchRef.current?.pts?.[e.pointerId]){
+      pinchRef.current.pts[e.pointerId]={x:e.clientX,y:e.clientY};
+      const a:any=Object.values(pinchRef.current.pts);
+      if(a.length===2&&pinchRef.current.dist){const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);setView(clampView({...pinchRef.current.view,scale:pinchRef.current.view.scale*d/pinchRef.current.dist}))}
+      return;
+    }
+    const d=dragRef.current;if(!d)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(Math.abs(dx)+Math.abs(dy)>6){d.moved=true;suppressRef.current=true;setView(v=>clampView({...v,x:d.vx+dx,y:d.vy+dy}))}
+  };
+  const onPointerUp=(e:any)=>{
+    if(pinchRef.current?.pts)delete pinchRef.current.pts[e.pointerId];
+    dragRef.current=null;setTimeout(()=>suppressRef.current=false,80);
+  };
+  const fullscreen=()=>{
+    const el=document.documentElement as any;
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen();
+  };
+
+  const moveTo=(e:any)=>{
+    if(suppressRef.current||stage!=="explore"||busy)return;
+    const el=boardRef.current;if(!el)return;
+    const r=el.getBoundingClientRect();
+    // undo pan/zoom (transform-origin center) to get scene percent
+    const px=((e.clientX-r.left-r.width/2-view.x)/view.scale+r.width/2)/r.width*100;
+    const py=((e.clientY-r.top-r.height/2-view.y)/view.scale+r.height/2)/r.height*100;
+    let tx=Math.min(94,Math.max(6,px));
+    let ty=Math.min(90,Math.max(20,py));
+    const distEnemy=Math.hypot(tx-enemyPos.x,ty-enemyPos.y);
+    if(enemyTroop>0&&distEnemy<9){tx=enemyPos.x-9;ty=enemyPos.y;}
+    setPos({x:tx,y:ty});
+    setMsg("陳翔前往目的地…");
+    if(enemyTroop>0&&Math.hypot(tx-enemyPos.x,ty-enemyPos.y)<15){
+      setBusy(true);
+      later(()=>{setBusy(false);setTalk(0);setStage("talk");setMsg("王三攔在村口！")},800);
+    }
+  };
+
+  const advanceTalk=()=>{
+    if(talk+1<talkLines.length){setTalk(talk+1);return}
+    setStage("battle");setMsg("戰鬥開始：選擇指令");
+  };
+
+  const enemyTurn=(et:number,currentGuard:boolean)=>{
+    if(et<=0){
+      setEnemyTroop(0);setStage("won");setBusy(false);setFx(null);
+      setMsg("勝利！村民推陳翔當村長，下一關待續");
+      return;
+    }
+    const dmg=currentGuard?4:8;
+    setFx({side:"hero",dmg,key:Date.now()});
+    later(()=>{
+      const ht=heroTroop-dmg;
+      setHeroTroop(Math.max(0,ht));setGuard(false);setTurn(t=>t+1);setBusy(false);
+      if(ht<=0){setStage("lost");setMsg("敗北：民兵潰散")}
+      else setMsg(`王三反擊，民兵-${dmg}${currentGuard?"（結陣減傷）":""}`);
+      later(()=>setFx(null),700);
+    },650);
+  };
+
+  const act=(k:string)=>{
+    if(stage!=="battle"||busy)return;
+    setBusy(true);
+    if(k==="振奮軍心"){
+      setBuff(10);setMsg("振奮軍心！下次揮刀+10");
+      later(()=>enemyTurn(enemyTroop,false),750);return;
+    }
+    if(k==="結陣"){
+      setGuard(true);setMsg("結陣！本回合受傷減半");
+      later(()=>enemyTurn(enemyTroop,true),750);return;
+    }
+    if(k==="待機"){
+      setMsg("待機，觀察敵勢");
+      later(()=>enemyTurn(enemyTroop,false),750);return;
+    }
+    const dmg=12+buff;
+    setBuff(0);
+    const et=enemyTroop-dmg;
+    setFx({side:"enemy",dmg,key:Date.now()});
+    setMsg(`揮刀命中，盜賊-${dmg}${dmg>12?"（含振奮+10）":""}`);
+    later(()=>{
+      setEnemyTroop(Math.max(0,et));
+      later(()=>{setFx(null);enemyTurn(et,false)},500);
+    },650);
+  };
+
+  const restart=()=>{
+    timers.current.forEach(clearTimeout);timers.current=[];
+    try{localStorage.removeItem(SAVE_KEY)}catch{}
+    setStage("explore");setPos(fresh.pos);setHeroTroop(50);setEnemyTroop(80);
+    setTurn(1);setBuff(0);setGuard(false);setTalk(0);setBusy(false);setFx(null);
+    setView({scale:1,x:0,y:0});setMsg("重新開始：點地面移動，前往村口找王三");
+  };
+  const retryBattle=()=>{
+    setHeroTroop(50);setEnemyTroop(80);setTurn(1);setBuff(0);setGuard(false);setFx(null);
+    setStage("battle");setMsg("重打：戰鬥開始，選擇指令");
+  };
+
+  if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><p className="homeSub">大曜王朝・末日亂世</p><h1 className="homeTitle">亂世英雄</h1><p className="homeTag">大曜王朝・員山村守村</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("info")}>角色資訊</button></div></div></div>;
+  if(screen==="info")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="infoCard"><img src={heroImg} alt="陳翔"/><h2>陳翔，字子浚</h2><p>2026年現代人，穿越回大曜王朝末年員山村。帶現代科技文明知識，在古代發揮專長：水車灌溉、改良農具、製藥防疫、火藥兵器、村莊防禦。</p><p>帶民兵50守村，逐步走向統一天下。</p><p><b>主動：振奮軍心</b>（下次揮刀+10）<br/><b>被動：天下興亡，匹夫有責</b>（兵力低不潰逃）</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("home")}>回首頁</button></div></div></div>;
+
+  const quest=stage==="won"?"第一章完成・陳翔當村長，下一關待續":stage==="battle"||stage==="lost"?"第一章・擊退王三，守住糧倉":"第一章・守住糧倉，前往村口";
+  const phalanx=(img:string,cls:string)=>(<div className={"phalanx "+cls}>{Array.from({length:10},(_,i)=><img key={i} src={img} alt=""/>)}</div>);
+
+  return <div className="wrap">
+    <header><h1>亂世英雄</h1><span>大曜王朝・陳翔2026穿越</span><button onClick={()=>setScreen("home")}>首頁</button><span>員山村・回合{turn}</span><button onClick={restart}>重新開始</button><button onClick={fullscreen}>全螢幕</button><button onClick={()=>setView({scale:1,x:0,y:0})}>重置視角</button></header>
+
+    <div className="board planD" ref={boardRef} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={moveTo}>
+      {stage!=="battle"&&stage!=="lost"&&<>
+        <div className="viewport village" style={{backgroundImage:`url(${bgInImg})`,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
+          <div className="unit exploreUnit heroWalk" style={{left:pos.x+"%",top:pos.y+"%"}}>
+            <img src={heroImg} alt="陳翔"/><b className="troop blue">民兵 {Math.max(0,heroTroop)}</b>
+          </div>
+          {enemyTroop>0&&stage!=="won"&&<div className="unit exploreUnit" style={{left:enemyPos.x+"%",top:enemyPos.y+"%"}}>
+            <span className="questMark">！</span><img src={wangFullImg} alt="王三"/><b className="troop red">盜賊 {Math.max(0,enemyTroop)}</b>
+          </div>}
+        </div>
+        <div className="questBox">{quest}</div>
+        {stage==="won"&&<div className="storyBanner">勝利！村民推陳翔當村長<br/><small>下一關待續</small></div>}
+      </>}
+
+      {(stage==="battle"||stage==="lost")&&<div className="battleScene" style={{backgroundImage:`url(${bgInImg})`}}>
+        <div className="battleShade">
+          <h2>員山村口・戰鬥　回合{turn}</h2>
+          <div className="troopBars">
+            <div className="troopBar"><span>陳翔・民兵 {Math.max(0,heroTroop)}/50</span><div className="bar"><i className="fillBlue" style={{width:Math.max(0,heroTroop/50*100)+"%"}}/></div>{buff>0&&<em>振奮軍心：下次揮刀+10</em>}</div>
+            <div className="troopBar right"><span>王三・盜賊 {Math.max(0,enemyTroop)}/80</span><div className="bar"><i className="fillRed" style={{width:Math.max(0,enemyTroop/80*100)+"%"}}/></div></div>
+          </div>
+          <div className="battleField">
+            <div className={"side left"+(fx?.side==="enemy"?" chargeRight":"")}>
+              {phalanx(heroImg,"ally")}
+              <div className="general"><img src={heroImg} alt="陳翔"/><b className="troop blue">陳翔・民兵 {Math.max(0,heroTroop)}</b></div>
+              {fx?.side==="hero"&&<span key={fx.key} className="dmgFloat">-{fx.dmg}</span>}
+            </div>
+            <b className="vs">VS</b>
+            <div className={"side right"+(fx?.side==="hero"?" chargeLeft":"")}>
+              <div className="general"><img src={wangFullImg} alt="王三"/><b className="troop red">王三・盜賊 {Math.max(0,enemyTroop)}</b></div>
+              {phalanx(wangFullImg,"enemy")}
+              {fx?.side==="enemy"&&<><span className="slash"/><span key={fx.key} className="dmgFloat">-{fx.dmg}</span></>}
+              {fx?.side==="hero"&&<span className="slash reverse"/>}
+            </div>
+          </div>
+          <p className="battleMsg">{msg}</p>
+          {stage==="battle"
+            ?<div className="acts battleActs">{["揮刀","振奮軍心","結陣","待機"].map(k=><button key={k} disabled={busy} onClick={()=>act(k)}>{k}{k==="揮刀"&&buff>0?" +10":""}</button>)}</div>
+            :<div className="overBox">敗北：民兵潰散<button onClick={retryBattle}>重打</button><button onClick={restart}>重新開始</button></div>}
+        </div>
+      </div>}
+
+      {stage==="talk"&&<div className="talkBar talkOverlay" onClick={(e)=>{e.stopPropagation();advanceTalk()}}>
+        <img src={talkLines[talk].img} alt={talkLines[talk].name+"對話立繪"}/>
+        <div className="talkText"><b>{talkLines[talk].name}</b><p>{talkLines[talk].text}</p><small>{talk+1} / {talkLines.length}　點一下繼續</small></div>
+      </div>}
+    </div>
+
+    {stage!=="battle"&&stage!=="lost"&&<div className="panel explorePanel">
+      <div><b>陳翔</b> 2026穿越・現代科技知識<br/>主動：振奮軍心（下次揮刀+10）<br/>被動：天下興亡，匹夫有責（兵力低不潰逃）</div>
+      <div className="exploreHint">{stage==="talk"?"劇情對話中，點對話框繼續":stage==="won"?"第一章完成，下一關待續":"點地面移動・拖動視角・滾輪縮放"}</div>
+    </div>}
+    <p className="msg">{msg}</p>
+  </div>;
+}
