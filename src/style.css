@@ -5,3 +5,12 @@
 
 .board{background-size:145% 145%!important;background-position:center 55%!important}
 .gridcell{position:absolute;width:10%;height:10%;border:1px solid rgba(255,255,255,.18);cursor:pointer;z-index:1}.gridcell.reach{background:rgba(40,140,255,.45);box-shadow:inset 0 0 0 2px #bfe6ff}.unit{z-index:2}
+.home{min-height:100vh;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+.homeShade{text-align:center;padding:24px;text-shadow:0 2px 12px rgba(255,255,255,.9)}
+.homeSub{letter-spacing:.5em;color:#5a4632;font-weight:700}
+.homeTitle{font-size:clamp(56px,12vw,120px);margin:8px 0;color:#1c1c1c;letter-spacing:.08em;font-family:"Noto Serif TC",serif}
+.homeTag{font-size:clamp(16px,3vw,24px);color:#333;font-weight:700}
+.homeBtns{display:flex;gap:16px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+.homeBtns button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;font-size:22px;padding:14px 44px;border-radius:10px;letter-spacing:.2em}
+.infoCard{background:rgba(255,250,238,.94);color:#222;max-width:560px;margin:16px;padding:28px;border:2px solid #c9a45c;border-radius:16px;text-align:center;line-height:1.7}
+.infoCard img{height:150px;object-fit:contain}
