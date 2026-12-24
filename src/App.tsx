@@ -171,7 +171,7 @@ export default function App(){
     setStage("battle");setMsg("重打：戰鬥開始，選擇指令");
   };
 
-  if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><p className="homeSub">大曜王朝・末日亂世</p><h1 className="homeTitle">亂世英雄</h1><p className="homeTag">大曜王朝・員山村守村</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("info")}>角色資訊</button></div></div></div>;
+  if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><p className="homeSub">大曜王朝・末日亂世</p><h1 className="homeTitle">亂世英雄</h1><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("info")}>角色資訊</button></div></div></div>;
   if(screen==="info")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="infoCard"><img src={heroImg} alt="陳翔"/><h2>陳翔，字子浚</h2><p>2026年現代人，穿越回大曜王朝末年員山村。帶現代科技文明知識，在古代發揮專長：水車灌溉、改良農具、製藥防疫、火藥兵器、村莊防禦。</p><p>帶民兵50守村，逐步走向統一天下。</p><p><b>主動：振奮軍心</b>（下次揮刀+10）<br/><b>被動：天下興亡，匹夫有責</b>（兵力低不潰逃）</p><div className="homeBtns"><button onClick={()=>setScreen("game")}>開始遊戲</button><button onClick={()=>setScreen("home")}>回首頁</button></div></div></div>;
 
   const quest=stage==="won"?"第一章完成・陳翔當村長，下一關待續":stage==="battle"||stage==="lost"?"第一章・擊退王三，守住糧倉":"第一章・守住糧倉，前往村口";
