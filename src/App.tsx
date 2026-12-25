@@ -119,21 +119,21 @@ function counterMul(a:UnitType,d:UnitType){
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 // 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
 const GENERAL_STATS:Record<string,Stats>={
- chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"振奮軍心（智力強化下次揮刀）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"領袖型"},
+ chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"振奮軍心（全隊下次攻擊+10）",passive:"天下興亡，匹夫有責（生命低於50%攻擊、防禦+3）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"領袖型"},
  li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（智力強化技能傷害）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利",heroType:"智將型"},
  teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍（右手）",active:"衝鋒（智力強化技能傷害）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血",heroType:"猛將型"},
  wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小",heroType:"進攻型"},
 };
-const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;passive:string;third:string;desc:string}[]}>={
+const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;passive:string;third:string;desc:string;bonus:Partial<Record<"hp"|"atk"|"def"|"spd"|"lead"|"int"|"charm",number>>;bonusLabel:string}[]}>={
  chen:{type:"領袖型",routes:[
-  {name:"仁君路線",active:"振奮軍心",passive:"天下興亡，匹夫有責",third:"萬民歸心",desc:"振奮下次攻擊；低生命暴擊；萬民歸心回復全隊生命25"},
-  {name:"霸主路線",active:"威震四方",passive:"君威壓陣",third:"君王一刀",desc:"主動傷害+14；攻擊+4；君王一刀傷害+30"}]},
+  {name:"仁君路線",active:"振奮軍心",passive:"天下興亡，匹夫有責",third:"萬民歸心",desc:"普攻揮刀斬；振奮軍心全隊下次攻擊+10；天下興亡，匹夫有責生命低於50%攻擊、防禦+3；萬民歸心全隊回復生命25",bonus:{hp:5,def:2,lead:5,charm:5},bonusLabel:"生命125、攻擊18、防禦12、速度12、統率75、智力65、魅力85"},
+  {name:"霸主路線",active:"威震四方",passive:"君威壓陣",third:"君王一刀",desc:"普攻揮刀斬；威震四方使敵人下次攻擊-8；君威壓陣閃避+10%；君王一刀攻擊+25",bonus:{atk:4,spd:3,int:-5,charm:-5},bonusLabel:"生命120、攻擊22、防禦10、速度15、統率70、智力60、魅力75"}]},
  teng:{type:"猛將型",routes:[
-  {name:"衝鋒路線",active:"衝鋒",passive:"越戰越勇",third:"破陣一棍",desc:"主動傷害+9；生命低於一半攻擊+5；破陣一棍傷害+26"},
-  {name:"守護路線",active:"守門",passive:"護主心切",third:"鐵壁護衛",desc:"結陣減傷並回復自身10；陳翔受傷-25%；鐵壁護衛全隊回復20並結陣"}]},
+  {name:"衝鋒路線",active:"衝鋒",passive:"越戰越勇",third:"破陣一棍",desc:"主動傷害+9；生命低於一半攻擊+5；破陣一棍傷害+26",bonus:{atk:4,spd:3},bonusLabel:"攻擊+4、速度+3"},
+  {name:"守護路線",active:"守門",passive:"護主心切",third:"鐵壁護衛",desc:"結陣減傷並回復自身10；陳翔受傷-25%；鐵壁護衛全隊回復20並結陣",bonus:{hp:15,def:4},bonusLabel:"生命+15、防禦+4"}]},
  li:{type:"智將型",routes:[
-  {name:"冷箭路線",active:"弓箭齊射",passive:"百步穿楊",third:"一箭封喉",desc:"主動傷害+9；攻擊頭目+5；一箭封喉傷害+28且必中"},
-  {name:"謀略路線",active:"看破弱點",passive:"料敵先機",third:"天羅地網",desc:"傷害+6並使敵人下次攻擊-5；閃避+10%；天羅地網傷害+20並使敵人下次攻擊-8"}]},
+  {name:"冷箭路線",active:"弓箭齊射",passive:"百步穿楊",third:"一箭封喉",desc:"主動傷害+9；攻擊頭目+5；一箭封喉傷害+28且必中",bonus:{atk:4,spd:2},bonusLabel:"攻擊+4、速度+2"},
+  {name:"謀略路線",active:"看破弱點",passive:"料敵先機",third:"天羅地網",desc:"傷害+6並使敵人下次攻擊-5；閃避+10%；天羅地網傷害+20並使敵人下次攻擊-8",bonus:{def:2,spd:2,int:10},bonusLabel:"防禦+2、速度+2、智力+10"}]},
 };
 const HERO_TYPE_NOTE="英雄類型：領袖型、猛將型、智將型、突襲型、守將型、醫者型、進攻型。英雄類型與兵種分開，可自由搭配。";
 // 雙路線基本兵種（2026-12-25確認）：一開始基本一階，之後各自沿五階段進化；騎兵無圖先影子
@@ -144,6 +144,7 @@ const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
  li:[{name:"獵戶弓手",type:"弓兵",weapon:"獵弓、獸皮衣",imgKey:"archerImg",next:"下一階：鄉勇弓手（弓兵線五階段進化）"},{name:"竹槍民兵",type:"槍兵",weapon:"竹槍、粗布衣（埋伏）",imgKey:"spearImg",next:"下一階：鄉勇槍兵（槍兵線五階段進化）"}],
 };
 const routeTroop=(id:string,routes:HeroRoutes)=>ROUTE_TROOPS[id]?.[routes[id as keyof HeroRoutes]===1?1:0];
+const routeStats=(id:string,routes:HeroRoutes):Stats=>{const base=GENERAL_STATS[id];const r=HERO_ROUTES[id]?.routes[routes[id as keyof HeroRoutes]===1?1:0];if(!base||!r)return base;const b=r.bonus;return{...base,hp:base.hp+(b.hp||0),atk:base.atk+(b.atk||0),def:base.def+(b.def||0),spd:base.spd+(b.spd||0),lead:base.lead+(b.lead||0),int:base.int+(b.int||0),charm:base.charm+(b.charm||0)}};
 const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
  wang:{
   b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"},
@@ -157,7 +158,7 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
   b1:{hp:55,atk:13,def:7,spd:9,lead:32,int:36,charm:20,title:"黑風寨山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
   b2:{hp:45,atk:14,def:6,spd:10,lead:32,int:42,charm:20,title:"黑風寨弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
 };
-const statsFor=(u:{id:string},ctx:BattleCtx):Stats=>GENERAL_STATS[u.id]||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
+const statsFor=(u:{id:string},ctx:BattleCtx,routes?:HeroRoutes):Stats=>(routes&&HERO_ROUTES[u.id]?routeStats(u.id,routes):GENERAL_STATS[u.id])||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
 const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
  const base=id==="chen"?50:id==="li"?30:id==="teng"?35:0;
  const cur=id==="chen"?g.chen:id==="li"?g.li:id==="teng"?g.teng:base;
@@ -165,7 +166,7 @@ const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
 };
 // 舊存檔相容：舊單位沒有防禦/速度等屬性，依新屬性補齊，生命按舊比例換算
 function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35},routes:HeroRoutes={chen:0,li:0,teng:0}):Unit{
- const st=statsFor(u,ctx);const bonus=troopAtkBonus(u.id,g);
+ const st=statsFor(u,ctx,routes);const bonus=troopAtkBonus(u.id,g);
  const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
  const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
  return{...u,name:ctx==="neighbor"&&u.id==="chief"?"馬四":ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:routeTroop(u.id,routes)?.type||(u.id==="chen"?"步兵":u.id==="li"?"弓兵":u.id==="teng"?"槍兵":u.id==="b2"?"弓兵":u.id==="chief"&&(ctx==="fort"||ctx==="neighbor")?"騎兵":u.id==="wang"||u.id==="chief"?"步兵":u.type),energy:Math.min(200,Math.max(0,Number.isFinite(u.energy)?u.energy!:0)),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
@@ -304,7 +305,7 @@ export default function App(){
 
  function makeUnits(ctx:BattleCtx,g=generals):Unit[]{
   const mk=(id:string,name:string,side:"ally"|"enemy",type:UnitType,x:number,y:number,img:string|undefined,leader=false):Unit=>{
-   const st=statsFor({id},ctx);const bonus=side==="ally"?troopAtkBonus(id,g):0;
+   const st=statsFor({id},ctx,heroRoutes);const bonus=side==="ally"?troopAtkBonus(id,g):0;
    return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,energy:0};
   };
   const ally:Unit[]=[
@@ -353,12 +354,13 @@ export default function App(){
   const c=counterMul(a.type,d.type);
   const passiveMul=a.name==="馬四"&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
   let passiveBonus=0,passiveLabel="";
-  if(a.id==="chen"&&heroRoutes.chen===1){passiveBonus+=4;passiveLabel+="，君威壓陣+4"}
+  if(a.id==="chen"&&heroRoutes.chen===0&&a.troop<a.max/2){passiveBonus+=3;passiveLabel+="，天下興亡攻擊+3"}
   if(a.id==="teng"&&heroRoutes.teng===0&&a.troop<=a.max/2){passiveBonus+=5;passiveLabel+="，越戰越勇+5"}
   if(a.id==="li"&&heroRoutes.li===0&&d.leader){passiveBonus+=5;passiveLabel+="，百步穿楊+5"}
-  const dodgeBase=dodgeChance(a,d)+(d.id==="li"&&heroRoutes.li===1?10:0);
+  const dodgeBase=dodgeChance(a,d)+(d.id==="li"&&heroRoutes.li===1?10:0)+(d.id==="chen"&&heroRoutes.chen===1?10:0);
   const dodged=!noDodge&&Math.random()*100<Math.min(25,dodgeBase);
-  let dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+passiveBonus+a.buff-Math.floor((d.def||0)/2))*c.mul*passiveMul));
+  const defBonus=d.id==="chen"&&heroRoutes.chen===0&&d.troop<d.max/2?3:0;if(defBonus)passiveLabel+="，天下興亡防禦+3";
+  let dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+passiveBonus+a.buff-Math.floor(((d.def||0)+defBonus)/2))*c.mul*passiveMul));
   if(d.id==="chen"&&heroRoutes.teng===1&&list.some(u=>u.id==="teng"&&u.troop>0)&&dmg>0){dmg=Math.max(1,Math.ceil(dmg*0.75));passiveLabel+="，護主心切減傷"}
   const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),buff:mark?mark:u.buff,energy:dodged?energyOf(u):Math.min(200,energyOf(u)+15)}:u.id===atkId?{...u,buff:0,energy:skill?Math.max(0,energyOf(u)-energyCost):Math.min(200,energyOf(u)+20)}:u);
   return{next,dmg,label:c.label+(passiveMul>1?"，欺軟怕硬+20%":"")+passiveLabel,aName:a.name,dName:d.name,dodged};
@@ -373,13 +375,13 @@ export default function App(){
    const nodeName=ctx==="neighbor"?"青河村":"黑風寨";
    setOwned(o=>o.includes(nodeId)?o:[...o,nodeId]);
    setGrain(v=>v+60);setGold(v=>v+(ctx==="fort"?80:40));
-   const g={...preBattle.current};const join=15+charmRecruitBonus(GENERAL_STATS.chen.charm);const before=g.chen;g.chen=Math.min(troopCap(GENERAL_STATS.chen.lead),g.chen+join);setGenerals(g);
+   const g={...preBattle.current};const join=15+charmRecruitBonus(routeStats("chen",heroRoutes).charm);const before=g.chen;g.chen=Math.min(troopCap(routeStats("chen",heroRoutes).lead),g.chen+join);setGenerals(g);
    if(ctx==="neighbor"){
     setIdentity("員山村村長");setTalkKind("qingheVictory");setTalk(0);setPhase("story");
     setMsg(`勝利！馬四撤退，青河村成為受保護領地：糧食+60、金錢+40，災民投靠民兵+${g.chen-before}。`);
    }else{
     setPhase("map");
-    setMsg(`佔領${nodeName}！魅力吸引災民投靠，民兵+${g.chen-before}（統率上限${troopCap(GENERAL_STATS.chen.lead)}），糧食+60。縣令聽聞此事，將派親兵來攻——故事繼續。`);
+    setMsg(`佔領${nodeName}！魅力吸引災民投靠，民兵+${g.chen-before}（統率上限${troopCap(routeStats("chen",heroRoutes).lead)}），糧食+60。縣令聽聞此事，將派親兵來攻——故事繼續。`);
    }
   }
   setSelected(null);setPendingSkill(false);setBusy(false);
@@ -428,14 +430,14 @@ export default function App(){
   if(!sel||busy||crisis||sel.acted)return;
   const defUnit=units.find(u=>u.id===enemyId);
   if(!defUnit||defUnit.troop<=0)return;
-  const crit=sel.id==="chen"&&heroRoutes.chen===0&&sel.troop<=sel.max*0.3;
-  const totalBonus=bonus+(crit?12:0);
+  const crit=false;
+  const totalBonus=bonus;
   setBusy(true);
   const r=applyDamage(units,sel.id,enemyId,totalBonus,skill,energyCost,noDodge,mark);
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
   playSfx(skill?"skill":sel.id==="li"?"arrow":sel.id==="teng"?"thrust":"slash");setTimeout(()=>playSfx("hit"),200);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
-  setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${skillName}！`:crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
+  setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${skillName}！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
   await sleep(900);setAnim(null);
   await advanceBattle(next);
  };
@@ -456,9 +458,8 @@ export default function App(){
   if(energyOf(sel)<100){setMsg(`${sel.name}技能能量${energyOf(sel)}/200，未滿100不能放技能。普攻+20、受擊+15。`);return}
   const route=routeOf(sel.id);const t=chosenTarget();
   if(sel.id==="chen"&&heroRoutes.chen===0){
-   if(sel.buff>0){setMsg(`振奮軍心已生效，下次攻擊+${sel.buff}。`);return}
-   const b=skillBonus(sel);playSfx("skill");setUnits(units.map(u=>u.id==="chen"?{...u,buff:b,energy:Math.max(0,energyOf(u)-100)}:u));
-   setMsg(`振奮軍心！陳翔下次揮刀+${b}，技能能量-100。`);return;
+   playSfx("skill");setUnits(units.map(u=>u.side==="ally"&&u.troop>0?{...u,buff:10,energy:u.id==="chen"?Math.max(0,energyOf(u)-100):energyOf(u)}:u));
+   setMsg("振奮軍心！全隊下次攻擊+10，技能能量-100。");return;
   }
   if(sel.id==="teng"&&heroRoutes.teng===1){
    playSfx("guard");setGuard(true);setBusy(true);
@@ -467,7 +468,7 @@ export default function App(){
    await sleep(600);await advanceBattle(next,battleCtx,turn,true,crisisDone);return;
   }
   if(!t||!route)return;
-  if(sel.id==="chen")attackEnemy(t.id,14,route.active,true);
+  if(sel.id==="chen")attackEnemy(t.id,0,route.active,true,100,false,-8);
   else if(sel.id==="li"&&heroRoutes.li===1)attackEnemy(t.id,6,route.active,true,100,false,-5);
   else attackEnemy(t.id,skillBonus(sel),route.active,true);
  };
@@ -484,7 +485,7 @@ export default function App(){
    await sleep(700);await advanceBattle(next,battleCtx,turn,sel.id==="teng"?true:guard,crisisDone);return;
   }
   if(!t)return;
-  const bonus=sel.id==="chen"?30:sel.id==="teng"?26:heroRoutes.li===0?28:20;
+  const bonus=sel.id==="chen"?25:sel.id==="teng"?26:heroRoutes.li===0?28:20;
   attackEnemy(t.id,bonus,route.third,true,cost,sel.id==="li"&&heroRoutes.li===0,sel.id==="li"&&heroRoutes.li===1?-8:0);
  };
  const waitUnit=async()=>{
@@ -501,12 +502,12 @@ export default function App(){
 
  // SLG map actions
  const recruit=()=>{
-  const cap=troopCap(GENERAL_STATS.chen.lead);
-  if(generals.chen>=cap){setMsg(`陳翔統率${GENERAL_STATS.chen.lead}，帶兵已達上限${cap}，暫時不能再招兵。`);return}
+  const cap=troopCap(routeStats("chen",heroRoutes).lead);
+  if(generals.chen>=cap){setMsg(`陳翔統率${routeStats("chen",heroRoutes).lead}，帶兵已達上限${cap}，暫時不能再招兵。`);return}
   if(grain<20||gold<10){setMsg("招兵需要糧食20、金錢10，資源不足。先收糧。");return}
-  const gain=Math.min(cap-generals.chen,10+charmRecruitBonus(GENERAL_STATS.chen.charm));
+  const gain=Math.min(cap-generals.chen,10+charmRecruitBonus(routeStats("chen",heroRoutes).charm));
   playSfx("recruit");setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:Math.min(cap,g.chen+gain)}));
-  setMsg(`招募民兵+${gain}（陳翔魅力${GENERAL_STATS.chen.charm}額外吸引投靠），花糧食20、金錢10。統率帶兵上限${cap}；民兵每+10，陳翔戰鬥攻擊+1（上限+5）。`);
+  setMsg(`招募民兵+${gain}（陳翔魅力${routeStats("chen",heroRoutes).charm}額外吸引投靠），花糧食20、金錢10。統率帶兵上限${cap}；民兵每+10，陳翔戰鬥攻擊+1（上限+5）。`);
  };
  const harvest=()=>{
   const g=owned.length*30,m=owned.reduce((s,id)=>s+(id==="fort"?30:10),0);
@@ -602,7 +603,7 @@ export default function App(){
 
 
  const attrUnit=attrUnitId?units.find(u=>u.id===attrUnitId):undefined;
- const attrStats=attrUnit?statsFor(attrUnit,battleCtx):null;
+ const attrStats=attrUnit?statsFor(attrUnit,battleCtx,heroRoutes):null;
  const attrBox=attrUnit&&attrStats&&<div className="modalShade attrShade" onClick={()=>setAttrUnitId(null)}>
   <div className="saveMenu attrMenu" onClick={e=>e.stopPropagation()}>
    <h2>{attrUnit.name}角色資訊</h2>
@@ -610,23 +611,23 @@ export default function App(){
    <div className="attrGrid">
     <span>生命<b>{attrUnit.troop} / {attrStats.hp}</b></span>
     <span>攻擊<b>{attrUnit.atk}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
-    <span>防禦<b>{attrStats.def}</b></span>
-    <span>速度<b>{attrStats.spd}</b></span>
-    <span>統率<b>{attrStats.lead}</b></span>
-    <span>智力<b>{attrStats.int}</b></span>
-    <span>魅力<b>{attrStats.charm}</b></span>
+    <span>防禦<b>{attrUnit.def??attrStats.def}</b></span>
+    <span>速度<b>{attrUnit.spd??attrStats.spd}</b></span>
+    <span>統率<b>{attrUnit.lead??attrStats.lead}</b></span>
+    <span>智力<b>{attrUnit.int??attrStats.int}</b></span>
+    <span>魅力<b>{attrUnit.charm??attrStats.charm}</b></span>
     <span>技能能量<b>{energyOf(attrUnit)} / {attrUnit.side==="ally"?200:100}</b></span>
    </div>
-   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}</p>}
+   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}（路線加成：{r.bonusLabel}）<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}</p>}
    <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100可放主動，滿200或生命低於30%可用第三招，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
 
  const metMa=owned.includes("neighbor")||identity==="員山村村長"||talkKind==="qinghe"||talkKind==="qingheVictory"||(battleCtx==="neighbor"&&(phase==="srpg"||phase==="lost"));
  const heroEntries=[
-  {id:"chen",name:"陳翔",met:true,img:imgs?.heroTalkInkImg,stats:GENERAL_STATS.chen},
-  {id:"li",name:"李寒鋒",met:true,img:imgs?.lihanfengTalkImg,stats:GENERAL_STATS.li},
-  {id:"teng",name:"陳騰",met:true,img:imgs?.chentengTalkImg,stats:GENERAL_STATS.teng},
+  {id:"chen",name:"陳翔",met:true,img:imgs?.heroTalkInkImg,stats:routeStats("chen",heroRoutes)},
+  {id:"li",name:"李寒鋒",met:true,img:imgs?.lihanfengTalkImg,stats:routeStats("li",heroRoutes)},
+  {id:"teng",name:"陳騰",met:true,img:imgs?.chentengTalkImg,stats:routeStats("teng",heroRoutes)},
   {id:"wang",name:"王三",met:true,img:imgs?.wangTalkImg,stats:GENERAL_STATS.wang},
   {id:"ma",name:"馬四",met:metMa,img:undefined,stats:ENEMY_STATS.neighbor.chief},
  ];
@@ -644,9 +645,9 @@ export default function App(){
     <span>英雄類型：{hr?.type||st.heroType}{r?`・目前路線：${r.name}`:""}</span>
     <span>兵種：{t?`${t.name}（${t.type}）`:"黑風寨手下（步兵）"}</span>
     <span>普攻：{st.normal}・武器：{st.weapon}</span>
-    {r&&hr?<><span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>{r.desc}</span>
+    {r&&hr?<><span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>路線加成：{r.bonusLabel}。{r.desc}</span>
     <span>選擇{heroEntry.name}要走的{hr.type}路線（同步技能、兵種、編制，儲存時一併存檔）：</span>
-    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}</small></button>})}</div></>:<span>主動：{st.active}・被動：{st.passive}</span>}
+    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}・{rr.bonusLabel}</small></button>})}</div></>:<span>主動：{st.active}・被動：{st.passive}</span>}
     <span>特性：{st.personality}{heroEntry.id==="ma"?"・對話立繪尚未製作，先以影子顯示":""}</span>
    </div>})():<div className="codexDetail heroDetail"><b>？？？</b><span>還沒遇見這個人。劇情中相遇後，圖鑑才會顯示他的模樣與資料。</span></div>}
    <div className="troopBtns">
@@ -665,7 +666,7 @@ export default function App(){
     <p className="troopIntro">農民兵跟著陳翔守糧倉，竹槍民兵跟著陳騰守門，獵戶弓手跟著李寒鋒掩護。三隊集合，準備迎戰王三！</p>
     <div className="formationGrid">{FORMATION.map(f=>{const t=routeTroop(f.id,heroRoutes)!;const r=HERO_ROUTES[f.id].routes[heroRoutes[f.id as keyof HeroRoutes]||0];return <div key={f.hero} className="formationCard">
      <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
-     <b>{f.hero}</b><span>{r.name}・{t.name}（{t.type}）</span><small>武器：{t.weapon}<br/>{t.next}</small></div>})}</div>
+     <b>{f.hero}</b><span>{r.name}・{t.name}（{t.type}）</span><small>屬性：生命{routeStats(f.id,heroRoutes).hp}／攻擊{routeStats(f.id,heroRoutes).atk}／防禦{routeStats(f.id,heroRoutes).def}／速度{routeStats(f.id,heroRoutes).spd}（{r.bonusLabel}）<br/>普攻：{routeStats(f.id,heroRoutes).normal}・{r.active}／{r.passive}／{r.third}</small><small>武器：{t.weapon}<br/>{t.next}</small></div>})}</div>
     <div className="troopBtns">
      <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>setTroopView("formation")}>進入編制</button>
@@ -677,8 +678,8 @@ export default function App(){
     <p className="troopIntro">英雄類型與兵種分開，可自由搭配。每位英雄選一條路線，基本兵種、主動、被動與第三招都不同，之後兵種沿五階段進化；選擇會存檔。李寒鋒謀略帶竹槍民兵，不帶醫療兵。</p>
     <div className="formationGrid">{FORMATION.map(f=>{const hr=HERO_ROUTES[f.id];const chosen=heroRoutes[f.id as keyof HeroRoutes]||0;const t=routeTroop(f.id,heroRoutes)!;return <div key={f.hero} className="formationCard">
      <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
-     <b>{f.hero}</b><span>{hr.type}・兵種：{t.name}（{t.type}）</span><small>武器：{t.weapon}<br/>{t.next}</small>
-     <div className="routeBtns">{hr.routes.map((r,i)=><button key={r.name} className={chosen===i?"routeOn":""} aria-pressed={chosen===i} onClick={()=>{setHeroRoutes(v=>({...v,[f.id]:i}));const nt=ROUTE_TROOPS[f.id][i];setMsg(`${f.hero}改走${r.name}：兵種${nt.name}（${nt.type}），${r.active}／${r.passive}／${r.third}`)}}>{r.name}</button>)}</div>
+     <b>{f.hero}</b><span>{hr.type}・{hr.routes[chosen].name}・兵種：{t.name}（{t.type}）</span><small>屬性：生命{routeStats(f.id,heroRoutes).hp}／攻擊{routeStats(f.id,heroRoutes).atk}／防禦{routeStats(f.id,heroRoutes).def}／速度{routeStats(f.id,heroRoutes).spd}／統率{routeStats(f.id,heroRoutes).lead}／智力{routeStats(f.id,heroRoutes).int}／魅力{routeStats(f.id,heroRoutes).charm}（{hr.routes[chosen].bonusLabel}）<br/>普攻：{routeStats(f.id,heroRoutes).normal}</small><small>武器：{t.weapon}<br/>{t.next}</small>
+     <div className="routeBtns">{hr.routes.map((r,i)=><button key={r.name} className={chosen===i?"routeOn":""} aria-pressed={chosen===i} onClick={()=>{setHeroRoutes(v=>({...v,[f.id]:i}));const nt=ROUTE_TROOPS[f.id][i];setMsg(`${f.hero}改走${r.name}：兵種${nt.name}（${nt.type}），${r.active}／${r.passive}／${r.third}`)}}>{r.name}<small>{r.bonusLabel}</small></button>)}</div>
      <small>{hr.routes[chosen].active}／{hr.routes[chosen].passive}／{hr.routes[chosen].third}<br/>{hr.routes[chosen].desc}</small></div>})}</div>
     <div className="troopBtns">
      <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
@@ -817,7 +818,7 @@ export default function App(){
         <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelAlly.name+"屬性"} onClick={()=>setAttrUnitId(panelAlly.id)}>{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
-         {routeTroop(panelAlly.id,heroRoutes)&&<span className="panelTroop">兵種：{routeTroop(panelAlly.id,heroRoutes)!.name}（{routeTroop(panelAlly.id,heroRoutes)!.type}） ×{militiaCount(panelAlly)}</span>}
+         {routeTroop(panelAlly.id,heroRoutes)&&<span className="panelTroop">{HERO_ROUTES[panelAlly.id]?.type}・{routeOf(panelAlly.id)?.name}・兵種：{routeTroop(panelAlly.id,heroRoutes)!.name}（{routeTroop(panelAlly.id,heroRoutes)!.type}） ×{militiaCount(panelAlly)}<br/>普攻：{GENERAL_STATS[panelAlly.id]?.normal}・攻{panelAlly.atk}／防{panelAlly.def}／速{panelAlly.spd}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
          <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelAlly)} / 200{energyOf(panelAlly)>=200?"・第三招可用":energyOf(panelAlly)>=100?"・可放技能":panelAlly.troop<=panelAlly.max*0.3?"・低生命第三招可用":""}</span>
@@ -843,7 +844,7 @@ export default function App(){
         <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelEnemy.name+"屬性"} onClick={()=>setAttrUnitId(panelEnemy.id)}>{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
-         {panelEnemy.leader&&<span className="panelTroop">兵種：黑風寨手下 ×{militiaCount(panelEnemy)}</span>}
+         {panelEnemy.leader&&<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：黑風寨手下 ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
          <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
          <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelEnemy)} / 100</span>
