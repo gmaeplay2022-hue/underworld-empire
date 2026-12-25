@@ -345,3 +345,26 @@ body{caret-color:transparent}
  .cineUnit b,.cineUnit.chenCineUnit b{font-size:13px}
  .cineHp{width:min(110px,80%);height:8px}
 }
+
+/* 武將屬性：出手順序條 + 屬性頁 */
+.turnOrder{position:absolute;top:122px;left:50%;transform:translateX(-50%);z-index:6;max-width:46vw;text-align:center;color:#f3ead8;font-size:14px;font-weight:700;text-shadow:0 2px 4px #000;pointer-events:none;line-height:1.5}
+.turnOrder .orderActed{opacity:.45}
+.turnOrder .orderNow{color:#ffd76a}
+.attrShade{z-index:70}
+.attrMenu{width:min(520px,96vw)}
+.attrTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.attrTabs button{background:rgba(255,250,238,.08);border:1.5px solid rgba(201,164,92,.6);color:#ffe9b8;padding:8px 12px;border-radius:8px;font-weight:700;min-height:40px}
+.attrTabs button.attrTabOn{background:linear-gradient(#4a3220,#2b1c10);border-color:#ffd76a;color:#ffd76a}
+.attrHead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.attrHead b{font-size:26px;color:#ffe9b8}
+.attrHead span{color:#d8c9a3}
+.attrGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.attrGrid span{display:flex;justify-content:space-between;gap:8px;border:1px solid rgba(201,164,92,.5);border-radius:8px;padding:9px 12px;background:rgba(255,250,238,.05);color:#d8c9a3}
+.attrGrid b{color:#fff7df;text-align:right}
+.attrLines{line-height:1.8;color:#f3ead8;margin:0 0 8px}
+.attrNote{color:#d8c9a3;margin:0 0 12px;line-height:1.6}
+@media(max-width:760px){
+ .turnOrder{top:150px;max-width:96vw;font-size:12px}
+ .attrGrid{grid-template-columns:1fr}
+ .srpgShade .battleActs button{padding:11px 12px}
+}

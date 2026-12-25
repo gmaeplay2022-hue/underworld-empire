@@ -10,7 +10,8 @@ const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
 type Phase="world"|"explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort";
 type UnitType="步兵"|"弓兵"|"騎兵";
-type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean};
+type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean};
+type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;charm:number;age?:number;title:string;weapon:string;active:string;passive:string;normal:string;personality:string};
 type Save={version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
@@ -73,6 +74,42 @@ function counterMul(a:UnitType,d:UnitType){
  return{mul:1,label:"無相剋"};
 }
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+// 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
+const GENERAL_STATS:Record<string,Stats>={
+ chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀→長刀→君王刀",active:"振奮軍心（下次揮刀+10）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義、沉穩、為百姓"},
+ li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（技能+8）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利"},
+ teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍→長槍（右手）",active:"衝鋒（技能+8）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血"},
+ wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小"},
+};
+const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
+ wang:{
+  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"},
+  b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"}},
+ neighbor:{
+  chief:{hp:70,atk:14,def:8,spd:11,lead:45,int:40,charm:25,title:"佔領鄰村的山賊頭目",weapon:"大刀",active:"—",passive:"—",normal:"大刀砍",personality:"兇悍"},
+  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
+  b2:{hp:40,atk:13,def:5,spd:10,lead:30,int:40,charm:20,title:"山賊弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
+ fort:{
+  chief:{hp:85,atk:16,def:9,spd:11,lead:50,int:45,charm:25,title:"黑風寨大頭目",weapon:"長刀",active:"—",passive:"—",normal:"長刀砍",personality:"兇悍"},
+  b1:{hp:55,atk:13,def:7,spd:9,lead:32,int:36,charm:20,title:"黑風寨山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
+  b2:{hp:45,atk:14,def:6,spd:10,lead:32,int:42,charm:20,title:"黑風寨弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
+};
+const statsFor=(u:{id:string},ctx:BattleCtx):Stats=>GENERAL_STATS[u.id]||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
+const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
+ const base=id==="chen"?50:id==="li"?30:id==="teng"?35:0;
+ const cur=id==="chen"?g.chen:id==="li"?g.li:id==="teng"?g.teng:base;
+ return Math.min(5,Math.max(0,Math.floor((cur-base)/10)));
+};
+// 舊存檔相容：舊單位沒有防禦/速度等屬性，依新屬性補齊，生命按舊比例換算
+function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
+ const st=statsFor(u,ctx);const bonus=troopAtkBonus(u.id,g);
+ const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
+ const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
+ return{...u,troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
+}
+const turnOrder=(list:Unit[])=>list.filter(u=>u.troop>0).sort((a,b)=>((b.spd||0)-(a.spd||0))||(a.side===b.side?a.id.localeCompare(b.id):a.side==="ally"?-1:1));
+const nextActor=(list:Unit[])=>turnOrder(list).find(u=>!u.acted);
+
 
 export default function App(){
  const [screen,setScreen]=useState("home");
@@ -104,6 +141,7 @@ export default function App(){
  const [guard,setGuard]=useState(false);
  const [crisis,setCrisis]=useState(false);
  const [crisisDone,setCrisisDone]=useState(false);
+ const [attrUnitId,setAttrUnitId]=useState<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [msg,setMsg]=useState("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  const [slots,setSlots]=useState<Slot[]>(readSlots);
@@ -142,29 +180,25 @@ export default function App(){
  };
 
  function makeUnits(ctx:BattleCtx,g=generals):Unit[]{
+  const mk=(id:string,name:string,side:"ally"|"enemy",type:UnitType,x:number,y:number,img:string|undefined,leader=false):Unit=>{
+   const st=statsFor({id},ctx);const bonus=side==="ally"?troopAtkBonus(id,g):0;
+   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader};
+  };
   const ally:Unit[]=[
-   {id:"chen",name:"陳翔",side:"ally",type:"步兵",troop:g.chen,max:Math.max(50,g.chen),x:1,y:2,move:3,minRange:1,maxRange:1,atk:14,img:imgs?.heroBattleImg||heroImg,acted:false,moved:false,buff:0,leader:true},
-   {id:"li",name:"李寒鋒",side:"ally",type:"弓兵",troop:g.li,max:Math.max(30,g.li),x:0,y:1,move:3,minRange:2,maxRange:3,atk:11,img:liImg,acted:false,moved:false,buff:0},
-   {id:"teng",name:"陳騰",side:"ally",type:"步兵",troop:g.teng,max:Math.max(35,g.teng),x:1,y:4,move:4,minRange:1,maxRange:1,atk:12,img:tengImg,acted:false,moved:false,buff:0},
+   mk("chen","陳翔","ally","步兵",1,2,imgs?.heroBattleImg||heroImg,true),
+   mk("li","李寒鋒","ally","弓兵",0,1,liImg),
+   mk("teng","陳騰","ally","步兵",1,4,tengImg),
   ];
   const foes:Record<BattleCtx,Unit[]> ={
-   wang:[
-    {id:"wang",name:"王三",side:"enemy",type:"步兵",troop:80,max:80,x:7,y:2,move:2,minRange:1,maxRange:1,atk:8,img:wangFullImg,acted:false,moved:false,buff:0,leader:true},
-    {id:"b1",name:"盜賊小隊",side:"enemy",type:"步兵",troop:40,max:40,x:7,y:4,move:2,minRange:1,maxRange:1,atk:6,img:wangFullImg,acted:false,moved:false,buff:0},
-    {id:"b2",name:"盜賊小隊",side:"enemy",type:"步兵",troop:40,max:40,x:8,y:1,move:2,minRange:1,maxRange:1,atk:6,img:wangFullImg,acted:false,moved:false,buff:0}],
-   neighbor:[
-    {id:"chief",name:"山賊頭目",side:"enemy",type:"步兵",troop:60,max:60,x:7,y:2,move:2,minRange:1,maxRange:1,atk:8,img:wangFullImg,acted:false,moved:false,buff:0,leader:true},
-    {id:"b1",name:"山賊",side:"enemy",type:"步兵",troop:35,max:35,x:7,y:4,move:2,minRange:1,maxRange:1,atk:6,img:wangFullImg,acted:false,moved:false,buff:0},
-    {id:"b2",name:"山賊弓手",side:"enemy",type:"弓兵",troop:30,max:30,x:8,y:1,move:2,minRange:2,maxRange:3,atk:7,img:wangFullImg,acted:false,moved:false,buff:0}],
-   fort:[
-    {id:"chief",name:"山賊大頭目",side:"enemy",type:"騎兵",troop:75,max:75,x:7,y:2,move:3,minRange:1,maxRange:1,atk:12,img:wangFullImg,acted:false,moved:false,buff:0,leader:true},
-    {id:"b1",name:"山賊",side:"enemy",type:"步兵",troop:45,max:45,x:7,y:4,move:2,minRange:1,maxRange:1,atk:9,img:wangFullImg,acted:false,moved:false,buff:0},
-    {id:"b2",name:"山賊弓手",side:"enemy",type:"弓兵",troop:35,max:35,x:8,y:0,move:2,minRange:2,maxRange:3,atk:10,img:wangFullImg,acted:false,moved:false,buff:0}],
+   wang:[mk("wang","王三","enemy","步兵",7,2,wangFullImg,true),mk("b1","盜賊小隊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊小隊","enemy","步兵",8,1,wangFullImg)],
+   neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,1,wangFullImg)],
+   fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,0,wangFullImg)],
   };
   return [...ally,...foes[ctx]];
  }
  const startBattle=(ctx:BattleCtx,g=generals)=>{
-  preBattle.current={...g};setBattleCtx(ctx);setUnits(makeUnits(ctx,g));setTurn(1);setSelected("chen");setPendingSkill(false);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setPhase("srpg");
+  const made=makeUnits(ctx,g);const first=nextActor(made);
+  preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected(first?.side==="ally"?first.id:null);setPendingSkill(false);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setPhase("srpg");
   setMsg(ctx==="wang"?"守糧倉戰開始！陳翔：民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
@@ -189,54 +223,63 @@ export default function App(){
  function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
-  const dmg=Math.max(1,Math.round((a.atk+bonus+a.buff)*c.mul));
+  const dmg=Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul));
   const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg)}:u.id===atkId?{...u,buff:0}:u);
   return{next,dmg,label:c.label,aName:a.name,dName:d.name};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
-  const g={chen:Math.max(10,next.find(u=>u.id==="chen")?.troop||10),li:Math.max(10,next.find(u=>u.id==="li")?.troop||10),teng:Math.max(10,next.find(u=>u.id==="teng")?.troop||10)};
+  setAttrUnitId(null);
   if(ctx==="wang"){
-   setDefeatedWang(true);setIdentity("村長");setGenerals({chen:Math.max(50,g.chen),li:Math.max(30,g.li),teng:Math.max(35,g.teng)});setTalkKind("victory");setTalk(0);setPhase("story");
+   setDefeatedWang(true);setIdentity("村長");setGenerals({...preBattle.current});setTalkKind("victory");setTalk(0);setPhase("story");
    setMsg("勝利！王三供出縣令，村民推陳翔當村長。");
   }else{
    const nodeId=ctx==="neighbor"?"neighbor":"fort";
    const nodeName=ctx==="neighbor"?"鄰村":"黑風寨";
    setOwned(o=>o.includes(nodeId)?o:[...o,nodeId]);
    setGrain(v=>v+60);setGold(v=>v+(ctx==="fort"?80:40));
-   g.chen+=15;setGenerals(g);setPhase("map");
+   const g={...preBattle.current};g.chen+=15;setGenerals(g);setPhase("map");
    setMsg(`佔領${nodeName}！災民投靠，民兵+15，糧食+60。縣令聽聞此事，將派親兵來攻——故事繼續。`);
   }
   setSelected(null);setPendingSkill(false);setBusy(false);
  }
- async function enemyPhase(next:Unit[]){
-  setBusy(true);setMsg("敵方反擊！盜賊衝上來了——");
-  let cur=next;await sleep(600);
-  for(const e0 of cur.filter(u=>u.side==="enemy"&&u.troop>0)){
-   const targets=cur.filter(u=>u.side==="ally"&&u.troop>0);if(!targets.length)break;
-   const target=targets[Math.floor(Math.random()*targets.length)];
-   let r=applyDamage(cur,e0.id,target.id,0);
-   if(guard){const half=Math.ceil(r.dmg/2);cur=cur.map(u=>u.id===target.id?{...u,troop:Math.max(0,u.troop-half)}:u);r={...r,dmg:half}}
-   else cur=r.next;
-   setAnim({id:e0.id,target:target.id,dmg:r.dmg});setUnits(cur);
-   setMsg(`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guard?"（結陣減傷）":""}`);
-   await sleep(850);setAnim(null);
-   if(cur.find(u=>u.id==="chen")!.troop<=0){setPhase("lost");setMsg("敗北：陳翔隊潰散，可重打。");setBusy(false);return}
-  }
-  cur=cur.map(u=>u.side==="ally"?{...u,acted:false,moved:false}:u);
-  setUnits(cur);setGuard(false);const nt=turn+1;setTurn(nt);setBusy(false);setSelected("chen");
-  if(battleCtx==="wang"&&nt===2&&!crisisDone){setCrisis(true);setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！")}
-  else setMsg(nt===2?"李寒鋒：我掩護，別讓他們靠近糧倉！":"我方回合：選武將技能進攻！");
- }
- async function afterAlly(next:Unit[]){
+ // 速度決定出手順序：全場依速度由高到低輪流行動，敵方輪到時自動反擊
+ async function advanceBattle(next:Unit[],ctx:BattleCtx=battleCtx,turnNo:number=turn,guardActive:boolean=guard,crisisAlready:boolean=crisisDone){
   const leader=next.find(u=>u.side==="enemy"&&u.leader);
-  if(leader&&leader.troop<=0){setBusy(true);setTimeout(()=>finishBattle(next,battleCtx),700);return}
-  const allies=next.filter(u=>u.side==="ally"&&u.troop>0);
-  const nxt=allies.find(u=>!u.acted);
-  if(nxt){setSelected(nxt.id);return}
-  await enemyPhase(next);
+  if(leader&&leader.troop<=0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
+  if((next.find(u=>u.id==="chen")?.troop||0)<=0){setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
+  const actor=nextActor(next);
+  if(!actor){
+   const reset=next.map(u=>({...u,acted:false,moved:false}));
+   const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);
+   const first=nextActor(reset);
+   if(ctx==="wang"&&nt===2&&!crisisAlready){
+    setSelected(first?.side==="ally"?first.id:null);setBusy(false);setCrisis(true);
+    setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！");return;
+   }
+   if(first?.side==="enemy"){await advanceBattle(reset,ctx,nt,false,crisisAlready);return}
+   setSelected(first?.id||null);setBusy(false);
+   setMsg(`第${nt}回合，${first?.name||""}速度最快先行動。點武將看屬性，點敵人攻擊。`);return;
+  }
+  if(actor.side==="ally"){setSelected(actor.id);setBusy(false);return}
+  setSelected(null);setBusy(true);await sleep(550);
+  const targets=next.filter(u=>u.side==="ally"&&u.troop>0);
+  if(!targets.length){setPhase("lost");setMsg("敗北：我方全滅，可重打。");setBusy(false);return}
+  const target=targets[Math.floor(Math.random()*targets.length)];
+  let r=applyDamage(next,actor.id,target.id,0);
+  let cur=r.next;
+  if(guardActive){
+   const half=Math.ceil(r.dmg/2);
+   cur=next.map(u=>u.id===target.id?{...u,troop:Math.max(0,u.troop-half)}:u);
+   r={...r,dmg:half};
+  }
+  cur=cur.map(u=>u.id===actor.id?{...u,acted:true}:u);
+  setAnim({id:actor.id,target:target.id,dmg:r.dmg});setUnits(cur);
+  setMsg(`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guardActive?"（結陣減傷）":""}`);
+  await sleep(850);setAnim(null);
+  await advanceBattle(cur,ctx,turnNo,guardActive,crisisAlready);
  }
  const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊")=>{
-  if(!sel||busy||crisis)return;
+  if(!sel||busy||crisis||nextActor(units)?.id!==sel.id)return;
   const crit=sel.id==="chen"&&sel.troop<=20;
   const totalBonus=bonus+(crit?12:0);
   setBusy(true);
@@ -244,8 +287,8 @@ export default function App(){
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
   setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
-  await sleep(900);setAnim(null);setBusy(false);
-  await afterAlly(next);
+  await sleep(900);setAnim(null);
+  await advanceBattle(next);
  };
  const mainAttack=()=>{const leader=units.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)||units.find(u=>u.side==="enemy"&&u.troop>0);if(leader)attackEnemy(leader.id,0,sel?.id==="li"?"射箭":sel?.id==="teng"?"木棍衝鋒":"揮刀")};
  const useSkill=()=>{
@@ -260,15 +303,15 @@ export default function App(){
   }
  };
  const formGuard=async()=>{
-  if(!sel||busy||crisis)return;setGuard(true);
+  if(!sel||busy||crisis||nextActor(units)?.id!==sel.id)return;setGuard(true);
   const next=units.map(u=>u.id===sel.id?{...u,acted:true}:u);setUnits(next);
   setMsg(`${sel.name}結陣！本回合敵方傷害減半。陳騰：糧倉門我守著！`);
-  await afterAlly(next);
+  await advanceBattle(next,battleCtx,turn,true,crisisDone);
  };
  const waitUnit=async()=>{
-  if(!sel||busy||crisis)return;
+  if(!sel||busy||crisis||nextActor(units)?.id!==sel.id)return;
   const next=units.map(u=>u.id===sel.id?{...u,acted:true}:u);setUnits(next);setMsg(sel.name+"待機，觀察戰局。");
-  await afterAlly(next);
+  await advanceBattle(next);
  };
  const resolveCrisis=async(choice:string)=>{
   setCrisis(false);setCrisisDone(true);
@@ -281,7 +324,7 @@ export default function App(){
  const recruit=()=>{
   if(grain<20||gold<10){setMsg("招兵需要糧食20、金錢10，資源不足。先收糧。");return}
   setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:g.chen+10}));
-  setMsg("招募民兵+10（陳翔隊），花糧食20、金錢10。");
+  setMsg("招募民兵+10（陳翔隊），花糧食20、金錢10。民兵每+10，陳翔戰鬥攻擊+1（上限+5）。");
  };
  const harvest=()=>{
   const g=owned.length*30,m=owned.reduce((s,id)=>s+(id==="fort"?30:10),0);
@@ -310,7 +353,13 @@ export default function App(){
   const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
   setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   setGenerals(s.generals);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
-  setUnits(s.units.map(u=>({...u,img:unitImg(u)})));setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);setSelected(null);setBusy(false);
+  const loadedUnits=s.units.map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals));
+  preBattle.current={...s.generals};
+  setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
+  setGuard(false);setCrisis(false);setCrisisDone(s.turn>2);setAttrUnitId(null);setAnim(null);
+  const resumeActor=loadedPhase==="srpg"?nextActor(loadedUnits):undefined;
+  setSelected(resumeActor?.side==="ally"?resumeActor.id:null);setBusy(resumeActor?.side==="enemy");
+  if(resumeActor?.side==="enemy")setTimeout(()=>advanceBattle(loadedUnits,s.battleCtx,s.turn,false,s.turn>2),50);
   setSaveMenu(false);setScreen("game");setMsg("讀檔完成："+(s.msg||phaseLabel(s.phase)));
  };
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
@@ -365,6 +414,28 @@ export default function App(){
    <div className="slotBtns"><button onClick={()=>{const a=confirmBox.action;setConfirmBox(null);a()}}>確定</button>
    <button onClick={()=>setConfirmBox(null)}>取消</button></div></div></div>;
 
+
+ const attrUnit=attrUnitId?units.find(u=>u.id===attrUnitId):undefined;
+ const attrStats=attrUnit?statsFor(attrUnit,battleCtx):null;
+ const attrBox=attrUnit&&attrStats&&<div className="modalShade attrShade" onClick={()=>setAttrUnitId(null)}>
+  <div className="saveMenu attrMenu" onClick={e=>e.stopPropagation()}>
+   <h2>武將屬性</h2>
+   <div className="attrTabs">{units.map(u=><button key={u.id} className={u.id===attrUnit.id?"attrTabOn":""} onClick={()=>setAttrUnitId(u.id)}>{u.name}</button>)}</div>
+   <div className="attrHead"><b>{attrUnit.name}</b><span>{attrStats.title}{attrStats.age?`・${attrStats.age}歲`:""}・{attrUnit.type}</span></div>
+   <div className="attrGrid">
+    <span>生命<b>{attrUnit.troop} / {attrStats.hp}</b></span>
+    <span>攻擊<b>{attrUnit.atk}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
+    <span>防禦<b>{attrStats.def}</b></span>
+    <span>速度<b>{attrStats.spd}</b></span>
+    <span>統率<b>{attrStats.lead}</b></span>
+    <span>智力<b>{attrStats.int}</b></span>
+    <span>魅力<b>{attrStats.charm}</b></span>
+    <span>武器<b>{attrStats.weapon}</b></span>
+   </div>
+   <p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>性格：{attrStats.personality}</p>
+   <p className="attrNote">傷害＝攻擊＋技能－防禦一半，再乘兵種相剋。速度高者先出手。</p>
+   <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
+  </div></div>;
  const settingsBox=settingsOpen&&<div className="modalShade" onClick={()=>setSettingsOpen(false)}>
   <div className="saveMenu settingsMenu" onClick={e=>e.stopPropagation()}>
    <h2>設定</h2>
@@ -438,9 +509,10 @@ export default function App(){
    {(phase==="srpg"||phase==="lost")&&<div className="srpgScene cineScene" style={{backgroundImage:`url(${battleBgImg})`}}>
     <div className="srpgShade cineShade">
      <h2>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征黑風寨"}　回合{turn}</h2>
+     <div className="turnOrder" aria-label="出手順序">出手順序（速度）：{turnOrder(units).map((u,i)=><span key={u.id} className={(u.acted?"orderActed":"")+((anim?.id===u.id||(!anim&&nextActor(units)?.id===u.id))?" orderNow":"")}>{i>0?" → ":""}{u.name}{u.spd}</span>)}</div>
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
-       {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={u.troop<=0||u.acted||busy||crisis} onClick={()=>setSelected(u.id)}
+       {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={busy||crisis} title="查看屬性" onClick={()=>setAttrUnitId(u.id)}
         className={"cineUnit"+(u.id==="chen"?" chenCineUnit":"")+(selected===u.id&&u.troop>0?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
@@ -470,7 +542,8 @@ export default function App(){
         <button disabled={!sel||busy||crisis} onClick={useSkill}>{sel?sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8":"技能"}</button>
         <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
         <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
-        <span className="selHint">{sel?`已選 ${sel.name}，點敵人也可攻擊`:"選我方武將"}</span>
+        <button disabled={busy||crisis||!units.length} onClick={()=>setAttrUnitId(sel?.id||"chen")}>屬性</button>
+        <span className="selHint">{sel?`輪到 ${sel.name}（速度${sel.spd}），點敵人攻擊，點我方武將看屬性`:busy?"敵方行動中…":"選我方武將"}</span>
        </div>
       :<div className="overBox">敗北<button onClick={retry}>重打</button>
         <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
@@ -515,6 +588,6 @@ export default function App(){
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
   {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&<p className="msg">{msg}</p>}
-  {saveMenuBox}{confirmModal}
+  {saveMenuBox}{confirmModal}{attrBox}
  </div>;
 }
