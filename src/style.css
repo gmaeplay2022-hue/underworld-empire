@@ -870,3 +870,11 @@ body{caret-color:transparent}
  .cineUnit img.banditBattleImg{width:72px;height:clamp(84px,12vh,99px)}
  .enemyUnit.banditUnit .daoTroopStrip{right:82px}
 }
+
+/* 青河盜賊甲乙修正（2026-12-25）：主圖朝左、視覺高度與馬四一致、小兵左方不重疊 */
+.cineUnit img.banditBattleImg{width:97px;height:calc(clamp(132px,19vh,177px)*.76);transform:scaleX(-1)}
+.enemyUnit.banditUnit .daoTroopStrip{right:186px}
+@media(max-width:760px){
+ .cineUnit img.banditBattleImg{width:55px;height:calc(clamp(84px,12vh,99px)*.76)}
+ .enemyUnit.banditUnit .daoTroopStrip{right:102px}
+}
