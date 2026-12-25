@@ -624,9 +624,8 @@ export default function App(){
      <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征黑風寨"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
-       {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" onClick={()=>selectAlly(u)}
+       {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
         className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.id==="chen"&&imgs?.militiaImg&&militiaCount(u)>0&&<span className="militiaStrip" aria-label={`農民兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.militiaImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.id==="li"&&imgs?.archerImg&&militiaCount(u)>0&&<span className="militiaStrip archerStrip" aria-label={`獵戶弓手${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.archerImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
@@ -638,9 +637,8 @@ export default function App(){
       </div>
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
-       {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" onClick={()=>selectTarget(u)}
+       {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" aria-label={u.name} onClick={()=>selectTarget(u)}
         className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}</b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.leader&&imgs?.banditImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
         {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}

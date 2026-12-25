@@ -645,3 +645,9 @@ body{caret-color:transparent}
  .cineUnit.chargingL{transform:translateX(-10vw) scale(1.06)}
  .srpgShade h2.battleTitle{gap:7px}
 }
+
+/* 戰鬥立繪上方取消名字文字，只保留細血條；下方角色面板名字不變 */
+.cineHp{width:150px;height:6px;border-width:1px}
+@media(max-width:760px){
+ .cineHp{width:88px;height:5px}
+}
