@@ -466,3 +466,23 @@ body{caret-color:transparent}
 /* 竹槍民兵：陳騰右側前方兩個相同，滿血2半血1陣亡0 */
 .spearStrip{height:62px}
 @media(max-width:760px){.spearStrip{height:34px}}
+
+/* 優化：主圖與兵種同高度並列，兵在右側兩個並排稍微重疊有距離；選取角色上下浮動其餘不動；兵種無金光方框 */
+.militiaStrip{left:88px;bottom:0;width:170px;height:118px;filter:none}
+.militiaOne:nth-child(2){transform:none;margin-left:-14px}
+.cineUnit.cineSel .militiaStrip img{filter:none!important}
+.archerStrip,.spearStrip{height:118px}
+.archerStrip{width:202px}
+.spearStrip{width:252px}
+@keyframes selFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.allySide .cineUnit.cineSel:not(.charging) .mainBattleImg{animation:selFloat 1.6s ease-in-out infinite}
+.allySide .cineUnit.cineSel:not(.charging) .militiaStrip{animation:selFloat 1.6s ease-in-out infinite}
+@media(max-width:760px){
+ .militiaStrip{left:50px;bottom:0;width:94px;height:66px}
+ .militiaOne:nth-child(2){transform:none;margin-left:-8px}
+ .archerStrip{width:114px;height:66px}
+ .spearStrip{width:140px;height:66px}
+}
+.cineUnit img{animation:none}
+.militiaStrip{bottom:2px}
+@media(max-width:760px){.militiaStrip{bottom:2px}}
