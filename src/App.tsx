@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;maBattleImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;maBattleImg:string;maTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -73,15 +73,15 @@ const qingheTalk=(im:GameImgs)=>[
  {name:"陳騰",img:im.chentengTalkImg,text:"竹槍隊跟我走！這次換我們去救人！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"農民兵集合，帶上乾糧。去青河村，守住石橋和稻田！"},
  {name:"旁白",img:"",text:"青河村，石橋邊。稻田被踩亂，水車停了，村民躲在屋裡不敢出門。"},
- {name:"馬四",img:"",text:"陳翔？王三那廢物就是栽在你手上？識相的滾回員山村，青河村的糧，老子要定了！"},
+ {name:"馬四",img:im.maTalkImg,text:"陳翔？王三那廢物就是栽在你手上？識相的滾回員山村，青河村的糧，老子要定了！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"馬四，青河村的糧是村民一年的命。你搶走，他們怎麼活？"},
- {name:"馬四",img:"",text:"亂世裡，誰拳頭大誰吃飯！黑風寨的規矩，你不懂？"},
+ {name:"馬四",img:im.maTalkImg,text:"亂世裡，誰拳頭大誰吃飯！黑風寨的規矩，你不懂？"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"他的弓手在橋頭，別衝太快。"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，我守橋頭，誰過來我一槍攔住！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"好。李寒鋒掩護，陳騰守橋，農民兵護住村民。馬四，今天這糧，你一粒也帶不走！"},
 ];
 const qingheVictoryTalk=(im:GameImgs)=>[
- {name:"馬四",img:"",text:"撤！快撤！回去告訴寨主，員山村的陳翔不好惹！"},
+ {name:"馬四",img:im.maTalkImg,text:"撤！快撤！回去告訴寨主，員山村的陳翔不好惹！"},
  {name:"旁白",img:"",text:"黑風寨退去，青河村石橋保住了，水車重新轉動。"},
  {name:"青河村長",img:"",text:"陳翔兄弟，你救了全村。這些糧你帶回去，往後青河村願意跟員山村互相照應。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"糧我只收一半，剩下的留給村民過冬。黑風寨還會再來，我們一起守。"},
@@ -343,7 +343,7 @@ export default function App(){
  const sel=units.find(u=>u.id===selected&&u.side==="ally"&&u.troop>0&&!u.acted);
  const panelAlly=units.find(u=>u.id===selected&&u.side==="ally")||units.find(u=>u.side==="ally");
  const panelEnemy=units.find(u=>u.id===targetId&&u.side==="enemy")||units.find(u=>u.side==="enemy"&&u.leader)||units.find(u=>u.side==="enemy");
- const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:battleCtx==="neighbor"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?imgs.banditImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
+ const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:battleCtx==="neighbor"&&u.id==="chief"?imgs.maTalkImg:(u.id==="daoA"||u.id==="daoB")?imgs.banditImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
  const moveCells=new Set<string>(),attackIds=new Set<string>();
  if(sel&&phase==="srpg"&&!sel.acted&&!busy){
   if(!sel.moved)for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){

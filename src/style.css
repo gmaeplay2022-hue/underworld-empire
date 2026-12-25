@@ -935,3 +935,39 @@ body{caret-color:transparent}
  .panelPortrait{width:44px;height:44px}
  .panelName{font-size:15px}
 }
+
+/* 雙方斜角站位（2026-12-25追加）：上列靠邊、中列往中、下列再往中；列距拉開，血條在腳下不擋下一列人物 */
+.cineUnit.slot0{top:16%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:43%}
+.cineUnit.slot2{top:70%}
+.allySide .cineUnit.slot0{left:6%}
+.allySide .cineUnit.slot1{left:14%}
+.allySide .cineUnit.slot2{left:22%}
+.enemySide .cineUnit.slot0{right:6%}
+.enemySide .cineUnit.leaderUnit{right:14%}
+.enemySide .cineUnit.slot2{right:22%}
+.cineUnit .cineHp{order:5;margin-top:4px;position:relative;z-index:4}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0{left:0}
+ .allySide .cineUnit.slot1{left:4%}
+ .allySide .cineUnit.slot2{left:8%}
+ .enemySide .cineUnit.slot0{right:0}
+ .enemySide .cineUnit.leaderUnit{right:4%}
+ .enemySide .cineUnit.slot2{right:8%}
+}
+
+/* 雙方再往戰場中間移動（2026-12-25追加）：斜角保留，上靠邊中往中下再往中 */
+.allySide .cineUnit.slot0{left:12%}
+.allySide .cineUnit.slot1{left:20%}
+.allySide .cineUnit.slot2{left:28%}
+.enemySide .cineUnit.slot0{right:12%}
+.enemySide .cineUnit.leaderUnit{right:20%}
+.enemySide .cineUnit.slot2{right:28%}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0{left:2%}
+ .allySide .cineUnit.slot1{left:6%}
+ .allySide .cineUnit.slot2{left:10%}
+ .enemySide .cineUnit.slot0{right:2%}
+ .enemySide .cineUnit.leaderUnit{right:6%}
+ .enemySide .cineUnit.slot2{right:10%}
+}
