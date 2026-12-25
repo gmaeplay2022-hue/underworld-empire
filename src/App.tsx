@@ -10,7 +10,7 @@ const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
 type Phase="world"|"explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort";
 type UnitType="步兵"|"弓兵"|"騎兵";
-type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean};
+type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean;row?:number};
 type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;charm:number;age?:number;title:string;weapon:string;active:string;passive:string;normal:string;personality:string};
 type Save={version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
@@ -105,10 +105,17 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
  const st=statsFor(u,ctx);const bonus=troopAtkBonus(u.id,g);
  const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
  const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
- return{...u,troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
+ return{...u,name:ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:u.id==="b2"?"弓兵":u.type,row:defaultRow(u.id),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
 }
 const turnOrder=(list:Unit[])=>list.filter(u=>u.troop>0).sort((a,b)=>((b.spd||0)-(a.spd||0))||(a.side===b.side?a.id.localeCompare(b.id):a.side==="ally"?-1:1));
 const nextActor=(list:Unit[])=>turnOrder(list).find(u=>!u.acted);
+// 前中後排站位：0前排 1中排 2後排。普攻（近戰）先打前排，前排倒下打中排；弓箭可打後排；主將倒下勝利
+const ROW_LABEL=["前排","中排","後排"];
+const defaultRow=(id:string)=>id==="teng"||id==="b1"?0:id==="li"||id==="b2"?2:1;
+const rowOf=(u:Unit)=>u.row??defaultRow(u.id);
+const frontmostRow=(list:Unit[],side:"ally"|"enemy")=>{const alive=list.filter(u=>u.side===side&&u.troop>0);return alive.length?Math.min(...alive.map(rowOf)):0};
+const canTarget=(list:Unit[],atk:Unit,def:Unit)=>def.troop>0&&(atk.type==="弓兵"||rowOf(def)<=frontmostRow(list,def.side));
+const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);if(atk.type==="弓兵")return foes.find(u=>u.leader)||foes[0];const fr=frontmostRow(list,foes[0]?.side||"enemy");return foes.filter(u=>rowOf(u)<=fr).sort((a,b)=>rowOf(a)-rowOf(b))[0]};
 
 
 export default function App(){
@@ -182,7 +189,7 @@ export default function App(){
  function makeUnits(ctx:BattleCtx,g=generals):Unit[]{
   const mk=(id:string,name:string,side:"ally"|"enemy",type:UnitType,x:number,y:number,img:string|undefined,leader=false):Unit=>{
    const st=statsFor({id},ctx);const bonus=side==="ally"?troopAtkBonus(id,g):0;
-   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader};
+   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,row:defaultRow(id)};
   };
   const ally:Unit[]=[
    mk("chen","陳翔","ally","步兵",1,2,imgs?.heroBattleImg||heroImg,true),
@@ -190,7 +197,7 @@ export default function App(){
    mk("teng","陳騰","ally","步兵",1,4,tengImg),
   ];
   const foes:Record<BattleCtx,Unit[]> ={
-   wang:[mk("wang","王三","enemy","步兵",7,2,wangFullImg,true),mk("b1","盜賊小隊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊小隊","enemy","步兵",8,1,wangFullImg)],
+   wang:[mk("wang","王三","enemy","步兵",7,2,wangFullImg,true),mk("b1","盜賊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊弓手","enemy","弓兵",8,1,wangFullImg)],
    neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,1,wangFullImg)],
    fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,0,wangFullImg)],
   };
@@ -264,7 +271,7 @@ export default function App(){
   setSelected(null);setBusy(true);await sleep(550);
   const targets=next.filter(u=>u.side==="ally"&&u.troop>0);
   if(!targets.length){setPhase("lost");setMsg("敗北：我方全滅，可重打。");setBusy(false);return}
-  const target=targets[Math.floor(Math.random()*targets.length)];
+  const target=actor.type==="弓兵"?targets[Math.floor(Math.random()*targets.length)]:(autoTarget(next,actor)||targets[0]);
   let r=applyDamage(next,actor.id,target.id,0);
   let cur=r.next;
   if(guardActive){
@@ -280,6 +287,9 @@ export default function App(){
  }
  const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊")=>{
   if(!sel||busy||crisis||nextActor(units)?.id!==sel.id)return;
+  const defUnit=units.find(u=>u.id===enemyId);
+  if(!defUnit||defUnit.troop<=0)return;
+  if(!canTarget(units,sel,defUnit)){const front=units.find(u=>u.side==="enemy"&&u.troop>0&&rowOf(u)===frontmostRow(units,"enemy"));setMsg(`${sel.name}是近戰，前排${front?front.name:"敵人"}未倒下，不能直接攻擊${ROW_LABEL[rowOf(defUnit)]}${defUnit.name}！弓箭才能打後排。`);return}
   const crit=sel.id==="chen"&&sel.troop<=20;
   const totalBonus=bonus+(crit?12:0);
   setBusy(true);
@@ -290,7 +300,7 @@ export default function App(){
   await sleep(900);setAnim(null);
   await advanceBattle(next);
  };
- const mainAttack=()=>{const leader=units.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)||units.find(u=>u.side==="enemy"&&u.troop>0);if(leader)attackEnemy(leader.id,0,sel?.id==="li"?"射箭":sel?.id==="teng"?"木棍衝鋒":"揮刀")};
+ const mainAttack=()=>{if(!sel)return;const t=autoTarget(units,sel);if(t)attackEnemy(t.id,0,sel.id==="li"?"射箭":sel.id==="teng"?"木棍衝鋒":"揮刀")};
  const useSkill=()=>{
   if(!sel||busy||crisis)return;
   if(sel.id==="chen"){
@@ -298,8 +308,8 @@ export default function App(){
    setUnits(units.map(u=>u.id==="chen"?{...u,buff:10}:u));
    setMsg("振奮軍心！全軍士氣大振，陳翔下次揮刀+10！");
   }else{
-   const leader=units.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)||units.find(u=>u.side==="enemy"&&u.troop>0);
-   if(leader)attackEnemy(leader.id,8,sel.id==="li"?"弓箭齊射":"衝鋒");
+   const t=autoTarget(units,sel);
+   if(t)attackEnemy(t.id,8,sel.id==="li"?"弓箭齊射":"衝鋒");
   }
  };
  const formGuard=async()=>{
@@ -513,8 +523,8 @@ export default function App(){
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={busy||crisis} title="查看屬性" onClick={()=>setAttrUnitId(u.id)}
-        className={"cineUnit"+(u.id==="chen"?" chenCineUnit":"")+(selected===u.id&&u.troop>0?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}</b>
+        className={"cineUnit row"+rowOf(u)+(u.id==="chen"?" chenCineUnit":"")+(selected===u.id&&u.troop>0?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}<small className="rowTag">{ROW_LABEL[rowOf(u)]}</small></b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {u.buff>0&&<small>振奮+10</small>}
@@ -523,9 +533,9 @@ export default function App(){
       </div>
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
-       {units.filter(u=>u.side==="enemy"&&u.troop>0).map(u=><button key={u.id} disabled={busy||crisis||!sel} onClick={()=>attackEnemy(u.id)}
-        className={"cineUnit enemyUnit"+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}</b>
+       {units.filter(u=>u.side==="enemy"&&u.troop>0).map(u=><button key={u.id} disabled={busy||crisis||!sel} title={sel&&!canTarget(units,sel,u)?"前排未倒下，近戰不能直接攻擊":"攻擊"} onClick={()=>attackEnemy(u.id)}
+        className={"cineUnit enemyUnit row"+rowOf(u)+(sel&&!canTarget(units,sel,u)?" rowLocked":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}<small className="rowTag">{ROW_LABEL[rowOf(u)]}</small></b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
@@ -543,7 +553,7 @@ export default function App(){
         <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
         <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
         <button disabled={busy||crisis||!units.length} onClick={()=>setAttrUnitId(sel?.id||"chen")}>屬性</button>
-        <span className="selHint">{sel?`輪到 ${sel.name}（速度${sel.spd}），點敵人攻擊，點我方武將看屬性`:busy?"敵方行動中…":"選我方武將"}</span>
+        <span className="selHint">{sel?`輪到 ${sel.name}（速度${sel.spd}），普攻先打前排、弓箭可打後排，點我方武將看屬性`:busy?"敵方行動中…":"選我方武將"}</span>
        </div>
       :<div className="overBox">敗北<button onClick={retry}>重打</button>
         <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>

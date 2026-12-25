@@ -368,3 +368,42 @@ body{caret-color:transparent}
  .attrGrid{grid-template-columns:1fr}
  .srpgShade .battleActs button{padding:11px 12px}
 }
+
+/* 前中後排站位：前排靠中央大、中排主將、後排靠邊小，景深前大後小上下錯開 */
+.cineField{position:relative;flex:1;padding:0;margin:118px 0 128px;min-height:340px}
+.cineSide{display:contents}
+.cineVs{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:1}
+.cineUnit{position:absolute;width:168px;z-index:3;transition:transform .45s ease,opacity .3s}
+.cineUnit .rowTag{font-size:11px;color:#ffe9a8;margin-left:5px;vertical-align:2px}
+.allySide .row2{left:2.5%;top:0;z-index:2}
+.allySide .row1{left:12.5%;top:30%;z-index:3}
+.allySide .row0{left:23.5%;top:58%;z-index:4}
+.enemySide .row2{right:2.5%;top:0;z-index:2}
+.enemySide .row1{right:12.5%;top:30%;z-index:3}
+.enemySide .row0{right:23.5%;top:58%;z-index:4}
+.cineUnit.row0 img,.cineUnit.row0.chenCineUnit img{height:150px;width:140px}
+.cineUnit.row1 img,.cineUnit.row1.chenCineUnit img{height:132px;width:124px}
+.cineUnit.row2 img,.cineUnit.row2.chenCineUnit img{height:112px;width:104px}
+.cineUnit.rowLocked{cursor:not-allowed}
+.cineUnit.rowLocked img{filter:grayscale(.55) brightness(.75) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
+.cineUnit.charging{transform:translateX(24vw) scale(1.1);z-index:9}
+.cineUnit.chargingL{transform:translateX(-24vw) scale(1.1);z-index:9}
+@media(max-width:760px){
+ .cineField{margin:168px 0 176px;min-height:300px}
+ .cineUnit{width:82px}
+ .cineUnit b{font-size:12px}
+ .cineUnit .rowTag{font-size:9px;margin-left:2px}
+ .allySide .row2{left:0;top:0}
+ .allySide .row1{left:13%;top:31%}
+ .allySide .row0{left:26.5%;top:60%}
+ .enemySide .row2{right:0;top:0}
+ .enemySide .row1{right:13%;top:31%}
+ .enemySide .row0{right:26.5%;top:60%}
+ .cineUnit.row0 img,.cineUnit.row0.chenCineUnit img{height:92px;width:80px}
+ .cineUnit.row1 img,.cineUnit.row1.chenCineUnit img{height:82px;width:72px}
+ .cineUnit.row2 img,.cineUnit.row2.chenCineUnit img{height:70px;width:62px}
+ .cineHp{width:76px}
+ .cineUnit.charging{transform:translateX(20vw) scale(1.08)}
+ .cineUnit.chargingL{transform:translateX(-20vw) scale(1.08)}
+ .cineVs{font-size:30px;top:30%}
+}
