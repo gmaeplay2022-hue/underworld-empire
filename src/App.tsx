@@ -4,6 +4,8 @@ import {homeBgImg} from "./homeBg";
 type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string};
 
 const SAVE_VERSION=3;
+const GAME_VERSION="v1.0";
+const SETTINGS_KEY="luanshi-settings";
 const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
 type Phase="explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort";
@@ -38,6 +40,15 @@ function validSave(s:any):s is Save{
   &&s.pos&&Number.isFinite(s.pos.x)&&Array.isArray(s.units)&&Number.isFinite(s.turn);
 }
 function readSlots():Slot[]{return [0,1,2].map(i=>{try{const r=localStorage.getItem(slotKey(i));if(!r)return null;const s=JSON.parse(r);return validSave(s)?s:"corrupt"}catch{return "corrupt"}})}
+function parseImportedSave(text:string):Save|null{
+ try{const data=JSON.parse(text);
+  if(data&&typeof data==="object"&&"save" in data){
+   if(data.game!=="亂世英雄"||data.type!=="luanshi-save")return null;
+   return validSave(data.save)?{...data.save,units:data.save.units.map((u:Unit)=>({...u,img:undefined}))}:null;
+  }
+  return validSave(data)?{...data,units:data.units.map((u:Unit)=>({...u,img:undefined}))}:null;
+ }catch{return null}
+}
 const phaseLabel=(p:Phase)=>p==="explore"?"員山村探索":p==="talk"?"劇情對話":p==="srpg"?"戰棋戰鬥中":p==="story"?"劇情推進":p==="map"?"天下地圖":"敗北";
 const dist=(a:{x:number;y:number},b:{x:number;y:number})=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function counterMul(a:UnitType,d:UnitType){
@@ -78,6 +89,10 @@ export default function App(){
  const [msg,setMsg]=useState("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  const [slots,setSlots]=useState<Slot[]>(readSlots);
  const [saveMenu,setSaveMenu]=useState(false);
+ const [settingsOpen,setSettingsOpen]=useState(false);
+ const [soundOn,setSoundOn]=useState<boolean>(()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}").sound!==false}catch{return true}});
+ const [saveNotice,setSaveNotice]=useState("");
+ const importTargetRef=useRef(0);const importInputRef=useRef<HTMLInputElement>(null);
  const [confirmBox,setConfirmBox]=useState<{title:string;text:string;action:()=>void}|null>(null);
  const [view,setView]=useState({scale:1,x:0,y:0});
  const boardRef=useRef<HTMLDivElement>(null);const dragRef=useRef<any>(null);
@@ -85,6 +100,7 @@ export default function App(){
  const unitsRef=useRef<Unit[]>([]);unitsRef.current=units;
  const preBattle=useRef({chen:50,li:30,teng:35});
  useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
+ const toggleSound=()=>{const next=!soundOn;setSoundOn(next);try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:next}))}catch{}};
 
  const clampView=(v:any)=>{const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;const scale=Math.min(3,Math.max(1,v.scale));const mx=w*(scale-1)/2,my=h*(scale-1)/2;return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))}};
  const onWheel=(e:any)=>{const el=boardRef.current;if(!el)return;const r=el.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;setView(v=>{const ns=Math.min(3,Math.max(1,v.scale*(e.deltaY<0?1.12:0.89)));const k=ns/v.scale;return clampView({scale:ns,x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k})})};
@@ -286,28 +302,70 @@ export default function App(){
  const askSave=(i:number)=>{if(slots[i])setConfirmBox({title:`覆蓋存檔${i+1}`,text:`存檔${i+1}已有進度，確定要覆蓋嗎？`,action:()=>doSave(i)});else doSave(i)};
  const askLoad=(i:number)=>{const s=slots[i];if(!s)return;if(s==="corrupt"){setMsg(`存檔${i+1}無法讀取：存檔損壞或版本不相容`);return}applySave(s)};
  const askDelete=(i:number)=>setConfirmBox({title:`刪除存檔${i+1}`,text:`確定要刪除存檔${i+1}嗎？刪除後無法復原。`,action:()=>{try{localStorage.removeItem(slotKey(i))}catch{}setSlots(readSlots());setMsg(`已刪除存檔${i+1}`)}});
+ const exportSlot=(i:number)=>{
+  const s=slots[i];if(!s||s==="corrupt")return;
+  const payload={game:"亂世英雄",type:"luanshi-save",version:SAVE_VERSION,slot:i+1,exportedAt:new Date().toISOString(),save:s};
+  const d=new Date(s.savedAt);const pad=(n:number)=>String(n).padStart(2,"0");
+  const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=`亂世英雄儲存點${i+1}_${stamp}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setSaveNotice(`已匯出存檔${i+1}，請保存下載的存檔檔。`);
+ };
+ const askImport=(i:number)=>{importTargetRef.current=i;if(importInputRef.current){importInputRef.current.value="";importInputRef.current.click()}};
+ const onImportFile=async(e:any)=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const i=importTargetRef.current;
+  const save=parseImportedSave(await file.text());
+  if(!save){setSaveNotice("匯入失敗：這不是《亂世英雄》的有效儲存點檔案，現有存檔沒有被更改。");return}
+  const write=()=>{try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setSaveNotice(`已匯入到存檔${i+1}，可用「繼續遊戲」或「讀取」進入。`);setMsg(`已匯入儲存點到存檔${i+1}`)}catch{setSaveNotice("匯入失敗：瀏覽器儲存空間不可用，現有存檔沒有被更改。")}};
+  if(slots[i])setConfirmBox({title:`覆蓋存檔${i+1}`,text:`匯入的儲存點將覆蓋存檔${i+1}現有進度，確定嗎？`,action:write});
+  else write();
+ };
  const saveMenuBox=saveMenu&&<div className="modalShade" onClick={()=>setSaveMenu(false)}>
   <div className="saveMenu" onClick={e=>e.stopPropagation()}>
-   <h2>手動存檔</h2><p className="saveNote">沒有按儲存就不會存檔。選一格儲存、讀取或刪除。</p>
+   <h2>儲存點</h2><p className="saveNote">手動存檔，沒有按儲存就不會存檔。每格可匯出存檔檔備份，或匯入存檔檔還原到該格。{screen==="home"?"首頁可讀取、匯出、匯入；儲存請進遊戲後按「儲存」。":""}</p>{saveNotice&&<p className="saveNotice">{saveNotice}</p>}
    {slots.map((s,i)=><div key={i} className="slotRow">
     <div className="slotInfo"><b>存檔{i+1}</b>
      {s===null&&<span>空</span>}
      {s==="corrupt"&&<span className="corrupt">無法讀取：存檔損壞或版本不相容</span>}
      {s&&s!=="corrupt"&&<span>陳翔・{s.identity}・{phaseLabel(s.phase)}<br/>佔地{s.owned.length}・糧{s.grain} 金{s.gold}・民兵{s.generals.chen}<br/>{new Date(s.savedAt).toLocaleString("zh-TW")}</span>}
     </div>
-    <div className="slotBtns"><button onClick={()=>askSave(i)}>儲存</button>
+    <div className="slotBtns"><button disabled={screen==="home"} onClick={()=>askSave(i)}>儲存</button>
      <button disabled={!s||s==="corrupt"} onClick={()=>askLoad(i)}>讀取</button>
+     <button disabled={!s||s==="corrupt"} onClick={()=>exportSlot(i)}>匯出</button>
+     <button onClick={()=>askImport(i)}>匯入</button>
      <button disabled={!s} onClick={()=>askDelete(i)}>刪除</button></div>
    </div>)}
    <button className="closeMenu" onClick={()=>setSaveMenu(false)}>關閉</button>
+   <input ref={importInputRef} type="file" accept=".json,application/json" style={{display:"none"}} onChange={onImportFile} aria-label="匯入儲存點檔案"/>
   </div></div>;
  const confirmModal=confirmBox&&<div className="modalShade confirmShade">
   <div className="confirmBox"><h2>{confirmBox.title}</h2><p>{confirmBox.text}</p>
    <div className="slotBtns"><button onClick={()=>{const a=confirmBox.action;setConfirmBox(null);a()}}>確定</button>
    <button onClick={()=>setConfirmBox(null)}>取消</button></div></div></div>;
 
+ const settingsBox=settingsOpen&&<div className="modalShade" onClick={()=>setSettingsOpen(false)}>
+  <div className="saveMenu settingsMenu" onClick={e=>e.stopPropagation()}>
+   <h2>設定</h2>
+   <div className="settingRow"><span>全螢幕</span><button onClick={fullscreen}>切換全螢幕</button></div>
+   <div className="settingRow"><span>音效</span><button aria-pressed={soundOn} onClick={toggleSound}>音效：{soundOn?"開":"關"}</button></div>
+   <div className="settingRow"><span>儲存點</span><button onClick={()=>{setSettingsOpen(false);setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>匯出 / 匯入儲存點</button></div>
+   <button className="closeMenu" onClick={()=>setSettingsOpen(false)}>關閉</button>
+  </div></div>;
  const latest=latestSave();
- if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><h1 className="homeTitle">亂世英雄</h1><div className="homeBtns">{latest&&<button disabled={loading} onClick={()=>applySave(latest)}>{loading?"載入中…":"繼續遊戲"}</button>}<button disabled={loading} onClick={askNewGame}>{loading?"載入中…":"開始新遊戲"}</button></div></div>{confirmModal}</div>;
+ if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}>
+  <div className="homeShade">
+   <div className="homeTitleWrap"><h1 className="homeTitle">亂世英雄</h1><span className="homeSeal" aria-hidden="true">亂</span></div>
+   <div className="homeBtns">
+    <button disabled={loading||!latest} onClick={()=>latest&&applySave(latest)}>{loading?"載入中…":"繼續遊戲"}</button>
+    <button disabled={loading} onClick={askNewGame}>{loading?"載入中…":"開始新遊戲"}</button>
+    <button onClick={()=>setSettingsOpen(true)}>設定</button>
+   </div>
+  </div>
+  <span className="homeVersion">亂世英雄 {GAME_VERSION}</span>
+  {settingsBox}{saveMenuBox}{confirmModal}
+ </div>;
 
  const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":"守住糧倉，前往村口";
  const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
@@ -318,7 +376,7 @@ export default function App(){
    <button onClick={()=>setScreen("home")}>首頁</button>
    <span>佔地{owned.length}・糧{grain}・金{gold}・兵力{totalTroop}</span>
    {defeatedWang&&phase!=="map"&&phase!=="srpg"&&<button onClick={()=>setPhase("map")}>天下地圖</button>}
-   <button onClick={()=>{setSlots(readSlots());setSaveMenu(true)}}>儲存</button>
+   <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
    <button onClick={askNewGame}>重新開始</button>
    <button onClick={fullscreen}>全螢幕</button>
    <button onClick={()=>setView({scale:1,x:0,y:0})}>重置視角</button></header>
@@ -362,7 +420,7 @@ export default function App(){
         <span className="selHint">{sel?`已選 ${sel.name}：藍格移動、紅格攻擊`:"點我方武將開始"}</span>
        </div>
       :<div className="overBox">敗北<button onClick={retry}>重打</button>
-        <button onClick={()=>{setSlots(readSlots());setSaveMenu(true)}}>儲存</button>
+        <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
         <button onClick={askNewGame}>重新開始</button></div>}
     </div>
    </div>}

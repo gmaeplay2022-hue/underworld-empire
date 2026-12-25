@@ -6,12 +6,19 @@
 .board{background-size:145% 145%!important;background-position:center 55%!important}
 .gridcell{position:absolute;width:10%;height:10%;border:1px solid rgba(255,255,255,.18);cursor:pointer;z-index:1}.gridcell.reach{background:rgba(40,140,255,.45);box-shadow:inset 0 0 0 2px #bfe6ff}.unit{z-index:2}
 .home{min-height:100vh;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
-.homeShade{text-align:center;padding:24px;text-shadow:0 2px 12px rgba(255,255,255,.9)}
+.home{position:relative;user-select:none;-webkit-user-select:none;caret-color:transparent}
+.homeShade{text-align:center;padding:24px;display:flex;flex-direction:column;align-items:center}
 .homeSub{letter-spacing:.5em;color:#5a4632;font-weight:700}
-.homeTitle{font-size:clamp(56px,12vw,120px);margin:8px 0;color:#1c1c1c;letter-spacing:.08em;font-family:"Noto Serif TC",serif}
+.homeTitleWrap{position:relative;display:inline-block}
+.homeTitle{font-size:clamp(58px,12vw,124px);margin:8px 0;color:#241505;letter-spacing:.1em;font-weight:900;font-family:"DFKai-SB","標楷體","KaiTi","Noto Serif TC","Songti TC",serif;-webkit-text-stroke:1.5px rgba(201,164,92,.85);text-shadow:0 2px 0 #c9a45c,0 4px 0 rgba(90,60,20,.55),0 8px 22px rgba(40,24,4,.55),0 0 34px rgba(255,244,214,.75);user-select:none;-webkit-user-select:none;caret-color:transparent}
+.homeSeal{position:absolute;right:-1.34em;top:.22em;width:1.18em;height:1.18em;line-height:1.18em;text-align:center;font-size:clamp(24px,4vw,40px);font-weight:900;font-family:"DFKai-SB","標楷體","KaiTi","Noto Serif TC",serif;color:#fff7e8;background:linear-gradient(145deg,#b5342a,#8e241d);border:2px solid rgba(255,240,220,.85);border-radius:8px;transform:rotate(6deg);box-shadow:0 4px 14px rgba(80,20,10,.45);text-shadow:none;pointer-events:none}
+.homeVersion{position:absolute;right:14px;bottom:10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:#3d2c17;text-shadow:0 1px 6px rgba(255,250,238,.95);pointer-events:none}
 .homeTag{font-size:clamp(16px,3vw,24px);color:#333;font-weight:700}
-.homeBtns{display:flex;gap:16px;justify-content:center;margin-top:28px;flex-wrap:wrap}
-.homeBtns button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;font-size:22px;padding:14px 44px;border-radius:10px;letter-spacing:.2em}
+.homeBtns{display:flex;flex-direction:column;gap:16px;align-items:center;margin-top:34px}
+.homeBtns button{width:min(360px,82vw);min-height:64px;background:linear-gradient(180deg,#5a3d22,#3a2513 55%,#2b1a0c);border:2.5px solid #c9a45c;color:#ffe9b8;font-size:25px;font-weight:800;padding:16px 44px;border-radius:12px;letter-spacing:.28em;text-indent:.28em;box-shadow:inset 0 1px 0 rgba(255,233,184,.5),inset 0 -3px 0 rgba(0,0,0,.45),0 8px 22px rgba(30,18,4,.45);text-shadow:0 2px 4px rgba(0,0,0,.6);transition:transform .12s ease,filter .12s ease}
+.homeBtns button:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}
+.homeBtns button:active:not(:disabled){transform:translateY(1px)}
+.homeBtns button:disabled{opacity:.55;filter:grayscale(.6);background:linear-gradient(180deg,#4a3a28,#2e2114)}
 .infoCard{background:rgba(255,250,238,.94);color:#222;max-width:560px;margin:16px;padding:28px;border:2px solid #c9a45c;border-radius:16px;text-align:center;line-height:1.7}
 .infoCard img{height:150px;object-fit:contain}
 
@@ -98,6 +105,11 @@ html,body,#root{height:100%;overscroll-behavior:none}
 .closeMenu{width:100%;margin-top:4px;background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px}
 .confirmBox{width:min(460px,96vw);text-align:center}
 .confirmBox .slotBtns{justify-content:center;margin-top:16px}
+.settingsMenu{width:min(460px,96vw)}
+.settingRow{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid rgba(201,164,92,.55);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:rgba(255,250,238,.05);font-size:18px;font-weight:700;color:#ffe9b8}
+.settingRow button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px 18px;font-size:16px;font-weight:700;min-height:48px}
+.saveNotice{background:rgba(28,74,52,.55);border:1px solid #c9a45c;border-radius:8px;color:#ffe9b8;padding:10px 12px;line-height:1.5}
+.slotBtns button{min-height:44px}
 
 /* SRPG + SLG map (story-driven, ink style) */
 .srpgScene,.mapScene{position:absolute;inset:0;background-size:cover;background-position:center;z-index:5}
