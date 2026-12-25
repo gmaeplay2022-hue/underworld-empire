@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -109,6 +109,7 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
 }
 // 任意攻擊任意敵人；主將倒下勝利。技能能量滿100才可放，普攻+20、受擊+15
 const energyOf=(u:Unit)=>Math.min(100,Math.max(0,u.energy||0));
+const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?3:u.troop/u.max>0.25?2:1;
 const gainEnergy=(list:Unit[],id:string,amount:number)=>list.map(u=>u.id===id?{...u,energy:Math.min(100,energyOf(u)+amount)}:u);
 const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);return foes.find(u=>u.leader)||foes[0]};
 const pendingAlly=(list:Unit[])=>list.find(u=>u.side==="ally"&&u.troop>0&&!u.acted);
@@ -537,7 +538,8 @@ export default function App(){
         className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-        {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
+        {u.id==="chen"&&imgs?.militiaImg&&militiaCount(u)>0&&<span className="militiaStrip" aria-label={`員山民兵${militiaCount(u)}人`}>{[0,1,2].slice(0,militiaCount(u)).map(k=><span key={k} className="militiaOne"><img src={imgs.militiaImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
+        {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {u.buff>0&&<small>振奮+10</small>}
         {anim?.target===u.id&&<span className="dmgFloat">-{anim.dmg}</span>}
        </button>)}
@@ -562,6 +564,7 @@ export default function App(){
         <span className="panelPortrait">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</span>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
+         {panelAlly.id==="chen"&&<span className="panelTroop">兵種：員山民兵 ×{militiaCount(panelAlly)}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
          <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelAlly)} / 100{energyOf(panelAlly)>=100?"・可放技能":""}</span>

@@ -11,3 +11,4 @@ export {chentengImg} from "./chenteng";
 export {chentengTalkImg} from "./chentengTalk";
 export {lihanfengTalkImg} from "./lihanfengTalk";
 export {wangBattleImg} from "./wangBattle";
+export {militiaImg} from "./militia";

@@ -449,3 +449,11 @@ body{caret-color:transparent}
  .panelBarLabel{font-size:11px}
  .panelInfo .panelHp,.panelEnergy{height:9px}
 }
+
+/* 員山民兵三人組：陳翔主圖後方跟隨，依血量3/2/1/0，攻擊隨主圖一起衝 */
+.cineUnit .mainBattleImg{position:relative;z-index:2}
+.militiaStrip{position:absolute;left:-52px;bottom:-2px;width:192px;height:92px;display:flex;z-index:1;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+.militiaOne{flex:0 0 33.333%;height:100%;overflow:hidden}
+.militiaOne img{width:300%!important;height:100%!important;max-width:none;object-fit:fill;animation:none!important}
+.panelTroop{color:#ffe9a8;font-size:13px;font-weight:800;white-space:nowrap}
+@media(max-width:760px){.militiaStrip{left:-2px;bottom:0;width:104px;height:50px}.panelTroop{font-size:11px}}
