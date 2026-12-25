@@ -365,12 +365,11 @@ body{caret-color:transparent}
  .srpgShade .battleActs button{padding:11px 12px}
 }
 
-/* 前後排站位：左我方同一列、右敵方同一列，人物等大；左下我方面板、右下敵方面板，金框選取 */
+/* 左我方同一列、右敵方同一列，人物等大；左下我方單人面板、右下敵方單人面板，金框選取 */
 .cineField{position:relative;flex:1 1 auto;padding:0;margin:118px 0 0;min-height:300px}
 .cineSide{display:contents}
 .cineVs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1}
 .cineUnit{position:absolute;width:168px;z-index:3;transition:transform .45s ease,opacity .3s}
-.cineUnit .rowTag{font-size:11px;color:#ffe9a8;margin-left:5px;vertical-align:2px}
 .allySide .cineUnit{left:6%}
 .enemySide .cineUnit{right:6%}
 .cineUnit.slot0{top:0;z-index:2}
@@ -379,8 +378,6 @@ body{caret-color:transparent}
 .cineUnit img,.cineUnit.chenCineUnit img{height:118px;width:112px;object-fit:contain}
 .cineUnit.cineSel img{filter:drop-shadow(0 0 16px rgba(255,205,80,1)) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
 .cineUnit.cineSel b{color:#ffd76a}
-.cineUnit.rowLocked{cursor:not-allowed}
-.cineUnit.rowLocked img{filter:grayscale(.55) brightness(.75) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
 .cineUnit.charging{transform:translateX(24vw) scale(1.1);z-index:9}
 .cineUnit.chargingL{transform:translateX(-24vw) scale(1.1);z-index:9}
 .battleBottom{position:relative;z-index:6;display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr) minmax(250px,31%);gap:10px;align-items:end;padding:8px 12px 10px}
@@ -410,7 +407,6 @@ body{caret-color:transparent}
  .allySide .cineUnit{left:1%}
  .enemySide .cineUnit{right:1%}
  .cineUnit b{font-size:12px}
- .cineUnit .rowTag{font-size:9px;margin-left:2px}
  .cineUnit img,.cineUnit.chenCineUnit img{height:66px;width:64px}
  .cineHp{width:76px}
  .cineUnit.charging{transform:translateX(20vw) scale(1.08)}
@@ -430,4 +426,26 @@ body{caret-color:transparent}
  .srpgShade .battleCenter .battleMsg{font-size:14px}
  .srpgShade .battleActs button{padding:10px 12px;font-size:15px}
  .selHint{width:100%;font-size:13px}
+}
+
+/* 單人角色面板：對話立繪圓金框＋生命＋技能能量 */
+.singlePanel{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.75),0 0 22px rgba(255,205,80,.55);background:linear-gradient(160deg,rgba(43,32,16,.92),rgba(11,11,11,.86));padding:10px 12px}
+.singlePanelInner{display:flex;align-items:center;gap:12px;min-width:0}
+.panelPortrait{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid #ffd76a;overflow:hidden;background:#fff7df;box-shadow:0 0 16px rgba(255,205,80,.65)}
+.panelPortrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.panelInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.panelName{color:#ffd76a;font-size:20px;letter-spacing:.08em;text-shadow:0 2px 4px #000}
+.panelBarLabel{color:#fff7df;font-size:13px;font-weight:800;white-space:nowrap}
+.panelInfo .panelHp{width:100%;height:12px}
+.panelEnergy{width:100%;height:12px;background:rgba(0,0,0,.65);border:1px solid #7ec8ff;border-radius:99px;overflow:hidden}
+.panelEnergy i{display:block;height:100%;background:linear-gradient(90deg,#1e7bff,#7ee7ff);transition:width .5s}
+.panelEnergy.energyFull{border-color:#ffd76a;box-shadow:0 0 14px rgba(255,205,80,.95)}
+.panelEnergy.energyFull i{background:linear-gradient(90deg,#ffb03a,#ffe76a)}
+@media(max-width:760px){
+ .singlePanel{padding:7px 8px}
+ .singlePanelInner{gap:8px}
+ .panelPortrait{width:52px;height:52px;border-width:2px}
+ .panelName{font-size:16px}
+ .panelBarLabel{font-size:11px}
+ .panelInfo .panelHp,.panelEnergy{height:9px}
 }

@@ -10,7 +10,7 @@ const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
 type Phase="world"|"explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort";
 type UnitType="步兵"|"弓兵"|"騎兵";
-type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean;row?:number};
+type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean;row?:number;energy?:number};
 type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;charm:number;age?:number;title:string;weapon:string;active:string;passive:string;normal:string;personality:string};
 type Save={version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
@@ -105,15 +105,12 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
  const st=statsFor(u,ctx);const bonus=troopAtkBonus(u.id,g);
  const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
  const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
- return{...u,name:ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:u.id==="b2"?"弓兵":u.type,row:defaultRow(u.id),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
+ return{...u,name:ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:u.id==="b2"?"弓兵":u.type,energy:Math.min(100,Math.max(0,Number.isFinite(u.energy)?u.energy!:0)),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
 }
-// 前後排站位：0前排 1後排。我方前陳翔陳騰後李寒鋒；敵前主將與盜賊後弓手。普攻先打前排，弓箭可打後排；主將倒下勝利
-const ROW_LABEL=["前排","後排"];
-const defaultRow=(id:string)=>id==="li"||id==="b2"?1:0;
-const rowOf=(u:Unit)=>u.row??defaultRow(u.id);
-const frontmostRow=(list:Unit[],side:"ally"|"enemy")=>{const alive=list.filter(u=>u.side===side&&u.troop>0);return alive.length?Math.min(...alive.map(rowOf)):0};
-const canTarget=(list:Unit[],atk:Unit,def:Unit)=>def.troop>0&&(atk.type==="弓兵"||rowOf(def)<=frontmostRow(list,def.side));
-const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);if(!foes.length)return undefined;if(atk.type==="弓兵")return foes.find(u=>u.leader)||foes[0];const fr=frontmostRow(list,foes[0].side);const front=foes.filter(u=>rowOf(u)<=fr);return front[Math.floor(Math.random()*front.length)]};
+// 任意攻擊任意敵人；主將倒下勝利。技能能量滿100才可放，普攻+20、受擊+15
+const energyOf=(u:Unit)=>Math.min(100,Math.max(0,u.energy||0));
+const gainEnergy=(list:Unit[],id:string,amount:number)=>list.map(u=>u.id===id?{...u,energy:Math.min(100,energyOf(u)+amount)}:u);
+const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);return foes.find(u=>u.leader)||foes[0]};
 const pendingAlly=(list:Unit[])=>list.find(u=>u.side==="ally"&&u.troop>0&&!u.acted);
 
 
@@ -189,7 +186,7 @@ export default function App(){
  function makeUnits(ctx:BattleCtx,g=generals):Unit[]{
   const mk=(id:string,name:string,side:"ally"|"enemy",type:UnitType,x:number,y:number,img:string|undefined,leader=false):Unit=>{
    const st=statsFor({id},ctx);const bonus=side==="ally"?troopAtkBonus(id,g):0;
-   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,row:defaultRow(id)};
+   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,energy:0};
   };
   const ally:Unit[]=[
    mk("chen","陳翔","ally","步兵",1,2,imgs?.heroBattleImg||heroImg,true),
@@ -205,7 +202,7 @@ export default function App(){
  }
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   const made=makeUnits(ctx,g);
-  preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(null);setPendingSkill(false);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
+  preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
   setMsg(ctx==="wang"?"守糧倉戰開始！陳翔：民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
@@ -218,7 +215,10 @@ export default function App(){
   finishTalk();
  };
 
- const sel=units.find(u=>u.id===selected&&u.troop>0);
+ const sel=units.find(u=>u.id===selected&&u.side==="ally"&&u.troop>0&&!u.acted);
+ const panelAlly=units.find(u=>u.id===selected&&u.side==="ally")||units.find(u=>u.side==="ally");
+ const panelEnemy=units.find(u=>u.id===targetId&&u.side==="enemy")||units.find(u=>u.side==="enemy"&&u.leader)||units.find(u=>u.side==="enemy");
+ const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
  const moveCells=new Set<string>(),attackIds=new Set<string>();
  if(sel&&phase==="srpg"&&!sel.acted&&!busy){
   if(!sel.moved)for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){
@@ -227,11 +227,11 @@ export default function App(){
   units.filter(u=>u.side==="enemy"&&u.troop>0).forEach(u=>{const d=dist(sel,u);const mx=pendingSkill&&sel.id==="li"?4:sel.maxRange;if(d>=sel.minRange&&d<=mx)attackIds.add(u.id)});
  }
 
- function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number){
+ function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number,skill=false){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
   const dmg=Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul));
-  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg)}:u.id===atkId?{...u,buff:0}:u);
+  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),energy:Math.min(100,energyOf(u)+15)}:u.id===atkId?{...u,buff:0,energy:skill?0:Math.min(100,energyOf(u)+20)}:u);
   return{next,dmg,label:c.label,aName:a.name,dName:d.name};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
@@ -255,9 +255,9 @@ export default function App(){
   if(leader&&leader.troop<=0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
   if((next.find(u=>u.id==="chen")?.troop||0)<=0){setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
   const pending=pendingAlly(next);
-  if(pending){setSelected(pending.id);setTargetId(null);setBusy(false);return}
+  if(pending){setSelected(pending.id);setTargetId(t=>next.find(u=>u.id===t&&u.side==="enemy"&&u.troop>0)?t:(next.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||next.find(u=>u.side==="enemy"&&u.troop>0)?.id||null));setBusy(false);return}
   // 敵方回合
-  setSelected(null);setTargetId(null);setBusy(true);
+  setBusy(true);
   let cur=next;
   for(const foe of next.filter(u=>u.side==="enemy"&&u.troop>0&&!u.acted)){
    const actor=cur.find(u=>u.id===foe.id);
@@ -266,7 +266,7 @@ export default function App(){
    await sleep(500);
    const targets=cur.filter(u=>u.side==="ally"&&u.troop>0);
    if(!targets.length)break;
-   const target=actor.type==="弓兵"?targets[Math.floor(Math.random()*targets.length)]:(autoTarget(cur,actor)||targets[0]);
+   const target=targets[Math.floor(Math.random()*targets.length)];
    let r=applyDamage(cur,actor.id,target.id,0);
    cur=r.next;
    if(guardActive){
@@ -281,52 +281,46 @@ export default function App(){
   }
   if((cur.find(u=>u.id==="chen")?.troop||0)<=0){setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
   const reset=cur.map(u=>({...u,acted:false,moved:false}));
-  const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(null);setBusy(false);
+  const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null);setBusy(false);
   if(ctx==="wang"&&nt===2&&!crisisAlready){
    setCrisis(true);setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！");return;
   }
-  setMsg(`第${nt}回合，我方任意順序行動。點左下面板選武將，點右下面板選敵人。`);
+  setMsg(`第${nt}回合，我方任意順序行動。點場上武將切換面板，任意攻擊敵人。`);
  }
- const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊")=>{
+ const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊",skill=false)=>{
   if(!sel||busy||crisis||sel.acted)return;
   const defUnit=units.find(u=>u.id===enemyId);
   if(!defUnit||defUnit.troop<=0)return;
-  if(!canTarget(units,sel,defUnit)){const front=units.find(u=>u.side==="enemy"&&u.troop>0&&rowOf(u)===frontmostRow(units,"enemy"));setMsg(`${sel.name}是近戰，前排${front?front.name:"敵人"}未倒下，不能直接攻擊${ROW_LABEL[rowOf(defUnit)]}${defUnit.name}！弓箭才能打後排。`);return}
   const crit=sel.id==="chen"&&sel.troop<=20;
   const totalBonus=bonus+(crit?12:0);
   setBusy(true);
-  const r=applyDamage(units,sel.id,enemyId,totalBonus);
+  const r=applyDamage(units,sel.id,enemyId,totalBonus,skill);
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
   setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
   await sleep(900);setAnim(null);
   await advanceBattle(next);
  };
- const chosenTarget=()=>{const t=units.find(u=>u.id===targetId&&u.side==="enemy"&&u.troop>0);return sel&&t&&canTarget(units,sel,t)?t:sel?autoTarget(units,sel):undefined};
+ const chosenTarget=()=>{const t=units.find(u=>u.id===targetId&&u.side==="enemy"&&u.troop>0);return t||(sel?autoTarget(units,sel):undefined)};
  const mainAttack=()=>{if(!sel)return;const t=chosenTarget();if(t)attackEnemy(t.id,0,sel.id==="li"?"射箭":sel.id==="teng"?"木棍衝鋒":"揮刀")};
  const selectAlly=(u:Unit)=>{
-  if(busy||crisis)return;
-  if(u.troop<=0||u.acted){setAttrUnitId(u.id);return}
   setSelected(u.id);
-  const t=units.find(x=>x.id===targetId);
-  if(t&&!canTarget(units,u,t))setTargetId(null);
-  setMsg(`選中${u.name}（${ROW_LABEL[rowOf(u)]}），點右下面板選敵人，再按攻擊或技能。`);
+  setMsg(u.troop<=0?`${u.name}已倒下。`:u.acted?`${u.name}本回合已行動，面板顯示其生命與技能能量。`:`選中${u.name}，點場上敵人選目標，再按攻擊或技能。`);
  };
  const selectTarget=(u:Unit)=>{
-  if(busy||crisis||u.troop<=0)return;
-  if(!sel){setMsg("先點左下面板選我方武將。");return}
-  if(!canTarget(units,sel,u)){const front=units.find(x=>x.side==="enemy"&&x.troop>0&&rowOf(x)===frontmostRow(units,"enemy"));setMsg(`${sel.name}是近戰，前排${front?front.name:"敵人"}未倒下，不能直接攻擊後排${u.name}！弓箭才能打後排。`);return}
-  setTargetId(u.id);setMsg(`目標：${u.name}（${ROW_LABEL[rowOf(u)]}），按攻擊或技能出手。`);
+  setTargetId(u.id);
+  setMsg(u.troop<=0?`${u.name}已倒下。`:`目標：${u.name}，任意攻擊，按攻擊或技能出手。`);
  };
  const useSkill=()=>{
   if(!sel||busy||crisis)return;
+  if(energyOf(sel)<100){setMsg(`${sel.name}技能能量${energyOf(sel)}/100，未滿不能放技能。普攻+20、受擊+15。`);return}
   if(sel.id==="chen"){
    if(sel.buff>0){setMsg("振奮軍心已生效，下次攻擊+10。");return}
-   setUnits(units.map(u=>u.id==="chen"?{...u,buff:10}:u));
-   setMsg("振奮軍心！全軍士氣大振，陳翔下次揮刀+10！");
+   setUnits(units.map(u=>u.id==="chen"?{...u,buff:10,energy:0}:u));
+   setMsg("振奮軍心！技能能量歸零，全軍士氣大振，陳翔下次揮刀+10！");
   }else{
    const t=chosenTarget();
-   if(t)attackEnemy(t.id,8,sel.id==="li"?"弓箭齊射":"衝鋒");
+   if(t)attackEnemy(t.id,8,sel.id==="li"?"弓箭齊射":"衝鋒",true);
   }
  };
  const formGuard=async()=>{
@@ -343,7 +337,7 @@ export default function App(){
  const resolveCrisis=async(choice:string)=>{
   setCrisis(false);setCrisisDone(true);
   if(choice==="fire"){setGrain(g=>Math.max(0,g-20));setMsg("陳翔帶民兵救火，糧食-20，糧倉保住了！繼續進攻！")}
-  else{const leader=units.find(u=>u.side==="enemy"&&u.leader);if(leader){const next=units.map(u=>u.id===leader.id?{...u,troop:Math.max(1,u.troop-18)}:u);setUnits(next);setAnim({id:"chen",target:leader.id,dmg:18,crit:true});setTimeout(()=>setAnim(null),900)}setGrain(g=>Math.max(0,g-40));setMsg("追擊王三！造成18傷害，但糧倉燒損糧食-40！")}
+  else{const leader=units.find(u=>u.side==="enemy"&&u.leader);if(leader){const next=units.map(u=>u.id===leader.id?{...u,troop:Math.max(1,u.troop-18),energy:Math.min(100,energyOf(u)+15)}:u);setUnits(next);setAnim({id:"chen",target:leader.id,dmg:18,crit:true});setTimeout(()=>setAnim(null),900)}setGrain(g=>Math.max(0,g-40));setMsg("追擊王三！造成18傷害，但糧倉燒損糧食-40！")}
  };
  const retry=()=>{setGenerals(preBattle.current);startBattle(battleCtx,preBattle.current)};
 
@@ -385,7 +379,7 @@ export default function App(){
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
   setGuard(false);setCrisis(false);setCrisisDone(s.turn>2);setAttrUnitId(null);setAnim(null);
   const resumeAlly=loadedPhase==="srpg"?pendingAlly(loadedUnits):undefined;
-  setSelected(resumeAlly?.id||null);setTargetId(null);setBusy(loadedPhase==="srpg"&&!resumeAlly);
+  setSelected(resumeAlly?.id||loadedUnits.find(u=>u.side==="ally")?.id||null);setTargetId(loadedUnits.find(u=>u.side==="enemy"&&u.leader)?.id||loadedUnits.find(u=>u.side==="enemy")?.id||null);setBusy(loadedPhase==="srpg"&&!resumeAlly);
   if(loadedPhase==="srpg"&&!resumeAlly)setTimeout(()=>advanceBattle(loadedUnits,s.battleCtx,s.turn,false,s.turn>2),50);
   setSaveMenu(false);setScreen("game");setMsg("讀檔完成："+(s.msg||phaseLabel(s.phase)));
  };
@@ -458,9 +452,10 @@ export default function App(){
     <span>智力<b>{attrStats.int}</b></span>
     <span>魅力<b>{attrStats.charm}</b></span>
     <span>武器<b>{attrStats.weapon}</b></span>
+    <span>技能能量<b>{energyOf(attrUnit)} / 100</b></span>
    </div>
    <p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>性格：{attrStats.personality}</p>
-   <p className="attrNote">傷害＝攻擊＋技能－防禦一半，再乘兵種相剋。我方任意順序行動，速度只保留在屬性，不決定先後。</p>
+   <p className="attrNote">傷害＝攻擊＋技能－防禦一半，再乘兵種相剋。我方任意順序行動，不分速度先後；技能能量滿100才可放，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
  const settingsBox=settingsOpen&&<div className="modalShade" onClick={()=>setSettingsOpen(false)}>
@@ -538,9 +533,9 @@ export default function App(){
      <h2>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征黑風寨"}　回合{turn}</h2>
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
-       {[...units.filter(u=>u.side==="ally")].sort((a,b)=>rowOf(b)-rowOf(a)).map((u,i)=><button key={u.id} disabled={busy||crisis} title={u.acted||u.troop<=0?"查看屬性":"選取武將"} onClick={()=>selectAlly(u)}
-        className={"cineUnit slot"+i+" row"+rowOf(u)+(selected===u.id&&u.troop>0&&!u.acted?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}<small className="rowTag">{ROW_LABEL[rowOf(u)]}</small></b>
+       {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" onClick={()=>selectAlly(u)}
+        className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {u.buff>0&&<small>振奮+10</small>}
@@ -549,9 +544,9 @@ export default function App(){
       </div>
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
-       {[...units.filter(u=>u.side==="enemy")].sort((a,b)=>rowOf(b)-rowOf(a)).map((u,i)=>u.troop>0&&<button key={u.id} disabled={busy||crisis} title={sel&&!canTarget(units,sel,u)?"前排未倒下，近戰不能直接攻擊後排":"選取目標"} onClick={()=>selectTarget(u)}
-        className={"cineUnit enemyUnit slot"+i+" row"+rowOf(u)+(targetId===u.id?" cineSel":"")+(sel&&!canTarget(units,sel,u)?" rowLocked":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
-        <b>{u.name}<small className="rowTag">{ROW_LABEL[rowOf(u)]}</small></b>
+       {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" onClick={()=>selectTarget(u)}
+        className={"cineUnit enemyUnit slot"+i+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}</b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
@@ -562,44 +557,44 @@ export default function App(){
       <div className="acts"><button onClick={()=>resolveCrisis("fire")}>救火保糧（糧-20）</button>
       <button onClick={()=>resolveCrisis("chase")}>追擊王三（王三-18，糧-40）</button></div></div>}
      <div className="battleBottom">
-      <div className="charPanel allyPanel" aria-label="我方角色面板">
-       <div className="panelTitle">我方</div>
-       <div className="panelCards">
-        {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={busy||crisis} onClick={()=>selectAlly(u)}
-         className={"panelCard"+(selected===u.id&&u.troop>0&&!u.acted?" panelSel":"")+((u.acted||u.troop<=0)?" panelActed":"")}>
-         {u.img?<img src={u.img} alt={u.name+"頭像"}/>:<span className="unitFace">{u.name[0]}</span>}
-         <b>{u.name}<small>{ROW_LABEL[rowOf(u)]}</small></b>
-         <span className="panelHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-         <small>{u.troop<=0?"已倒下":u.acted?"已行動":`${u.troop} / ${u.max}`}</small>
-        </button>)}
-       </div>
+      <div className="charPanel allyPanel singlePanel panelSel" aria-label="我方角色面板">
+       {panelAlly&&<div className="singlePanelInner">
+        <span className="panelPortrait">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</span>
+        <div className="panelInfo">
+         <b className="panelName">{panelAlly.name}</b>
+         <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
+         <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
+         <span className="panelBarLabel">技能能量 {energyOf(panelAlly)} / 100{energyOf(panelAlly)>=100?"・可放技能":""}</span>
+         <span className={"panelEnergy"+(energyOf(panelAlly)>=100?" energyFull":"")}><i style={{width:energyOf(panelAlly)+"%"}}/></span>
+        </div>
+       </div>}
       </div>
       <div className="battleCenter">
        <p className="battleMsg">{msg}</p>
        {phase==="srpg"
         ?<div className="acts battleActs">
           <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?sel.id==="chen"?"揮刀":sel.id==="li"?"射箭":"木棍衝鋒":"攻擊"}</button>
-          <button disabled={!sel||busy||crisis} onClick={useSkill}>{sel?sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8":"技能"}</button>
+          <button disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?(sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8")+`（能量${energyOf(sel)}/100)`:"技能"}</button>
           <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
           <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
           <button disabled={busy||crisis||!units.length} onClick={()=>setAttrUnitId(sel?.id||"chen")}>屬性</button>
-          <span className="selHint">{sel?`已選 ${sel.name}，任意順序行動；普攻先打前排、弓箭可打後排`:busy?"敵方行動中…":"點左下面板選我方武將"}</span>
+          <span className="selHint">{sel?`已選 ${sel.name}，任意順序、任意攻擊敵人；技能能量${energyOf(sel)}/100`:busy?"敵方行動中…":"點場上武將切換面板"}</span>
          </div>
         :<div className="overBox">敗北<button onClick={retry}>重打</button>
           <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
           <button onClick={askNewGame}>重新開始</button></div>}
       </div>
-      <div className="charPanel enemyPanel" aria-label="敵方角色面板">
-       <div className="panelTitle">敵方</div>
-       <div className="panelCards">
-        {units.filter(u=>u.side==="enemy").map(u=><button key={u.id} disabled={busy||crisis||u.troop<=0} onClick={()=>selectTarget(u)}
-         className={"panelCard"+(targetId===u.id&&u.troop>0?" panelSel":"")+(u.troop<=0?" panelActed":"")+(sel&&u.troop>0&&!canTarget(units,sel,u)?" panelLocked":"")}>
-         {u.img?<img src={u.img} alt={u.name+"頭像"}/>:<span className="unitFace">{u.name[0]}</span>}
-         <b>{u.name}<small>{ROW_LABEL[rowOf(u)]}</small></b>
-         <span className="panelHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-         <small>{u.troop<=0?"已倒下":sel&&!canTarget(units,sel,u)?"前排擋住":`${u.troop} / ${u.max}`}</small>
-        </button>)}
-       </div>
+      <div className="charPanel enemyPanel singlePanel panelSel" aria-label="敵方角色面板">
+       {panelEnemy&&<div className="singlePanelInner">
+        <span className="panelPortrait">{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</span>
+        <div className="panelInfo">
+         <b className="panelName">{panelEnemy.name}</b>
+         <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
+         <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
+         <span className="panelBarLabel">技能能量 {energyOf(panelEnemy)} / 100</span>
+         <span className={"panelEnergy"+(energyOf(panelEnemy)>=100?" energyFull":"")}><i style={{width:energyOf(panelEnemy)+"%"}}/></span>
+        </div>
+       </div>}
       </div>
      </div>
     </div>
