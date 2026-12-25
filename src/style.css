@@ -215,5 +215,5 @@ body{caret-color:transparent}
 .talkOverlay.narration .talkText{align-items:center;text-align:center;width:100%}
 .talkOverlay.narration .talkText p{letter-spacing:.06em}
 
-/* 陳騰 transparent portrait: same box size as 陳翔, no pale square */
-.talkOverlay img.tengTalkImg{background:transparent;object-fit:contain;object-position:bottom center}
+/* 陳騰 dialogue portrait: white background like 陳翔/李寒鋒; battle unit keeps transparent */
+.talkOverlay img.tengTalkImg{background:#fff;object-fit:cover;object-position:top center}

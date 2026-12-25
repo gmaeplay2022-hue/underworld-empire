@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string};
+type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -26,14 +26,14 @@ const WORLD_MS=WORLD_LINES.length*1200+2200;
 const introTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"員山村，清晨。炊煙升起，村民開始一天的生活。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"砍完這捆柴，就去糧倉幫忙。今天的糧，要曬乾才好存放。"},
- {name:"陳騰",img:im.chentengImg,text:"哥！娘說今晚煮粥，叫你早點回家！"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"哥！娘說今晚煮粥，叫你早點回家！"},
  {name:"李寒鋒",img:im.liImg,text:"山裡獵物越來越少了……這世道，連野獸都活不下去。"},
  {name:"旁白",img:"",text:"糧倉裡的糧，是全村人熬過旱災的希望。誰也不知道，危險正在靠近。"},
  {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起。"},
  {name:"村民",img:"",text:"不好了！盜賊來了！好多人！"},
  {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
  {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
- {name:"陳騰",img:im.chentengImg,text:"哥，糧倉門我守著，誰也別想進去！"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"哥，糧倉門我守著，誰也別想進去！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
 ];
 const victoryTalk=(im:GameImgs)=>[
