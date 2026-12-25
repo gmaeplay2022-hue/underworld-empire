@@ -113,7 +113,7 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
 const energyOf=(u:Unit)=>Math.min(100,Math.max(0,u.energy||0));
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種路線圖鑑（2026-12-25確認）：一階已開發，其餘未開發黑色影子
-type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"wangBattleImg"};
+type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;tier?:string;imgKey:"militiaImg"|"archerImg"|"spearImg"};
 const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
  {id:"infantry",label:"步兵線",cards:[
   {name:"農民兵",weapon:"鋤頭",leader:"陳翔",cond:"已編制",unlocked:true,imgKey:"militiaImg"},
@@ -130,10 +130,11 @@ const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
   {name:"槍兵",weapon:"？？？",leader:"陳騰",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"},
   {name:"長槍精銳",weapon:"？？？",leader:"陳騰",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"},
   {name:"破陣槍衛",weapon:"？？？",leader:"陳騰",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"}]},
- {id:"bandit",label:"盜賊線",cards:[
-  {name:"盜賊",weapon:"？？？",leader:"王三",cond:"未開發：劇情推進後解鎖圖鑑",unlocked:false,imgKey:"wangBattleImg"},
-  {name:"山賊精銳",weapon:"？？？",leader:"王三",cond:"進化條件：劇情推進解鎖",unlocked:false,imgKey:"wangBattleImg"},
-  {name:"黑風寨衛",weapon:"？？？",leader:"王三",cond:"進化條件：劇情推進解鎖",unlocked:false,imgKey:"wangBattleImg"}]},
+ {id:"bandit",label:"英雄盜賊線",cards:[
+  {name:"盜賊",weapon:"？？？",leader:"英雄收服後帶領",cond:"未開發：英雄收服盜賊後解鎖（王三敵方盜賊不屬於圖鑑）",unlocked:false,tier:"一階",imgKey:"militiaImg"},
+  {name:"山賊",weapon:"？？？",leader:"英雄收服後帶領",cond:"未開發：二階近戰分支，劇情推進解鎖",unlocked:false,tier:"二階・近戰分支",imgKey:"militiaImg"},
+  {name:"夜賊",weapon:"？？？",leader:"英雄收服後帶領",cond:"未開發：二階偷襲分支，劇情推進解鎖",unlocked:false,tier:"二階・偷襲分支",imgKey:"militiaImg"},
+  {name:"黑風衛",weapon:"？？？",leader:"英雄收服後帶領",cond:"未開發：三階統一進化，劇情推進解鎖",unlocked:false,tier:"三階",imgKey:"militiaImg"}]},
 ];
 const FORMATION=[
  {hero:"陳翔",route:"步兵線",troop:"農民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"下一階：義勇軍（村長後劇情推進解鎖）"},
@@ -528,10 +529,11 @@ export default function App(){
    {troopView==="codex"&&<>
     <h2>兵種圖鑑</h2>
     <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label}</button>)}</div>
+    {codexRoute==="bandit"&&<p className="troopIntro">此為英雄自己收服帶領的盜賊線；王三的敵方盜賊不屬於兵種圖鑑。</p>}
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const card=route.cards[Math.min(codexSel,route.cards.length-1)];return <>
      <div className="codexGrid">{route.cards.map((c,i)=><button key={c.name} className={"codexCard"+(i===codexSel?" codexSel":"")} onClick={()=>setCodexSel(i)}>
-      <span className={"troopCrop"+(c.imgKey==="wangBattleImg"?" troopCropSingle":"")}><img className={c.unlocked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>
-      <b>{c.unlocked?c.name:"？？？"}</b><small>{["一階","二階","三階","四階"][i]}{c.unlocked?"・已開發":"・未開發"}</small></button>)}</div>
+      <span className="troopCrop"><img className={c.unlocked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>
+      <b>{c.unlocked?c.name:"？？？"}</b><small>{c.tier||["一階","二階","三階","四階"][i]}{c.unlocked?"・已開發":"・未開發"}</small></button>)}</div>
      <div className="codexDetail">
       <b>{card.unlocked?card.name:"？？？"}</b>
       <span>路線：{route.label}・帶領英雄：{card.leader}</span>
