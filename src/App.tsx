@@ -419,7 +419,7 @@ export default function App(){
   setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四與兩個盜賊，守住石橋和稻田！":ctx==="fort"?(owned.includes("county")?"第1回合，我方行動中。黑風寨寨門戰：趙德海逃來支援，擊敗羅煞、趙德海與盜賊甲乙四敵，搜出縣令帳冊！":"第1回合，我方行動中。黑風寨寨門戰：擊敗寨主羅煞與盜賊甲乙，搜出縣令帳冊！"):(owned.includes("fort")?"第1回合，我方行動中。縣衙決戰：羅煞逃來支援，擊敗趙德海、羅煞與衙役捕快四敵，開倉放糧！":"第1回合，我方行動中。縣衙決戰：擊敗縣令趙德海與衙役捕快，開倉放糧！"));
  };
  const finishTalk=()=>{
-  if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看兵種編制。雙路線不用現在決定。")}
+  if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看戰前佈陣。雙路線不用現在決定。")}
   else if(talkKind==="qinghe"){startBattle("neighbor")}
   else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨與山河縣分開兩條路線，可自由選擇。")}
   else if(talkKind==="fort"){startBattle("fort")}
@@ -773,35 +773,50 @@ export default function App(){
    </div>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
+ const formationBoard=<>
+  <div className="deployBoard" aria-label="戰前佈陣六個斜角位置">
+   {[...FORMATION,null,null,null].map((f,i)=>{
+    if(!f)return <div key={"empty"+i} className={"deploySlot deployEmpty deployPos"+(i+1)}><span className="deployNum">{i+1}</span><b>待招募</b><small>空位置</small></div>;
+    const t=formationTroop(f.id,heroRoutes,heroRouteLocked)!;const entry=heroEntries.find(h=>h.id===f.id)!;
+    return <button key={f.id} className={"deploySlot deployPos"+(i+1)+(heroSel===f.id?" deploySel":"")} onClick={()=>setHeroSel(f.id)} aria-pressed={heroSel===f.id} aria-label={"佈陣位置"+(i+1)+" "+f.hero}>
+     <span className="deployNum">{i+1}</span>
+     <span className="deployHero"><img src={entry.img} alt={f.hero}/></span>
+     <span className="deployTroop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt=""/></span>
+     <b>{f.hero}</b><small>{t.name}・一階</small>
+    </button>})}
+  </div>
+  {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=hr.routes[heroRoutes[f.id as keyof HeroRoutes]||0];const t=formationTroop(f.id,heroRoutes,heroRouteLocked)!;const st=routeStats(f.id,heroRoutes);return <div className="codexDetail deployDetail">
+   <b>{f.hero}・{hr.type}</b>
+   <span>英雄路線：{heroRouteLocked[f.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定（基本兵種出戰）"}</span>
+   <span>普攻：{st.normal}・主動：{r.active}・被動：{r.passive}・{r.third}</span>
+   <span>出戰兵種：{t.name}（{t.type}）・兵種階級：{t.line}一階・{t.next}（獨立進化）</span>
+   <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
+  </div>})()}
+ </>;
  const troopBox=troopView&&troopView!=="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {troopView==="tutorial"&&<>
-    <h2>兵種編制教學</h2>
-    <p className="troopIntro">出戰前編制以英雄路線為主；英雄尚未設定路線，先以基本兵種出戰：陳翔農民兵、陳騰竹槍民兵、李寒鋒獵戶弓手。兵種階級另外獨立進化，不與英雄路線混在一起。</p>
-    <div className="formationGrid">{FORMATION.map(f=>{const t=formationTroop(f.id,heroRoutes,heroRouteLocked)!;const r=HERO_ROUTES[f.id].routes[heroRoutes[f.id as keyof HeroRoutes]||0];return <div key={f.hero} className="formationCard">
-     <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
-     <b>{f.hero}</b><span>英雄路線：{heroRouteLocked[f.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}</span><span>出戰兵種：{t.name}（{t.type}）{heroRouteLocked[f.id as keyof HeroRouteLocked]?"":"・基本兵種"}</span><small>兵種階級：{t.line}一階・{t.next}（獨立進化）<br/>普攻：{routeStats(f.id,heroRoutes).normal}</small><small>武器：{t.weapon}</small></div>})}</div>
+    <h2>戰前佈陣教學</h2>
+    <p className="troopIntro">兵種編制與英雄編制合併為戰前佈陣：六個斜角位置，以後最多出戰六位角色，現在三位英雄、三個空位置待招募。點英雄看路線、技能、出戰兵種與兵種階級。未設定路線以基本兵種出戰，兵種階級獨立進化。</p>
+    {formationBoard}
     <div className="troopBtns">
      {troopFrom==="tutorial"
-      ?<button className="troopPrimary" onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>結束兵種編制教學</button>
+      ?<button className="troopPrimary" onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>結束佈陣教學</button>
       :<><button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
-        <button onClick={()=>setTroopView("formation")}>進入編制</button>
+        <button onClick={()=>setTroopView("formation")}>進入佈陣</button>
         <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button></>}
     </div></>}
    {troopView==="formation"&&<>
-    <h2>兵種編制</h2>
-    <p className="troopIntro">出戰前編制以英雄路線為主：已鎖定路線依該路線出戰兵種；英雄尚未設定路線，以基本兵種出戰。兵種階級是另一條進化路線，獨立推進，不與英雄路線混在一起。英雄路線在角色圖鑑由玩家決定何時選一次並鎖定。</p>
-    <div className="formationGrid">{FORMATION.map(f=>{const hr=HERO_ROUTES[f.id];const chosen=heroRoutes[f.id as keyof HeroRoutes]||0;const t=formationTroop(f.id,heroRoutes,heroRouteLocked)!;return <div key={f.hero} className="formationCard">
-     <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
-     <b>{f.hero}</b><span>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[f.id as keyof HeroRouteLocked]?hr.routes[chosen].name+"（已鎖定）":"尚未設定"}</span><span>出戰兵種：{t.name}（{t.type}）{heroRouteLocked[f.id as keyof HeroRouteLocked]?"":"・基本兵種"}</span><small>屬性：生命{routeStats(f.id,heroRoutes).hp}／攻擊{routeStats(f.id,heroRoutes).atk}／防禦{routeStats(f.id,heroRoutes).def}／速度{routeStats(f.id,heroRoutes).spd}／統率{routeStats(f.id,heroRoutes).lead}／智力{routeStats(f.id,heroRoutes).int}／魅力{routeStats(f.id,heroRoutes).charm}<br/>普攻：{routeStats(f.id,heroRoutes).normal}</small><small>兵種階級：{t.line}一階・{t.next}（獨立進化）<br/>武器：{t.weapon}</small>
-     <small>{heroRouteLocked[f.id as keyof HeroRouteLocked]?"英雄路線已鎖定，出戰編制依此路線。":"英雄尚未設定路線，以基本兵種出戰；到角色圖鑑選一次並確認鎖定。"}</small></div>})}</div>
+    <h2>戰前佈陣</h2>
+    <p className="troopIntro">兵種編制與英雄編制合併為戰前佈陣：六個斜角位置，以後最多出戰六位角色，現在三位英雄、三個空位置待招募。點英雄看路線、普攻技能、出戰兵種與兵種階級。已鎖定路線依該路線兵種，未設定以基本兵種出戰；兵種階級獨立進化。</p>
+    {formationBoard}
     <div className="troopBtns">
      <button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
      {troopFrom==="tutorial"
       ?<><button onClick={()=>setTroopView("tutorial")}>返回教學</button>
         <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button></>
-      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉編制</button>}
+      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉佈陣</button>}
     </div></>}
    {troopView==="codex"&&<>
     <h2>兵種圖鑑</h2>
@@ -822,7 +837,7 @@ export default function App(){
      {troopFrom==="tutorial"
       ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>結束兵種圖鑑教學，開始守村戰鬥</button>
       :<><button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
-        <button onClick={()=>setTroopView("formation")}>返回編制</button>
+        <button onClick={()=>setTroopView("formation")}>返回佈陣</button>
         <button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉圖鑑</button></>}
     </div></>}
   </div></div>;
@@ -1005,9 +1020,7 @@ export default function App(){
      <div className="acts mapActs">
       <button onClick={recruit}>招兵<span>民兵+10・糧20金10</span></button>
       <button onClick={harvest}>收糧推進</button>
-      <button onClick={()=>{setTroopFrom("map");setTroopView("formation")}}>兵種編制</button>
-      <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
-      <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
+      <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setTroopView("formation")}}>佈陣</button>
      </div>
     </div>
    </div>}
