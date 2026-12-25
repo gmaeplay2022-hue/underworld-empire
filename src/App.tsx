@@ -22,8 +22,8 @@ const COLS=9,ROWS=6;
 const nodes=[
  {id:"yuanshan",name:"員山村",icon:"村",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
  {id:"neighbor",name:"青河村",icon:"河",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。黑風寨小頭目馬四堵住石橋逼糧，村民日夜不安。出征先進求援劇情；勝利青河村成為受保護領地，糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
- {id:"fort",name:"黑風寨",icon:"寨",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。出征先進夜襲與攻寨劇情，決戰羅煞與盜賊甲乙；勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與縣城分開兩條路線可選擇。"},
- {id:"county",name:"縣城",icon:"城",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
+ {id:"fort",name:"黑風寨",icon:"寨",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。出征先進夜襲與攻寨劇情，決戰羅煞與盜賊甲乙；勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與山河縣分開兩條路線可選擇。"},
+ {id:"county",name:"山河縣",icon:"城",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
@@ -116,23 +116,23 @@ const fortTalk=(im:GameImgs,owned:string[]=[])=>[
 ];
 const fortVictoryTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"決戰寨門，羅煞敗逃。"},
- {name:"羅煞",img:"",text:"縣令不會放過你！我去縣城搬救兵！"},
+ {name:"羅煞",img:"",text:"縣令不會放過你！我去山河縣搬救兵！"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，寨裡搜出密信帳冊！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"縣令跟黑風寨分贓，全記在這裡。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"收好帳冊。黑風寨糧倉金庫，分給受害百姓。"},
  {name:"旁白",img:"",text:"黑風寨佔領，縣令得知帳冊被奪，殺機已起。"},
 ];
 const countyTalk=(im:GameImgs,owned:string[]=[])=>[
- {name:"旁白",img:"",text:"青河村得救消息傳到縣城，縣令趙德海坐不住了。"},
+ {name:"旁白",img:"",text:"青河村得救消息傳到山河縣，縣令趙德海坐不住了。"},
  {name:"趙德海",img:"",text:"陳翔救青河，百姓都向著他。黑風寨的事要是曝光，本官就完了！"},
  {name:"趙德海",img:"",text:"來人，以抗稅叛亂罪名，抓陳翔！"},
  {name:"旁白",img:"",text:"衙役來到員山村。"},
  {name:"衙役",img:"",text:"陳翔抗稅叛亂，縣令有令，拿下！"},
  {name:"村民",img:"",text:"陳翔救了我們，他不是叛賊！"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"我去縣城討公道。青河村民跟我作證。"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"我去山河縣討公道。青河村民跟我作證。"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，我跟你去！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"縣衙必有埋伏，小心。"},
- {name:"旁白",img:"",text:"縣城城門，衙役阻擋。"},
+ {name:"旁白",img:"",text:"山河縣城門，衙役阻擋。"},
  {name:"衙役",img:"",text:"叛賊陳翔，還敢進城？"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"我來問縣令，為何派王三搶糧！"},
  {name:"旁白",img:"",text:"縣衙大堂，趙德海高坐。"},
@@ -154,8 +154,8 @@ const countyVictoryTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"縣衙決戰，趙德海敗逃。"},
  {name:"趙德海",img:"",text:"太守大人會為我報仇！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"開倉放糧，分給百姓。"},
- {name:"長者",img:"",text:"陳村長救了縣城，我們推舉你管縣城！"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"我只是員山村村長。縣城交給長者管理，我回員山村。"},
+ {name:"長者",img:"",text:"陳村長救了山河縣，我們推舉你管山河縣！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"我只是員山村村長。山河縣交給長者管理，我回員山村。"},
  {name:"旁白",img:"",text:"陳翔威望大增，身份不變。太守與羅煞，殺機已起。"},
 ];
 const talkLinesFor=(kind:string,im:GameImgs,owned:string[]=[])=>kind==="intro"?introTalk(im):kind==="qinghe"?qingheTalk(im):kind==="qingheVictory"?qingheVictoryTalk(im):kind==="fort"?fortTalk(im,owned):kind==="fortVictory"?fortVictoryTalk(im):kind==="county"?countyTalk(im,owned):kind==="countyVictory"?countyVictoryTalk(im):victoryTalk(im);
@@ -405,11 +405,11 @@ export default function App(){
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看兵種編制。雙路線不用現在決定。")}
   else if(talkKind==="qinghe"){startBattle("neighbor")}
-  else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨與縣城分開兩條路線，可自由選擇。")}
+  else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨與山河縣分開兩條路線，可自由選擇。")}
   else if(talkKind==="fort"){startBattle("fort")}
   else if(talkKind==="county"){startBattle("county")}
   else if(talkKind==="fortVictory"){setPhase("map");setMsg("黑風寨佔領，密信帳冊到手。縣令得知帳冊被奪，殺機已起。")}
-  else if(talkKind==="countyVictory"){setPhase("map");setMsg("縣城開倉放糧，陳翔身份不變，仍是員山村村長。太守與羅煞，殺機已起。")}
+  else if(talkKind==="countyVictory"){setPhase("map");setMsg("山河縣開倉放糧，陳翔身份不變，仍是員山村村長。太守與羅煞，殺機已起。")}
   else{setPhase("map");setMsg("天下地圖開啟：招兵、收糧，防縣令報復！")}
  };
  const advanceTalk=()=>{
@@ -605,10 +605,10 @@ export default function App(){
  const selectNode=(id:string)=>setMapSel(id);
  const expedition=(id:string)=>{
   if(owned.includes(id)){setMsg("此地已佔領。");return}
-  if((id==="fort"||id==="county")&&!owned.includes("neighbor")){setMsg("路線鎖定：青河村必打第一關不能跳，先救青河村；之後黑風寨與縣城分開兩條路線可選擇。");return}
+  if((id==="fort"||id==="county")&&!owned.includes("neighbor")){setMsg("路線鎖定：青河村必打第一關不能跳，先救青河村；之後黑風寨與山河縣分開兩條路線可選擇。");return}
   if(id==="neighbor"){setMapSel(null);setTalkKind("qinghe");setTalk(0);setPhase("story");setMsg("青河村求援：黑風寨小頭目馬四堵住石橋逼糧。");return}
   if(id==="fort"){setMapSel(null);setTalkKind("fort");setTalk(0);setPhase("story");setMsg("黑風寨夜襲失敗，陳翔主動攻寨，斷縣令爪牙。");return}
-  if(id==="county"){setMapSel(null);setTalkKind("county");setTalk(0);setPhase("story");setMsg("縣令趙德海派衙役抓人，陳翔進縣城討公道。");return}
+  if(id==="county"){setMapSel(null);setTalkKind("county");setTalk(0);setPhase("story");setMsg("縣令趙德海派衙役抓人，陳翔進山河縣討公道。");return}
   startBattle(id as BattleCtx);
  };
 
@@ -831,7 +831,7 @@ export default function App(){
   {settingsBox}{saveMenuBox}{confirmModal}
  </div>;
 
- const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?(talkKind==="qinghe"?"救援青河村，守住石橋":talkKind==="qingheVictory"?"青河村得救，老村長醒來":talkKind==="fort"?"主動攻黑風寨，斷縣令爪牙":talkKind==="fortVictory"?"搜出密信帳冊":talkKind==="county"?"進縣城討公道":talkKind==="countyVictory"?"開倉放糧，身份不變":"村民推舉陳翔暫代守村"):phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
+ const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?(talkKind==="qinghe"?"救援青河村，守住石橋":talkKind==="qingheVictory"?"青河村得救，老村長醒來":talkKind==="fort"?"主動攻黑風寨，斷縣令爪牙":talkKind==="fortVictory"?"搜出密信帳冊":talkKind==="county"?"進山河縣討公道":talkKind==="countyVictory"?"開倉放糧，身份不變":"村民推舉陳翔暫代守村"):phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?talkLinesFor(talkKind,imgs,owned):[];
  const curTalk=talkLines.length?talkLines[Math.min(Math.max(0,talk),talkLines.length-1)]:null;
  const isNarration=curTalk?.name==="旁白";
@@ -880,7 +880,7 @@ export default function App(){
 
    {(phase==="srpg"||phase==="lost")&&<div className="srpgScene cineScene" style={{backgroundImage:`url(${battleBgImg})`}}>
     <div className="srpgShade cineShade">
-     <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征青河村":battleCtx==="fort"?"出征黑風寨":"出征縣城"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
+     <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征青河村":battleCtx==="fort"?"出征黑風寨":"出征山河縣"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
@@ -977,7 +977,7 @@ export default function App(){
       return <aside className="mapInfo" aria-label={n.name+"資訊"}>
        <button className="mapInfoClose" onClick={()=>setMapSel(null)} aria-label="關閉資訊">×</button>
        <b>{n.name}</b><span className="mapInfoState">{isOwned?"我方已佔領":routeLocked?"路線鎖定・先救青河村":"敵方佔領・可出征"}</span>
-       <p>{routeLocked?"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與縣城分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與縣城。":n.info}</p><small>{n.desc}・收入 {n.income}</small>
+       <p>{routeLocked?"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。":n.info}</p><small>{n.desc}・收入 {n.income}</small>
        {!isOwned&&!routeLocked&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
       </aside>})()}
      <p className="mapMsg">{msg}</p>
