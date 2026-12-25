@@ -7,13 +7,13 @@ const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
 const SETTINGS_KEY="luanshi-settings";
 const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
-type Phase="explore"|"talk"|"srpg"|"story"|"map"|"lost";
+type Phase="world"|"explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort";
 type UnitType="步兵"|"弓兵"|"騎兵";
 type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean};
 type Save={version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
-const phases:Phase[]=["explore","talk","srpg","story","map","lost"];
+const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
  {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10"},
@@ -21,6 +21,8 @@ const nodes=[
  {id:"fort",name:"山賊寨",x:68,y:62,desc:"山賊巢穴",income:"糧+20 金+30"},
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
 ];
+const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
+const WORLD_MS=WORLD_LINES.length*1200+2200;
 const introTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"大曜王朝末年，旱災三年，田地龜裂，百姓流離。員山村的糧倉，是全村人活命的最後希望。"},
  {name:"旁白",img:"",text:"這一夜，盜賊頭目王三帶著八十名盜賊摸進村口，要搶走糧倉的糧食。"},
@@ -51,7 +53,7 @@ function parseImportedSave(text:string):Save|null{
   return validSave(data)?{...data,units:data.units.map((u:Unit)=>({...u,img:undefined}))}:null;
  }catch{return null}
 }
-const phaseLabel=(p:Phase)=>p==="explore"?"員山村探索":p==="talk"?"劇情對話":p==="srpg"?"戰棋戰鬥中":p==="story"?"劇情推進":p==="map"?"天下地圖":"敗北";
+const phaseLabel=(p:Phase)=>p==="world"?"世界觀":p==="explore"?"員山村探索":p==="talk"?"劇情對話":p==="srpg"?"戰棋戰鬥中":p==="story"?"劇情推進":p==="map"?"天下地圖":"敗北";
 const dist=(a:{x:number;y:number},b:{x:number;y:number})=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function counterMul(a:UnitType,d:UnitType){
  const beats:Record<UnitType,UnitType>={騎兵:"弓兵",弓兵:"步兵",步兵:"騎兵"};
@@ -102,6 +104,7 @@ export default function App(){
  const unitsRef=useRef<Unit[]>([]);unitsRef.current=units;
  const preBattle=useRef({chen:50,li:30,teng:35});
  useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
+ useEffect(()=>{if(screen!=="game"||phase!=="world")return;const t=setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},WORLD_MS);return()=>clearTimeout(t)},[screen,phase]);
  const toggleSound=()=>{const next=!soundOn;setSoundOn(next);try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:next}))}catch{}};
 
  const clampView=(v:any)=>{const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;const scale=Math.min(3,Math.max(1,v.scale));const mx=w*(scale-1)/2,my=h*(scale-1)/2;return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))}};
@@ -283,17 +286,17 @@ export default function App(){
  };
 
  const resetGame=async()=>{await loadImgs();
-  setPhase("talk");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
+  setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
-  setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。");
+  setMsg("世界觀敘述中");
  };
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
   const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.side==="enemy"?im.wangFullImg:undefined;
-  const loadedPhase:Phase=s.phase==="explore"?(s.defeatedWang?"map":"talk"):s.phase;
+  const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
   setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
@@ -375,11 +378,11 @@ export default function App(){
   {settingsBox}{saveMenuBox}{confirmModal}
  </div>;
 
- const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
+ const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
  const totalTroop=generals.chen+generals.li+generals.teng;
 
- return <div className={"wrap"+(phase==="talk"||phase==="story"?" storyMode":"")}>
+ return <div className={"wrap"+(phase==="world"||phase==="talk"||phase==="story"?" storyMode":"")+(phase==="world"?" worldMode":"")}>
   <header><h1>亂世英雄</h1><span>大曜王朝・陳翔・{identity}</span>
    <button onClick={()=>setScreen("home")}>首頁</button>
    <span>佔地{owned.length}・糧{grain}・金{gold}・兵力{totalTroop}</span>
@@ -393,10 +396,18 @@ export default function App(){
    onPointerDown={phase==="explore"?onPointerDown:undefined} onPointerMove={phase==="explore"?onPointerMove:undefined}
    onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:(phase==="talk"||phase==="story")?()=>advanceTalk():undefined}>
 
+   {phase==="world"&&<div className="worldScene" style={{backgroundImage:`url(${battleBgImg})`}}>
+     <div className="worldShade"/>
+     <div className="worldText" aria-label="世界觀敘述">
+      <div className="worldScroll" style={{animationDuration:WORLD_MS+"ms"}}>
+       {WORLD_LINES.map((line,i)=><p key={i} style={{animationDelay:(i*1.2)+"s"}}>{line}</p>)}
+      </div>
+     </div>
+     <button className="skipWorld" onClick={e=>{e.stopPropagation();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
+    </div>}
    {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${battleBgImg})`}}>
      <div className="storyShade"/>
-     <div className={"storyFigure left"+(talkLines[talk]?.name==="陳翔"?" speaking":"")}><img src={heroImg} alt="陳翔"/><b className="troop blue">陳翔・民兵 {generals.chen}</b></div>
-     <div className={"storyFigure right"+(talkLines[talk]?.name==="王三"?" speaking":"")}><img src={wangFullImg} alt="王三"/><b className="troop red">王三・盜賊 80</b></div>
+
      <div className="questBox">{quest}</div>
      <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
     </div>}
@@ -476,7 +487,7 @@ export default function App(){
    技能：振奮軍心+10・弓箭齊射+8・衝鋒+8</div>
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
-  {phase!=="talk"&&phase!=="story"&&<p className="msg">{msg}</p>}
+  {phase!=="world"&&phase!=="talk"&&phase!=="story"&&<p className="msg">{msg}</p>}
   {saveMenuBox}{confirmModal}
  </div>;
 }
