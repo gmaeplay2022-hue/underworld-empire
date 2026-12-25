@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -540,6 +540,7 @@ export default function App(){
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.id==="chen"&&imgs?.militiaImg&&militiaCount(u)>0&&<span className="militiaStrip" aria-label={`員山民兵${militiaCount(u)}人`}>{[0,1,2].slice(0,militiaCount(u)).map(k=><span key={k} className="militiaOne"><img src={imgs.militiaImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.id==="li"&&imgs?.archerImg&&militiaCount(u)>0&&<span className="militiaStrip archerStrip" aria-label={`獵戶弓手${militiaCount(u)}人`}>{[0,1,2].slice(0,militiaCount(u)).map(k=><span key={k} className="militiaOne"><img src={imgs.archerImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
+        {u.id==="teng"&&imgs?.spearImg&&militiaCount(u)>0&&<span className="militiaStrip spearStrip" aria-label={`竹槍民兵${militiaCount(u)}人`}>{[0,1,2].slice(0,militiaCount(u)).map(k=><span key={k} className="militiaOne"><img src={imgs.spearImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {u.buff>0&&<small>振奮+10</small>}
         {anim?.target===u.id&&<span className="dmgFloat">-{anim.dmg}</span>}
@@ -567,6 +568,7 @@ export default function App(){
          <b className="panelName">{panelAlly.name}</b>
          {panelAlly.id==="chen"&&<span className="panelTroop">兵種：員山民兵 ×{militiaCount(panelAlly)}</span>}
          {panelAlly.id==="li"&&<span className="panelTroop">兵種：獵戶弓手 ×{militiaCount(panelAlly)}</span>}
+         {panelAlly.id==="teng"&&<span className="panelTroop">兵種：竹槍民兵 ×{militiaCount(panelAlly)}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
          <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelAlly)} / 100{energyOf(panelAlly)>=100?"・可放技能":""}</span>
