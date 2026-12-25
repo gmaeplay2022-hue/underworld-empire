@@ -779,3 +779,14 @@ body{caret-color:transparent}
  .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .srpgShade .battleCenter .battleActs button{height:56px}
 }
+
+/* 範例3戰鬥背景（2026-12-25確認）：戰鬥為主場景為輔，人物三列下移站地面 */
+.cineScene{background-position:center 58%}
+.cineUnit.slot0{top:9%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:37%}
+.cineUnit.slot2{top:65%}
+@media(max-width:760px){
+ .cineUnit.slot0{top:10%}
+ .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:38%}
+ .cineUnit.slot2{top:64%}
+}
