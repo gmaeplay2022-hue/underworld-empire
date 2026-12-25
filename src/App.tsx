@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string};
+type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -29,16 +29,16 @@ const introTalk=(im:GameImgs)=>[
  {name:"陳騰",img:im.chentengTalkImg,text:"哥！你又一早就上山？娘說今晚煮粥，叫你別忙太晚！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"知道了。騰兒，糧倉那邊你先去看著，別讓麻雀偷吃。"},
  {name:"陳騰",img:im.chentengTalkImg,text:"放心交給我！誰敢偷糧，我一棍子趕走！"},
- {name:"李寒鋒",img:im.liImg,text:"翔子，今天山裡又沒打到什麼。獵物越來越少，這日子……越來越難過了。"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"翔子，今天山裡又沒打到什麼。獵物越來越少，這日子……越來越難過了。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"旱災三年，能活著就不容易。糧倉那點糧，是全村人最後的希望。"},
- {name:"李寒鋒",img:im.liImg,text:"希望……哼，這世道，光靠希望可活不下去。"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"希望……哼，這世道，光靠希望可活不下去。"},
  {name:"旁白",img:"",text:"糧倉裡的糧，是全村人熬過旱災的希望。誰也不知道，危險正在靠近。"},
  {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起，狗叫聲響成一片。"},
  {name:"村民",img:"",text:"不好了！盜賊來了！好多人，往糧倉這邊來了！"},
  {name:"王三",img:im.wangTalkImg,text:"都給老子聽著！老子是黑風寨小頭目王三，今天來搶糧！糧倉交出來，不然今晚燒了員山村！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"王三！這糧是全村人活命的，你搶走了，老弱婦孺怎麼辦？"},
  {name:"王三",img:im.wangTalkImg,text:"少廢話！老子只認糧，不認人！不交，就別怪我不客氣！"},
- {name:"李寒鋒",img:im.liImg,text:"翔子，別跟他廢話。我上屋頂掩護，弓箭隨時放！"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"翔子，別跟他廢話。我上屋頂掩護，弓箭隨時放！"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，糧倉門我守著！誰也別想從我這裡過去！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"好！民兵集合！糧倉沒了，全村都得餓死——跟我守村！"},
 ];
@@ -46,7 +46,7 @@ const victoryTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"縣令不管百姓死活，這筆帳，我記下了。"},
  {name:"村民",img:"",text:"陳翔救了全村！請你當我們的村長，帶我們活下去！"},
- {name:"李寒鋒",img:im.liImg,text:"仁義救不了亂世。陳翔，你遲早會明白。"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"仁義救不了亂世。陳翔，你遲早會明白。"},
 ];
 function validSave(s:any):s is Save{
  return !!s&&s.version===SAVE_VERSION&&typeof s.savedAt==="string"&&!isNaN(Date.parse(s.savedAt))

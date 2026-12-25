@@ -8,3 +8,4 @@ export {heroTalkInkImg} from "./heroTalkInk";
 export {battleBgImg} from "./battleBg";
 export {chentengImg} from "./chenteng";
 export {chentengTalkImg} from "./chentengTalk";
+export {lihanfengTalkImg} from "./lihanfengTalk";
