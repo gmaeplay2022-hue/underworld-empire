@@ -284,7 +284,7 @@ export default function App(){
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
   setMsg("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  };
- const askNewGame=()=>setConfirmBox({title:"開始新遊戲",text:"確定要開始新遊戲嗎？未手動儲存的進度會消失，手動存檔不會被刪除。",action:resetGame});
+ const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
   const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.side==="enemy"?im.wangFullImg:undefined;
