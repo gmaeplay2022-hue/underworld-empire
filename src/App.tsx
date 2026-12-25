@@ -441,7 +441,7 @@ export default function App(){
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={u.troop<=0||u.acted||busy||crisis} onClick={()=>setSelected(u.id)}
-        className={"cineUnit"+(selected===u.id?" cineSel":"")+(u.acted?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit"+(u.id==="chen"?" chenCineUnit":"")+(selected===u.id?" cineSel":"")+(u.acted?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         <span className="troopDots" aria-hidden="true">●●●●●</span>

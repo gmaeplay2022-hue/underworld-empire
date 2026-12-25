@@ -1,5 +1,6 @@
 // 非首頁圖片：進遊戲時才 dynamic import 載入，首頁不下載這包。
 export {img as heroImg} from "./chenxiang";
+export {heroBattleImg} from "./chenxiangBattle3d";
 export {img as liImg} from "./lihanfeng";
 export {wangFullImg} from "./wangFull";
 export {wangTalkImg} from "./wangTalk";
