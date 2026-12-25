@@ -19,7 +19,7 @@ const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
  {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
- {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，尚未派人來請求救援。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
+ {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，日夜不安。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
  {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30",info:"黑風寨巢穴，王三等盜賊的老巢。佔領獎勵：糧食+60、金錢+80，災民投靠、民兵增加。"},
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—",info:"縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。"},
 ];
@@ -43,7 +43,7 @@ const introTalk=(im:GameImgs)=>[
  {name:"陳翔",img:im.heroTalkInkImg,text:"民兵集合！拿鋤頭的農民兵跟我守糧倉——糧倉沒了，全村都得餓死！"},
  {name:"陳騰",img:im.chentengTalkImg,text:"竹槍隊跟我衝！糧倉門我守著，誰也別想從我這裡過去！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"獵戶弓手上屋頂！我掩護你們，弓箭隨時放！"},
- {name:"旁白",img:"",text:"英雄帶領各自的兵種作戰，兵種站在英雄右方，尺寸為主將一半；英雄扣血，帶的兵會減少。身份提升，兵種也能進化。"},
+ {name:"旁白",img:"",text:"農民兵、竹槍民兵、獵戶弓手集合在糧倉前。員山村這一夜，退無可退。"},
 ];
 const victoryTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"戰鬥結束，糧倉保住了。村民扶起傷者，村口還留著火把的煙。"},
@@ -56,7 +56,7 @@ const victoryTalk=(im:GameImgs)=>[
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"亂世裡，總要有人站出來。你不站，縣令的人還會再來。"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，我跟你！竹槍隊也跟你，誰再來搶糧，我們就打回去！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"好，我先暫代守村。招兵、修糧倉，防縣令報復——等老村長醒來，再由他決定。"},
- {name:"旁白",img:"",text:"陳翔暫代守村，還不是村長。青河村還沒有派人來請求救援，危機還沒有結束。"},
+ {name:"旁白",img:"",text:"危機還沒有結束。縣令若知道王三失敗，隨時可能報復員山村。"},
 ];
 function validSave(s:any):s is Save{
  return !!s&&s.version===SAVE_VERSION&&typeof s.savedAt==="string"&&!isNaN(Date.parse(s.savedAt))
@@ -262,7 +262,7 @@ export default function App(){
  };
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setTroopView("tutorial");setMsg("兵種編制教學：民兵集合完成，戰鬥前先確認編制。")}
-  else{setPhase("map");setMsg("陳翔暫代守村，還不是村長。天下地圖開啟：招兵、收糧，防縣令報復！")}
+  else{setPhase("map");setMsg("天下地圖開啟：招兵、收糧，防縣令報復！")}
  };
  const advanceTalk=()=>{
   if(!imgs)return;const lines=talkKind==="intro"?introTalk(imgs):victoryTalk(imgs);
@@ -527,7 +527,7 @@ export default function App(){
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {troopView==="tutorial"&&<>
     <h2>兵種編制教學</h2>
-    <p className="troopIntro">民兵集合完成！每位英雄帶領自己的兵種作戰：兵種站在英雄右方顯示兩個，尺寸為主將一半、不擋主將，英雄扣血時兵會減少（滿血2、半血1、倒下0）。兵種可隨身份提升進化。</p>
+    <p className="troopIntro">農民兵跟著陳翔守糧倉，竹槍民兵跟著陳騰守門，獵戶弓手跟著李寒鋒掩護。三隊集合，準備迎戰王三！</p>
     <div className="formationGrid">{FORMATION.map(f=><div key={f.hero} className="formationCard">
      <span className="troopCrop"><img src={troopImg(f.imgKey)} alt={f.troop}/></span>
      <b>{f.hero}</b><span>{f.route}・{f.troop}</span><small>武器：{f.weapon}</small></div>)}</div>
