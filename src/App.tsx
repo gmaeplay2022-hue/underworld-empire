@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string};
+type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -26,14 +26,14 @@ const WORLD_MS=WORLD_LINES.length*1200+2200;
 const introTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"員山村，清晨。炊煙升起，村民開始一天的生活。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"砍完這捆柴，就去糧倉幫忙。今天的糧，要曬乾才好存放。"},
- {name:"陳騰",img:"",text:"哥！娘說今晚煮粥，叫你早點回家！"},
+ {name:"陳騰",img:im.chentengImg,text:"哥！娘說今晚煮粥，叫你早點回家！"},
  {name:"李寒鋒",img:im.liImg,text:"山裡獵物越來越少了……這世道，連野獸都活不下去。"},
  {name:"旁白",img:"",text:"糧倉裡的糧，是全村人熬過旱災的希望。誰也不知道，危險正在靠近。"},
  {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起。"},
  {name:"村民",img:"",text:"不好了！盜賊來了！好多人！"},
  {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
  {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
- {name:"陳騰",img:"",text:"哥，糧倉門我守著，誰也別想進去！"},
+ {name:"陳騰",img:im.chentengImg,text:"哥，糧倉門我守著，誰也別想進去！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
 ];
 const victoryTalk=(im:GameImgs)=>[
@@ -80,7 +80,7 @@ export default function App(){
   finally{setLoading(false)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",
-  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"";
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [identity,setIdentity]=useState("村民");
  const [grain,setGrain]=useState(120);const [gold,setGold]=useState(80);
@@ -135,7 +135,7 @@ export default function App(){
   const ally:Unit[]=[
    {id:"chen",name:"陳翔",side:"ally",type:"步兵",troop:g.chen,max:Math.max(50,g.chen),x:1,y:2,move:3,minRange:1,maxRange:1,atk:14,img:heroImg,acted:false,moved:false,buff:0,leader:true},
    {id:"li",name:"李寒鋒",side:"ally",type:"弓兵",troop:g.li,max:Math.max(30,g.li),x:0,y:1,move:3,minRange:2,maxRange:3,atk:11,img:liImg,acted:false,moved:false,buff:0},
-   {id:"teng",name:"陳騰",side:"ally",type:"步兵",troop:g.teng,max:Math.max(35,g.teng),x:1,y:4,move:4,minRange:1,maxRange:1,atk:12,acted:false,moved:false,buff:0},
+   {id:"teng",name:"陳騰",side:"ally",type:"步兵",troop:g.teng,max:Math.max(35,g.teng),x:1,y:4,move:4,minRange:1,maxRange:1,atk:12,img:tengImg,acted:false,moved:false,buff:0},
   ];
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[
@@ -300,7 +300,7 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.side==="enemy"?im.wangFullImg:undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.side==="enemy"?im.wangFullImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
@@ -484,7 +484,7 @@ export default function App(){
    </div>}
 
    {(phase==="talk"||phase==="story")&&curTalk&&<div className={"talkBar talkOverlay"+(isNarration?" narration":"")} onClick={e=>{e.stopPropagation();advanceTalk()}}>
-    {!isNarration&&(curTalk.img?<img src={curTalk.img} alt={curTalk.name+"對話立繪"}/>:curTalk.name!=="村民"&&<div className="talkFace">{curTalk.name[0]}</div>)}
+    {!isNarration&&(curTalk.img?<img className={curTalk.name==="陳騰"?"tengTalkImg":""} src={curTalk.img} alt={curTalk.name+"對話立繪"}/>:curTalk.name!=="村民"&&<div className="talkFace">{curTalk.name[0]}</div>)}
     <div className="talkText">{!isNarration&&<b>{curTalk.name}</b>}<p>{curTalk.text}</p><small>{Math.min(talk,talkLines.length-1)+1} / {talkLines.length}　點一下繼續</small></div>
    </div>}
   </div>
