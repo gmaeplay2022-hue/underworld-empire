@@ -839,7 +839,7 @@ body{caret-color:transparent}
 /* 馬四騎兵戰鬥立繪（2026-12-25確認2頭身馬）：高度與王三一致，寬版騎馬右移不遮左方黑風寨手下 */
 .cineUnit img.maBattleImg{width:220px;height:clamp(132px,19vh,177px);object-fit:contain;transform:translateX(32px)}
 @media(max-width:760px){.cineUnit img.maBattleImg{width:118px;height:clamp(84px,12vh,99px);transform:translateX(18px)}}
-.srpgShade .battleCenter .battleActs{grid-template-columns:repeat(5,minmax(0,1fr));width:min(760px,100%)}
+.srpgShade .battleCenter .battleActs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(680px,100%)}
 .routeBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
 .routeBtns button{padding:7px 10px;border:1px solid #c9a45c;border-radius:8px;background:rgba(0,0,0,.35);color:#ffe9b8}
 .routeBtns button.routeOn{background:linear-gradient(#7a5518,#4a3208);box-shadow:0 0 0 2px rgba(255,215,106,.8)}

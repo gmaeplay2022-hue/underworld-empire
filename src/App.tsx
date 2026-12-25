@@ -486,12 +486,6 @@ export default function App(){
   const bonus=sel.id==="chen"?30:sel.id==="teng"?26:heroRoutes.li===0?28:20;
   attackEnemy(t.id,bonus,route.third,true,cost,sel.id==="li"&&heroRoutes.li===0,sel.id==="li"&&heroRoutes.li===1?-8:0);
  };
- const formGuard=async()=>{
-  if(!sel||busy||crisis||sel.acted)return;playSfx("guard");setGuard(true);
-  const next=units.map(u=>u.id===sel.id?{...u,acted:true}:u);setUnits(next);
-  setMsg(`${sel.name}結陣！本回合敵方傷害減半。陳騰：糧倉門我守著！`);
-  await advanceBattle(next,battleCtx,turn,true,crisisDone);
- };
  const waitUnit=async()=>{
   if(!sel||busy||crisis||sel.acted)return;
   const next=units.map(u=>u.id===sel.id?{...u,acted:true}:u);setUnits(next);setMsg(sel.name+"待機，觀察戰局。");
@@ -798,7 +792,6 @@ export default function App(){
           <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?sel.id==="chen"?"揮刀":sel.id==="li"?"射箭":"木棍衝鋒":"攻擊"}</button>
           <button className={"skillBtn"+(sel&&energyOf(sel)>=100?" skillReady":"")} disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?`${routeOf(sel.id)?.active}（能量${energyOf(sel)}/200)`:"技能"}</button>
           <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":"")} disabled={!sel||busy||crisis||!thirdReady(sel)} onClick={useThird}>{sel?routeOf(sel.id)?.third:"—"}</button>
-          <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
           <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
          </div>
         :<div className="overBox">敗北<button onClick={retry}>重打</button>
