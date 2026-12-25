@@ -326,3 +326,22 @@ body{caret-color:transparent}
  .cineUnit b{font-size:12px}
  .troopDots{font-size:10px;letter-spacing:3px}
 }
+
+/* 戰鬥優化：無能量條/兵力/圓點/大框，頭上名字+血條，人物直接站場景左右等大 */
+.cineField{padding:118px 8vw 136px;align-items:flex-start}
+.cineSide{width:min(260px,34%);gap:8px}
+.cineUnit,.cineUnit.chenCineUnit{background:transparent;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;padding:2px;gap:3px}
+.cineUnit img,.cineUnit.chenCineUnit img{height:138px;width:124px;object-fit:contain}
+.cineUnit b{font-size:17px;color:#fff7df;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.8);white-space:nowrap}
+.cineHp{width:min(150px,72%);height:9px}
+.cineSel{border:none;box-shadow:none}
+.cineSel b{color:#ffd76a}
+.cineSel img{filter:drop-shadow(0 0 14px rgba(255,205,80,.95)) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
+.cineUnit small{color:#ffe9a8;text-shadow:0 2px 3px #000;font-weight:700}
+@media(max-width:760px){
+ .cineField{padding:172px 2vw 184px}
+ .cineSide{width:44%;gap:6px}
+ .cineUnit img,.cineUnit.chenCineUnit img{height:92px;width:86px;object-fit:contain}
+ .cineUnit b,.cineUnit.chenCineUnit b{font-size:13px}
+ .cineHp{width:min(110px,80%);height:8px}
+}

@@ -218,7 +218,7 @@ export default function App(){
    if(guard){const half=Math.ceil(r.dmg/2);cur=cur.map(u=>u.id===target.id?{...u,troop:Math.max(0,u.troop-half)}:u);r={...r,dmg:half}}
    else cur=r.next;
    setAnim({id:e0.id,target:target.id,dmg:r.dmg});setUnits(cur);
-   setMsg(`${r.aName}反擊${r.dName}，兵力-${r.dmg}${guard?"（結陣減傷）":""}`);
+   setMsg(`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guard?"（結陣減傷）":""}`);
    await sleep(850);setAnim(null);
    if(cur.find(u=>u.id==="chen")!.troop<=0){setPhase("lost");setMsg("敗北：陳翔隊潰散，可重打。");setBusy(false);return}
   }
@@ -243,7 +243,7 @@ export default function App(){
   const r=applyDamage(units,sel.id,enemyId,totalBonus);
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
-  setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，兵力-${r.dmg}！`:`${r.aName}${skillName}${r.dName}，兵力-${r.dmg}（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
+  setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
   await sleep(900);setAnim(null);setBusy(false);
   await afterAlly(next);
  };
@@ -273,7 +273,7 @@ export default function App(){
  const resolveCrisis=async(choice:string)=>{
   setCrisis(false);setCrisisDone(true);
   if(choice==="fire"){setGrain(g=>Math.max(0,g-20));setMsg("陳翔帶民兵救火，糧食-20，糧倉保住了！繼續進攻！")}
-  else{const leader=units.find(u=>u.side==="enemy"&&u.leader);if(leader){const next=units.map(u=>u.id===leader.id?{...u,troop:Math.max(1,u.troop-18)}:u);setUnits(next);setAnim({id:"chen",target:leader.id,dmg:18,crit:true});setTimeout(()=>setAnim(null),900)}setGrain(g=>Math.max(0,g-40));setMsg("追擊王三！王三兵力-18，但糧倉燒損糧食-40！")}
+  else{const leader=units.find(u=>u.side==="enemy"&&u.leader);if(leader){const next=units.map(u=>u.id===leader.id?{...u,troop:Math.max(1,u.troop-18)}:u);setUnits(next);setAnim({id:"chen",target:leader.id,dmg:18,crit:true});setTimeout(()=>setAnim(null),900)}setGrain(g=>Math.max(0,g-40));setMsg("追擊王三！造成18傷害，但糧倉燒損糧食-40！")}
  };
  const retry=()=>{setGenerals(preBattle.current);startBattle(battleCtx,preBattle.current)};
 
@@ -442,10 +442,9 @@ export default function App(){
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map(u=><button key={u.id} disabled={u.troop<=0||u.acted||busy||crisis} onClick={()=>setSelected(u.id)}
         className={"cineUnit"+(u.id==="chen"?" chenCineUnit":"")+(selected===u.id&&u.troop>0?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
-        <span className="troopDots" aria-hidden="true">●●●●●</span>
-        <b>{u.name}・{u.type}</b><em className="troop blue">{u.troop}</em>
         {u.buff>0&&<small>振奮+10</small>}
         {anim?.target===u.id&&<span className="dmgFloat">-{anim.dmg}</span>}
        </button>)}
@@ -454,10 +453,9 @@ export default function App(){
       <div className="cineSide enemySide">
        {units.filter(u=>u.side==="enemy"&&u.troop>0).map(u=><button key={u.id} disabled={busy||crisis||!sel} onClick={()=>attackEnemy(u.id)}
         className={"cineUnit enemyUnit"+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        <b>{u.name}</b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
-        <span className="troopDots enemyDots" aria-hidden="true">●●●●●</span>
-        <b>{u.name}・{u.type}</b><em className="troop red">{u.troop}</em>
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
       </div>
