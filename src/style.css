@@ -599,3 +599,15 @@ body{caret-color:transparent}
 @media(max-width:640px){.formationGrid{grid-template-columns:1fr}.codexGrid{grid-template-columns:repeat(2,1fr)}.troopCrop{width:92px;height:92px}}
 .settingVolume input[type=range]{flex:1;min-width:120px;accent-color:#c9a45c;height:32px;cursor:pointer}
 .settingVolume b{min-width:52px;text-align:right;color:#ffe9b8}
+
+/* 一頭身兵種單人圖：兩個一樣主圖前方並排重疊有距離，血量2/1/0；教學圖鑑單人顯示 */
+.militiaStrip{left:126px;width:auto;height:clamp(94px,13.5vh,126px);aspect-ratio:auto}
+.archerStrip,.spearStrip{width:auto;aspect-ratio:auto}
+.militiaOne{flex:0 0 auto;height:100%;overflow:visible}
+.militiaOne:nth-child(2){margin-left:-16px}
+.cineUnit .militiaOne img{width:auto!important;height:100%!important;max-width:none;object-fit:contain;animation:none!important}
+.troopCrop img{width:100%;height:100%;max-width:none;object-fit:contain}
+@media(max-width:760px){
+ .militiaStrip{left:64px;height:clamp(60px,8.5vh,70px)}
+ .militiaOne:nth-child(2){margin-left:-9px}
+}
