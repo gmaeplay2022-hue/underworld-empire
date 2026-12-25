@@ -623,32 +623,30 @@ export default function App(){
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
 
- const metMa=owned.includes("neighbor")||identity==="員山村村長"||talkKind==="qinghe"||talkKind==="qingheVictory"||(battleCtx==="neighbor"&&(phase==="srpg"||phase==="lost"));
  const heroEntries=[
-  {id:"chen",name:"陳翔",met:true,img:imgs?.heroTalkInkImg,stats:routeStats("chen",heroRoutes)},
-  {id:"li",name:"李寒鋒",met:true,img:imgs?.lihanfengTalkImg,stats:routeStats("li",heroRoutes)},
-  {id:"teng",name:"陳騰",met:true,img:imgs?.chentengTalkImg,stats:routeStats("teng",heroRoutes)},
-  {id:"ma",name:"馬四",met:metMa,img:undefined,stats:ENEMY_STATS.neighbor.chief},
+  {id:"chen",name:"陳翔",img:imgs?.heroTalkInkImg,stats:routeStats("chen",heroRoutes)},
+  {id:"li",name:"李寒鋒",img:imgs?.lihanfengTalkImg,stats:routeStats("li",heroRoutes)},
+  {id:"teng",name:"陳騰",img:imgs?.chentengTalkImg,stats:routeStats("teng",heroRoutes)},
  ];
  const heroEntry=heroEntries.find(h=>h.id===heroSel)||heroEntries[0];
  const heroCodexBox=troopView==="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu heroMenu" onClick={e=>e.stopPropagation()}>
    <h2>角色圖鑑</h2>
-   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。點人物可看已登場者的屬性、類型、路線、技能與兵種；還沒遇見的人，只留下影子。":"點人物可看已登場者的屬性、類型、路線、技能與兵種；還沒遇見的人，只留下影子。"}</p>
-   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-label={h.met?h.name:"未遇見人物"}>
-    <span className="heroPortrait">{h.met&&h.img?<img src={h.img} alt={h.name+"對話立繪"}/>:<img className="troopShadow" src={h.id==="ma"?maBattleImg:imgs?.heroTalkInkImg} alt={h.met?h.name+"影子":"未遇見人物影子"}/>}</span>
-    <b>{h.met?h.name:"？？？"}</b><small>{h.met?(HERO_ROUTES[h.id]?.type||h.stats.heroType||""):"未遇見"}</small></button>)}</div>
-   {heroEntry.met?(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=hr?.routes[heroRoutes[heroEntry.id as keyof HeroRoutes]||0];const t=routeTroop(heroEntry.id,heroRoutes);return <div className="codexDetail heroDetail">
+   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。點我方英雄可看屬性、類型、路線、技能與兵種。":"點我方英雄可看屬性、類型、路線、技能與兵種。"}</p>
+   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-label={h.name}>
+    <span className="heroPortrait"><img src={h.img} alt={h.name+"對話立繪"}/></span>
+    <b>{h.name}</b><small>{HERO_ROUTES[h.id].type}</small></button>)}</div>
+   {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=hr.routes[heroRoutes[heroEntry.id as keyof HeroRoutes]||0];const t=routeTroop(heroEntry.id,heroRoutes)!;return <div className="codexDetail heroDetail">
     <b>{heroEntry.name}</b>
     <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
-    <span>英雄類型：{hr?.type||st.heroType}{r?`・目前路線：${r.name}`:""}</span>
-    <span>兵種：{t?`${t.name}（${t.type}）`:"黑風寨手下（步兵）"}</span>
+    <span>英雄類型：{hr.type}・目前路線：{r.name}</span>
+    <span>兵種：{t.name}（{t.type}）</span>
     <span>普攻：{st.normal}・武器：{st.weapon}</span>
-    {r&&hr?<><span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>路線加成：{r.bonusLabel}。{r.desc}</span>
+    <span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>路線加成：{r.bonusLabel}。{r.desc}</span>
     <span>選擇{heroEntry.name}要走的{hr.type}路線（同步技能、兵種、編制，儲存時一併存檔）：</span>
-    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}・{rr.bonusLabel}</small></button>})}</div></>:<span>主動：{st.active}・被動：{st.passive}</span>}
-    <span>特性：{st.personality}{heroEntry.id==="ma"?"・對話立繪尚未製作，先以影子顯示":""}</span>
-   </div>})():<div className="codexDetail heroDetail"><b>？？？</b><span>還沒遇見這個人。劇情中相遇後，圖鑑才會顯示他的模樣與資料。</span></div>}
+    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}・{rr.bonusLabel}</small></button>})}</div>
+    <span>特性：{st.personality}</span>
+   </div>})()}
    <div className="troopBtns">
     {troopFrom==="tutorial"
      ?<><button onClick={()=>setTroopView("tutorial")}>兵種編制教學</button>

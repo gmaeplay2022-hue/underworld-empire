@@ -847,7 +847,7 @@ body{caret-color:transparent}
 
 /* 角色圖鑑（2026-12-25確認）：對話立繪、只顯示已登場、未遇見黑影？？？、馬四無對話立繪先影子 */
 .heroMenu{width:min(820px,96vw)}
-.heroGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.heroGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .heroPortrait{display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#f4ead2}
 .heroPortrait img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .heroDetail span{line-height:1.6}
