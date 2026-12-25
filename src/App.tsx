@@ -152,8 +152,8 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
   b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"}},
  neighbor:{
   chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"突襲型"},
-  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
-  b2:{hp:40,atk:13,def:5,spd:10,lead:30,int:40,charm:20,title:"山賊弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
+  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
+  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"}},
  fort:{
   chief:{hp:85,atk:16,def:9,spd:11,lead:50,int:45,charm:25,title:"黑風寨大頭目",weapon:"長刀",active:"—",passive:"—",normal:"長刀砍",personality:"兇悍"},
   b1:{hp:55,atk:13,def:7,spd:9,lead:32,int:36,charm:20,title:"黑風寨山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
@@ -318,7 +318,7 @@ export default function App(){
   ];
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
-   neighbor:[mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true)],
+   neighbor:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
    fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangBattleImg,true)],
   };
   return [...ally,...foes[ctx]];
@@ -326,7 +326,7 @@ export default function App(){
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   const made=makeUnits(ctx,g);
   preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setTroopView(null);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
-  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四，守住石橋和稻田！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
+  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四與兩個盜賊，守住石橋和稻田！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看兵種編制。雙路線不用現在決定。")}
@@ -343,7 +343,7 @@ export default function App(){
  const sel=units.find(u=>u.id===selected&&u.side==="ally"&&u.troop>0&&!u.acted);
  const panelAlly=units.find(u=>u.id===selected&&u.side==="ally")||units.find(u=>u.side==="ally");
  const panelEnemy=units.find(u=>u.id===targetId&&u.side==="enemy")||units.find(u=>u.side==="enemy"&&u.leader)||units.find(u=>u.side==="enemy");
- const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:battleCtx==="neighbor"&&u.id==="chief"?undefined:u.side==="enemy"?imgs.wangTalkImg:u.img;
+ const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:battleCtx==="neighbor"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?imgs.banditImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
  const moveCells=new Set<string>(),attackIds=new Set<string>();
  if(sel&&phase==="srpg"&&!sel.acted&&!busy){
   if(!sel.moved)for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){
@@ -355,7 +355,7 @@ export default function App(){
  function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number,skill=false,energyCost=100,noDodge=false,mark=0){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
-  const passiveMul=a.name==="馬四"&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
+  const passiveMul=(a.name==="馬四"||a.id==="daoA"||a.id==="daoB")&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
   let passiveBonus=0,passiveLabel="";
   if(a.id==="chen"&&heroRoutes.chen===0&&a.troop<a.max/2){passiveBonus+=3;passiveLabel+="，天下興亡攻擊+3"}
   if(a.id==="teng"&&heroRoutes.teng===0&&a.troop<=a.max/2){passiveBonus+=5;passiveLabel+="，越戰越勇+5"}
@@ -391,8 +391,8 @@ export default function App(){
  }
  // 我方回合任意順序：3武將各行動一次，全員行動完才敵方依序反擊（不分速度先後）
  async function advanceBattle(next:Unit[],ctx:BattleCtx=battleCtx,turnNo:number=turn,guardActive:boolean=guard,crisisAlready:boolean=crisisDone){
-  const leader=next.find(u=>u.side==="enemy"&&u.leader);
-  if(leader&&leader.troop<=0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
+  const foesLeft=next.filter(u=>u.side==="enemy"&&u.troop>0);
+  if(next.some(u=>u.side==="enemy")&&foesLeft.length===0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
   if((next.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
   const pending=pendingAlly(next);
   if(pending){setSelected(pending.id);setTargetId(t=>next.find(u=>u.id===t&&u.side==="enemy"&&u.troop>0)?t:(next.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||next.find(u=>u.side==="enemy"&&u.troop>0)?.id||null));setBusy(false);return}
@@ -408,7 +408,9 @@ export default function App(){
    if(!targets.length)break;
    const target=targets[Math.floor(Math.random()*targets.length)];
    const maSkill=actor.name==="馬四"&&energyOf(actor)>=100;
-   let r=applyDamage(cur,actor.id,target.id,maSkill?12:0,maSkill);
+   const daoSkill=(actor.id==="daoA"||actor.id==="daoB")&&energyOf(actor)>=100;
+   const foeSkill=maSkill||daoSkill;
+   let r=applyDamage(cur,actor.id,target.id,maSkill?12:daoSkill?8:0,foeSkill);
    cur=r.next;
    if(guardActive){
     const half=Math.ceil(r.dmg/2);
@@ -416,9 +418,9 @@ export default function App(){
     r={...r,dmg:half};
    }
    cur=cur.map(u=>u.id===actor.id?{...u,acted:true}:u);
-   playSfx(maSkill?"skill":actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
+   playSfx(foeSkill?"skill":actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
    setAnim({id:actor.id,target:target.id,dmg:r.dmg});setUnits(cur);
-   setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${maSkill?"黑風突襲":"反擊"}！`:maSkill?`黑風突襲！${r.aName}長槍衝鋒${r.dName}，造成${r.dmg}傷害（技能+12，${r.label}）${guardActive?"（結陣減傷）":""}`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害（${r.label}）${guardActive?"（結陣減傷）":""}`);
+   setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${maSkill?"黑風突襲":daoSkill?"搶糧突襲":"反擊"}！`:maSkill?`黑風突襲！${r.aName}長槍衝鋒${r.dName}，造成${r.dmg}傷害（技能+12，${r.label}）${guardActive?"（結陣減傷）":""}`:daoSkill?`搶糧突襲！${r.aName}短彎刀砍${r.dName}，造成${r.dmg}傷害（技能+8，${r.label}）${guardActive?"（結陣減傷）":""}`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害（${r.label}）${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
   if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
@@ -536,7 +538,7 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:s.battleCtx==="neighbor"&&u.id==="chief"?im.maBattleImg:u.side==="enemy"?im.wangBattleImg:undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:s.battleCtx==="neighbor"&&u.id==="chief"?im.maBattleImg:(u.id==="daoA"||u.id==="daoB")?im.banditImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=talkLinesFor(loadedKind,im);
@@ -544,7 +546,12 @@ export default function App(){
   const loadedRoutes:HeroRoutes={chen:s.heroRoutes?.chen===1?1:0,li:s.heroRoutes?.li===1?1:0,teng:s.heroRoutes?.teng===1?1:0};
   const loadedLocked:HeroRouteLocked=s.heroRouteLocked?{chen:!!s.heroRouteLocked.chen,li:!!s.heroRouteLocked.li,teng:!!s.heroRouteLocked.teng}:{chen:loadedRoutes.chen===1,li:loadedRoutes.li===1,teng:loadedRoutes.teng===1};
   setGenerals(s.generals);setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
-  const loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes));
+  let loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes));
+  if(s.battleCtx==="neighbor"&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)){
+   const mkDao=(id:string,name:string,y:number):Unit=>{const st=ENEMY_STATS.neighbor[id];return{id,name,side:"enemy",type:"步兵",troop:st.hp,max:st.hp,x:7,y,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:im.banditImg,acted:false,moved:false,buff:0,leader:false,energy:0}};
+   if(!loadedUnits.some(u=>u.id==="daoA"))loadedUnits=[...loadedUnits.slice(0,3),mkDao("daoA","黑風寨盜賊甲",0),...loadedUnits.slice(3)];
+   if(!loadedUnits.some(u=>u.id==="daoB"))loadedUnits=[...loadedUnits,mkDao("daoB","黑風寨盜賊乙",4)];
+  }
   preBattle.current={...s.generals};
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
   setGuard(false);setCrisis(false);setCrisisDone(s.turn>2);setAttrUnitId(null);setAnim(null);
@@ -622,7 +629,7 @@ export default function App(){
     <span>魅力<b>{attrUnit.charm??attrStats.charm}</b></span>
     <span>技能能量<b>{energyOf(attrUnit)} / {attrUnit.side==="ally"?200:100}</b></span>
    </div>
-   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}（{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?"已鎖定":"尚未決定，基本路線"}；路線加成：{r.bonusLabel}）<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}</p>}
+   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}（{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?"已鎖定":"尚未決定，基本路線"}；路線加成：{r.bonusLabel}）<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：黑風寨手下</>:""}</p>}
    <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100可放主動，滿200或生命低於30%可用第三招，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
@@ -805,10 +812,10 @@ export default function App(){
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
        {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" aria-label={u.name} onClick={()=>selectTarget(u)}
-        className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":(u.id==="daoA"||u.id==="daoB")?" banditUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-        {u.leader&&imgs?.banditImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
-        {u.img?<img className={"mainBattleImg"+(battleCtx==="neighbor"&&u.id==="chief"?" maBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
+        {(u.leader||u.id==="daoA"||u.id==="daoB")&&imgs?.banditImg&&militiaCount(u)>0&&<span className={"militiaStrip enemyTroopStrip"+((u.id==="daoA"||u.id==="daoB")?" daoTroopStrip":"")} aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
+        {u.img?<img className={"mainBattleImg"+(battleCtx==="neighbor"&&u.id==="chief"?" maBattleImg":(u.id==="daoA"||u.id==="daoB")?" banditBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
       </div>
@@ -848,7 +855,7 @@ export default function App(){
         <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelEnemy.name+"屬性"} onClick={()=>setAttrUnitId(panelEnemy.id)}>{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
-         {panelEnemy.leader&&<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：黑風寨手下 ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
+         {<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：黑風寨手下 ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
          <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
          <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelEnemy)} / 100</span>
