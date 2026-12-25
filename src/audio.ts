@@ -5,13 +5,13 @@ export type SfxName =
   | "click" | "slash" | "arrow" | "thrust" | "hit" | "skill"
   | "guard" | "crisis" | "victory" | "defeat" | "coin" | "recruit";
 
-type AudioConfig = { musicOn: boolean; sfxOn: boolean; voiceOn: boolean; volume: number };
+type AudioConfig = { musicOn: boolean; sfxOn: boolean; volume: number };
 
 let ctx: AudioContext | null = null;
 let musicGain: GainNode | null = null;
 let sfxGain: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
-let config: AudioConfig = { musicOn: true, sfxOn: true, voiceOn: true, volume: 0.8 };
+let config: AudioConfig = { musicOn: true, sfxOn: true, volume: 0.8 };
 let mode: MusicMode = "home";
 let timer: number | null = null;
 let step = 0;
@@ -46,13 +46,10 @@ function applyVolume() {
 export function setAudioConfig(next: AudioConfig) {
   config = { ...next, volume: Math.min(1, Math.max(0, next.volume)) };
   applyVolume();
-  if (!config.voiceOn) stopVoice();
   if (unlocked) restartMusic();
 }
 
 export function unlockAudio() {
-  // 首次點擊/按鍵同時解鎖語音，並預載系統語音清單（非同步載入）。
-  try { window.speechSynthesis?.getVoices(); } catch { /* 不支援語音的瀏覽器略過 */ }
   const c = ensureCtx();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
@@ -190,62 +187,3 @@ export function playSfx(name: SfxName) {
   }
 }
 
-// ---- 劇本語音（speechSynthesis）----
-// 旁白女聲；陳翔/陳騰/李寒鋒/王三男聲，各自音調與語速不同。
-// 系統沒有對應性別的中文語音時，退回中文語音並以音調區分。
-type VoiceProfile = { gender: "female" | "male"; pitch: number; rate: number };
-const VOICE_PROFILES: Record<string, VoiceProfile> = {
-  "旁白": { gender: "female", pitch: 1.12, rate: 0.98 },
-  "陳翔": { gender: "male", pitch: 0.92, rate: 0.96 },
-  "陳騰": { gender: "male", pitch: 1.06, rate: 1.1 },
-  "李寒鋒": { gender: "male", pitch: 0.8, rate: 0.9 },
-  "王三": { gender: "male", pitch: 0.64, rate: 0.94 },
-  "村民": { gender: "male", pitch: 0.98, rate: 1.06 },
-};
-const FEMALE_HINTS = ["female", "woman", "女", "hsiaochen", "hsiaoyu", "mei-jia", "meijia", "ting-ting", "tingting", "yaoyao", "huihui", "xiaoxiao", "xiaoyi", "sin-ji"];
-const MALE_HINTS = ["male", "man", "男", "yunjhe", "yunxi", "yunyang", "kangkang", "li-mu", "limu"];
-
-function pickVoice(gender: "female" | "male"): SpeechSynthesisVoice | null {
-  try {
-    const voices = window.speechSynthesis?.getVoices() || [];
-    const zh = voices.filter(v => /^zh/i.test(v.lang));
-    const pool = zh.length ? zh : voices;
-    const hints = gender === "female" ? FEMALE_HINTS : MALE_HINTS;
-    const other = gender === "female" ? MALE_HINTS : FEMALE_HINTS;
-    const score = (v: SpeechSynthesisVoice) => {
-      const name = v.name.toLowerCase();
-      let sc = 0;
-      if (/^zh[-_]tw/i.test(v.lang)) sc += 4;
-      else if (/^zh[-_]hk/i.test(v.lang)) sc += 2;
-      else if (/^zh/i.test(v.lang)) sc += 3;
-      if (hints.some(h => name.includes(h))) sc += 6;
-      if (other.some(h => name.includes(h))) sc -= 6;
-      return sc;
-    };
-    return [...pool].sort((a, b) => score(b) - score(a))[0] || null;
-  } catch { return null; }
-}
-
-export function stopVoice() {
-  try { window.speechSynthesis?.cancel(); } catch { /* 略過 */ }
-}
-
-// 朗讀一句劇本台詞；未首次點擊解鎖、語音關閉或瀏覽器不支援時不發聲。
-// 預設先取消上一句（跳過/換句立即停止）；queue=true 時排隊接續（世界觀旁白）。
-export function speakLine(speaker: string, text: string, opts?: { queue?: boolean; rateScale?: number }) {
-  if (!config.voiceOn || !unlocked || !text.trim()) return;
-  try {
-    const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance === "undefined") return;
-    if (!opts?.queue) synth.cancel();
-    const profile = VOICE_PROFILES[speaker] || VOICE_PROFILES["旁白"];
-    const u = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(profile.gender);
-    if (voice) { try { u.voice = voice; } catch { /* 語音物件不相容時用預設語音 */ } }
-    u.lang = voice?.lang || "zh-TW";
-    u.pitch = profile.pitch;
-    u.rate = Math.min(2, Math.max(0.5, profile.rate * (opts?.rateScale || 1)));
-    u.volume = config.volume;
-    synth.speak(u);
-  } catch { /* 語音失敗不影響遊戲 */ }
-}
