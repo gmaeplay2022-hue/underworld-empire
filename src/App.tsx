@@ -22,7 +22,7 @@ const nodes=[
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
-const WORLD_MS=WORLD_LINES.length*1200+2200;
+const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
 const introTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"員山村，清晨。炊煙升起，村民開始一天的生活。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"砍完這捆柴，就去糧倉幫忙。今天的糧，要曬乾才好存放。"},
@@ -408,10 +408,10 @@ export default function App(){
    onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:(phase==="talk"||phase==="story")?()=>advanceTalk():undefined}>
 
    {phase==="world"&&<div className="worldScene" style={{backgroundImage:`url(${battleBgImg})`}}>
-     <div className="worldShade"/>
+     <div className="worldShade" style={{animationDuration:WORLD_MS+"ms"}}/>
      <div className="worldText" aria-label="世界觀敘述">
       <div className="worldScroll" style={{animationDuration:WORLD_MS+"ms"}}>
-       {WORLD_LINES.map((line,i)=><p key={i} style={{animationDelay:(i*1.2)+"s"}}>{line}</p>)}
+       {WORLD_LINES.map((line,i)=><p key={i} style={{animationDelay:(i*2.5)+"s"}}>{line}</p>)}
       </div>
      </div>
      <button className="skipWorld" onClick={e=>{e.stopPropagation();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
