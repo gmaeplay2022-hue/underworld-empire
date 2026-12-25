@@ -628,3 +628,20 @@ body{caret-color:transparent}
 @media(max-width:760px){
  .enemyTroopStrip{left:auto;right:108px}
 }
+
+/* 戰鬥距離重整：雙方往中央靠，王三中間列，標題置中回合金牌，兵種一半不擋主將 */
+.allySide .cineUnit{left:19%}
+.enemySide .cineUnit{right:19%}
+.enemySide .cineUnit.leaderUnit{top:32%}
+.cineUnit.charging{transform:translateX(12vw) scale(1.08)}
+.cineUnit.chargingL{transform:translateX(-12vw) scale(1.08)}
+.srpgShade h2.battleTitle{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.turnBadge{background:linear-gradient(#8a5a1e,#5a3a10);border:1.5px solid #ffd98a;color:#ffe9b8;border-radius:99px;padding:2px 14px;font-size:.62em;letter-spacing:.08em;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.turnPhase{font-size:.52em;color:#b6ff7a;background:rgba(0,0,0,.55);border:1px solid rgba(182,255,122,.55);border-radius:99px;padding:2px 12px;letter-spacing:.08em}
+@media(max-width:760px){
+ .allySide .cineUnit{left:5%}
+ .enemySide .cineUnit{right:5%}
+ .cineUnit.charging{transform:translateX(10vw) scale(1.06)}
+ .cineUnit.chargingL{transform:translateX(-10vw) scale(1.06)}
+ .srpgShade h2.battleTitle{gap:7px}
+}
