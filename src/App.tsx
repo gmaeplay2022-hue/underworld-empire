@@ -78,9 +78,9 @@ function counterMul(a:UnitType,d:UnitType){
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 // 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
 const GENERAL_STATS:Record<string,Stats>={
- chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀→長刀→君王刀",active:"振奮軍心（下次揮刀+10）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義沉穩；從默默無名小人物推翻末日朝廷，成長統一天下"},
- li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（技能+8）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利"},
- teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍→長槍（右手）",active:"衝鋒（技能+8）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血"},
+ chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"振奮軍心（智力強化下次揮刀）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義沉穩"},
+ li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（智力強化技能傷害）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利"},
+ teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍（右手）",active:"衝鋒（智力強化技能傷害）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血"},
  wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小"},
 };
 const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
@@ -111,6 +111,10 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
 }
 // 任意攻擊任意敵人；主將倒下勝利。技能能量滿100才可放，普攻+20、受擊+15
 const energyOf=(u:Unit)=>Math.min(100,Math.max(0,u.energy||0));
+const skillBonus=(u:Unit)=>u.id==="chen"?10+Math.floor(Math.max(0,(u.int||50)-50)/15):8+Math.floor(Math.max(0,(u.int||50)-50)/20);
+const dodgeChance=(a:Unit,d:Unit)=>Math.min(15,Math.max(0,((d.spd||0)-(a.spd||0))*1.5));
+const troopCap=(lead:number)=>lead;
+const charmRecruitBonus=(charm:number)=>Math.floor(charm/40);
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種路線圖鑑（2026-12-25確認）：一階已開發，其餘未開發黑色影子
 type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;tier?:string;imgKey:"militiaImg"|"archerImg"|"spearImg"};
@@ -273,9 +277,10 @@ export default function App(){
  function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number,skill=false){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
-  const dmg=Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul));
-  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),energy:Math.min(100,energyOf(u)+15)}:u.id===atkId?{...u,buff:0,energy:skill?0:Math.min(100,energyOf(u)+20)}:u);
-  return{next,dmg,label:c.label,aName:a.name,dName:d.name};
+  const dodged=Math.random()*100<dodgeChance(a,d);
+  const dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul));
+  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),energy:dodged?energyOf(u):Math.min(100,energyOf(u)+15)}:u.id===atkId?{...u,buff:0,energy:skill?0:Math.min(100,energyOf(u)+20)}:u);
+  return{next,dmg,label:c.label,aName:a.name,dName:d.name,dodged};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
   playSfx("victory");setAttrUnitId(null);
@@ -287,8 +292,8 @@ export default function App(){
    const nodeName=ctx==="neighbor"?"鄰村":"黑風寨";
    setOwned(o=>o.includes(nodeId)?o:[...o,nodeId]);
    setGrain(v=>v+60);setGold(v=>v+(ctx==="fort"?80:40));
-   const g={...preBattle.current};g.chen+=15;setGenerals(g);setPhase("map");
-   setMsg(`佔領${nodeName}！災民投靠，民兵+15，糧食+60。縣令聽聞此事，將派親兵來攻——故事繼續。`);
+   const g={...preBattle.current};const join=15+charmRecruitBonus(GENERAL_STATS.chen.charm);const before=g.chen;g.chen=Math.min(troopCap(GENERAL_STATS.chen.lead),g.chen+join);setGenerals(g);setPhase("map");
+   setMsg(`佔領${nodeName}！魅力吸引災民投靠，民兵+${g.chen-before}（統率上限${troopCap(GENERAL_STATS.chen.lead)}），糧食+60。縣令聽聞此事，將派親兵來攻——故事繼續。`);
   }
   setSelected(null);setPendingSkill(false);setBusy(false);
  }
@@ -320,7 +325,7 @@ export default function App(){
    cur=cur.map(u=>u.id===actor.id?{...u,acted:true}:u);
    playSfx(actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
    setAnim({id:actor.id,target:target.id,dmg:r.dmg});setUnits(cur);
-   setMsg(`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guardActive?"（結陣減傷）":""}`);
+   setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的反擊！`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
   if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
@@ -342,7 +347,7 @@ export default function App(){
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
   playSfx(skill?"skill":sel.id==="li"?"arrow":sel.id==="teng"?"thrust":"slash");setTimeout(()=>playSfx("hit"),200);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
-  setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
+  setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${skillName}！`:crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
   await sleep(900);setAnim(null);
   await advanceBattle(next);
  };
@@ -360,12 +365,12 @@ export default function App(){
   if(!sel||busy||crisis)return;
   if(energyOf(sel)<100){setMsg(`${sel.name}技能能量${energyOf(sel)}/100，未滿不能放技能。普攻+20、受擊+15。`);return}
   if(sel.id==="chen"){
-   if(sel.buff>0){setMsg("振奮軍心已生效，下次攻擊+10。");return}
-   playSfx("skill");setUnits(units.map(u=>u.id==="chen"?{...u,buff:10,energy:0}:u));
-   setMsg("振奮軍心！技能能量歸零，全軍士氣大振，陳翔下次揮刀+10！");
+   if(sel.buff>0){setMsg(`振奮軍心已生效，下次攻擊+${sel.buff}。`);return}
+   const b=skillBonus(sel);playSfx("skill");setUnits(units.map(u=>u.id==="chen"?{...u,buff:b,energy:0}:u));
+   setMsg(`振奮軍心！智力強化，技能能量歸零，陳翔下次揮刀+${b}！`);
   }else{
    const t=chosenTarget();
-   if(t)attackEnemy(t.id,8,sel.id==="li"?"弓箭齊射":"衝鋒",true);
+   if(t)attackEnemy(t.id,skillBonus(sel),sel.id==="li"?"弓箭齊射":"衝鋒",true);
   }
  };
  const formGuard=async()=>{
@@ -388,9 +393,12 @@ export default function App(){
 
  // SLG map actions
  const recruit=()=>{
+  const cap=troopCap(GENERAL_STATS.chen.lead);
+  if(generals.chen>=cap){setMsg(`陳翔統率${GENERAL_STATS.chen.lead}，帶兵已達上限${cap}，暫時不能再招兵。`);return}
   if(grain<20||gold<10){setMsg("招兵需要糧食20、金錢10，資源不足。先收糧。");return}
-  playSfx("recruit");setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:g.chen+10}));
-  setMsg("招募民兵+10（陳翔隊），花糧食20、金錢10。民兵每+10，陳翔戰鬥攻擊+1（上限+5）。");
+  const gain=Math.min(cap-generals.chen,10+charmRecruitBonus(GENERAL_STATS.chen.charm));
+  playSfx("recruit");setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:Math.min(cap,g.chen+gain)}));
+  setMsg(`招募民兵+${gain}（陳翔魅力${GENERAL_STATS.chen.charm}額外吸引投靠），花糧食20、金錢10。統率帶兵上限${cap}；民兵每+10，陳翔戰鬥攻擊+1（上限+5）。`);
  };
  const harvest=()=>{
   const g=owned.length*30,m=owned.reduce((s,id)=>s+(id==="fort"?30:10),0);
@@ -486,14 +494,7 @@ export default function App(){
  const attrBox=attrUnit&&attrStats&&<div className="modalShade attrShade" onClick={()=>setAttrUnitId(null)}>
   <div className="saveMenu attrMenu" onClick={e=>e.stopPropagation()}>
    <h2>{attrUnit.name}角色資訊</h2>
-   <div className="attrHead"><b>{attrUnit.name}</b><span>{attrStats.title}{attrStats.age?`・${attrStats.age}歲`:""}・{attrUnit.type}</span></div>
-   {attrUnit.id==="chen"&&<div className="chenProfile">
-    <p><b>基本</b>陳翔，字子浚，18歲，172cm，員山村村民。</p>
-    <p><b>身份成長</b>目前：{identity}。村民→村長→城主→諸侯→君王。</p>
-    <p><b>外貌</b>髮髻、劍眉黑眼、麥色皮膚；青藍粗布、白內襯、麻繩、布鞋。</p>
-    <p><b>武器</b>柴刀→長刀→君王刀；普攻：揮刀斬。</p>
-    <p><b>兵種路線</b>步兵線：農民兵→義勇軍→精銳步兵→君王衛隊。<br/>騎兵線：騎兵→精銳騎兵→君王鐵騎（未開發，之後解鎖）。</p>
-   </div>}
+   <div className="attrHead"><b>{attrUnit.name}</b></div>
    <div className="attrGrid">
     <span>生命<b>{attrUnit.troop} / {attrStats.hp}</b></span>
     <span>攻擊<b>{attrUnit.atk}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
@@ -502,11 +503,10 @@ export default function App(){
     <span>統率<b>{attrStats.lead}</b></span>
     <span>智力<b>{attrStats.int}</b></span>
     <span>魅力<b>{attrStats.charm}</b></span>
-    <span>武器<b>{attrStats.weapon}</b></span>
     <span>技能能量<b>{energyOf(attrUnit)} / 100</b></span>
    </div>
-   <p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>性格：{attrStats.personality}</p>
-   <p className="attrNote">傷害＝攻擊＋技能－防禦一半，再乘兵種相剋。我方任意順序行動，不分速度先後；技能能量滿100才可放，普攻+20、受擊+15。</p>
+   <p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}</p>
+   <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100才可放，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
@@ -681,7 +681,7 @@ export default function App(){
        {phase==="srpg"
         ?<div className="acts battleActs">
           <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?sel.id==="chen"?"揮刀":sel.id==="li"?"射箭":"木棍衝鋒":"攻擊"}</button>
-          <button className={"skillBtn"+(sel&&energyOf(sel)>=100?" skillReady":"")} disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?(sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8")+`（能量${energyOf(sel)}/100)`:"技能"}</button>
+          <button className={"skillBtn"+(sel&&energyOf(sel)>=100?" skillReady":"")} disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?(sel.id==="chen"?`振奮軍心 +${skillBonus(sel)}`:sel.id==="li"?`弓箭齊射 +${skillBonus(sel)}`:`衝鋒 +${skillBonus(sel)}`)+`（能量${energyOf(sel)}/100)`:"技能"}</button>
           <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
           <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
          </div>
