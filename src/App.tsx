@@ -39,9 +39,10 @@ const introTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"都給老子聽著！老子是黑風寨小頭目王三，今天來搶糧！糧倉交出來，不然今晚燒了員山村！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"王三！這糧是全村人活命的，你搶走了，老弱婦孺怎麼辦？"},
  {name:"王三",img:im.wangTalkImg,text:"少廢話！老子只認糧，不認人！不交，就別怪我不客氣！"},
- {name:"李寒鋒",img:im.lihanfengTalkImg,text:"翔子，別跟他廢話。我上屋頂掩護，弓箭隨時放！"},
- {name:"陳騰",img:im.chentengTalkImg,text:"哥，糧倉門我守著！誰也別想從我這裡過去！"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"好！民兵集合！糧倉沒了，全村都得餓死——跟我守村！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"民兵集合！拿鋤頭的員山民兵跟我守糧倉——糧倉沒了，全村都得餓死！"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"竹槍隊跟我衝！糧倉門我守著，誰也別想從我這裡過去！"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"獵戶弓手上屋頂！我掩護你們，弓箭隨時放！"},
+ {name:"旁白",img:"",text:"英雄帶領各自的兵種作戰，兵種站在英雄前方；英雄扣血，帶的兵會減少。身份提升，兵種也能進化。"},
 ];
 const victoryTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
