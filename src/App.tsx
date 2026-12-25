@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
-import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
+import {setAudioConfig,setMusicMode,unlockAudio,playSfx,speakLine,stopVoice} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
 type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string};
 
@@ -195,7 +195,7 @@ export default function App(){
  const [slots,setSlots]=useState<Slot[]>(readSlots);
  const [saveMenu,setSaveMenu]=useState(false);
  const [settingsOpen,setSettingsOpen]=useState(false);
- const [audioCfg,setAudioCfg]=useState<{musicOn:boolean;sfxOn:boolean;volume:number}>(()=>{try{const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");const legacy=v.sound!==false;return{musicOn:v.music!==undefined?v.music!==false:legacy,sfxOn:v.sfx!==undefined?v.sfx!==false:legacy,volume:Number.isFinite(v.volume)?Math.min(1,Math.max(0,v.volume)):0.8}}catch{return{musicOn:true,sfxOn:true,volume:0.8}}});
+ const [audioCfg,setAudioCfg]=useState<{musicOn:boolean;sfxOn:boolean;voiceOn:boolean;volume:number}>(()=>{try{const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");const legacy=v.sound!==false;return{musicOn:v.music!==undefined?v.music!==false:legacy,sfxOn:v.sfx!==undefined?v.sfx!==false:legacy,voiceOn:v.voice!==false,volume:Number.isFinite(v.volume)?Math.min(1,Math.max(0,v.volume)):0.8}}catch{return{musicOn:true,sfxOn:true,voiceOn:true,volume:0.8}}});
  const [saveNotice,setSaveNotice]=useState("");
  const importTargetRef=useRef(0);const importInputRef=useRef<HTMLInputElement>(null);
  const [confirmBox,setConfirmBox]=useState<{title:string;text:string;action:()=>void}|null>(null);
@@ -206,10 +206,14 @@ export default function App(){
  const preBattle=useRef({chen:50,li:30,teng:35});
  useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
  useEffect(()=>{if(screen!=="game"||phase!=="world")return;const t=setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},WORLD_MS);return()=>clearTimeout(t)},[screen,phase]);
- const updateAudio=(patch:Partial<{musicOn:boolean;sfxOn:boolean;volume:number}>)=>{unlockAudio();setAudioCfg(prev=>{const next={...prev,...patch};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({music:next.musicOn,sfx:next.sfxOn,volume:next.volume}))}catch{}return next})};
+ const updateAudio=(patch:Partial<{musicOn:boolean;sfxOn:boolean;voiceOn:boolean;volume:number}>)=>{unlockAudio();if(patch.voiceOn===false)stopVoice();setAudioCfg(prev=>{const next={...prev,...patch};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({music:next.musicOn,sfx:next.sfxOn,voice:next.voiceOn,volume:next.volume}))}catch{}return next})};
  useEffect(()=>{setAudioConfig(audioCfg)},[audioCfg]);
  useEffect(()=>{setMusicMode(screen==="home"?"home":phase==="srpg"||phase==="lost"?"battle":phase==="map"?"map":"story")},[screen,phase]);
  useEffect(()=>{const unlock=()=>unlockAudio();const click=(e:Event)=>{unlockAudio();if((e.target as HTMLElement)?.closest?.("button"))playSfx("click")};window.addEventListener("pointerdown",unlock);window.addEventListener("keydown",unlock);window.addEventListener("click",click);return()=>{window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);window.removeEventListener("click",click)}},[]);
+ // 世界觀旁白（女聲）：配合跑字逐行排隊朗讀，跳過或離開畫面立即停止。
+ useEffect(()=>{if(screen!=="game"||phase!=="world"||!audioCfg.voiceOn)return;const timers=WORLD_LINES.map((line,i)=>setTimeout(()=>speakLine("旁白",line,{queue:i>0,rateScale:1.22}),i*WORLD_LINE_MS));return()=>{timers.forEach(clearTimeout);stopVoice()}},[screen,phase,audioCfg.voiceOn]);
+ // 劇情對話語音：旁白女聲、四位男聲；換句取消上一句，跳過劇情立即停止。
+ useEffect(()=>{if(screen!=="game"||(phase!=="talk"&&phase!=="story")||!imgs||!audioCfg.voiceOn)return;const lines=talkKind==="intro"?introTalk(imgs):victoryTalk(imgs);const cur=lines[Math.min(Math.max(0,talk),lines.length-1)];if(cur)speakLine(cur.name,cur.text);return()=>stopVoice()},[screen,phase,imgs,talkKind,talk,audioCfg.voiceOn]);
 
  const clampView=(v:any)=>{const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;const scale=Math.min(3,Math.max(1,v.scale));const mx=w*(scale-1)/2,my=h*(scale-1)/2;return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))}};
  const onWheel=(e:any)=>{const el=boardRef.current;if(!el)return;const r=el.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;setView(v=>{const ns=Math.min(3,Math.max(1,v.scale*(e.deltaY<0?1.12:0.89)));const k=ns/v.scale;return clampView({scale:ns,x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k})})};
@@ -564,6 +568,7 @@ export default function App(){
    <div className="settingRow"><span>全螢幕</span><button onClick={fullscreen}>切換全螢幕</button></div>
    <div className="settingRow"><span>音樂</span><button aria-pressed={audioCfg.musicOn} onClick={()=>updateAudio({musicOn:!audioCfg.musicOn})}>音樂：{audioCfg.musicOn?"開":"關"}</button></div>
    <div className="settingRow"><span>音效</span><button aria-pressed={audioCfg.sfxOn} onClick={()=>updateAudio({sfxOn:!audioCfg.sfxOn})}>音效：{audioCfg.sfxOn?"開":"關"}</button></div>
+   <div className="settingRow"><span>語音</span><button aria-pressed={audioCfg.voiceOn} onClick={()=>updateAudio({voiceOn:!audioCfg.voiceOn})}>語音：{audioCfg.voiceOn?"開":"關"}</button></div>
    <div className="settingRow settingVolume"><span>音量</span><input type="range" min={0} max={100} step={1} value={Math.round(audioCfg.volume*100)} aria-label="音量" onChange={e=>updateAudio({volume:Number(e.target.value)/100})}/><b>{Math.round(audioCfg.volume*100)}%</b></div>
    <div className="settingRow"><span>儲存點</span><button onClick={()=>{setSettingsOpen(false);setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>匯出 / 匯入儲存點</button></div>
    <div className="settingRow"><span>重新開始</span><button onClick={()=>{setSettingsOpen(false);askNewGame()}}>重新開始</button></div>
@@ -598,7 +603,7 @@ export default function App(){
    <nav className="topBtns">
     <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
     <button onClick={fullscreen}>全螢幕</button>
-    <button onClick={()=>setScreen("home")}>首頁</button>
+    <button onClick={()=>{stopVoice();setScreen("home")}}>首頁</button>
    </nav>
   </header>
 
@@ -613,12 +618,12 @@ export default function App(){
        {WORLD_LINES.map((line,i)=><p key={i} style={{animationDelay:(i*2.5)+"s"}}>{line}</p>)}
       </div>
      </div>
-     <button className="skipWorld" onClick={e=>{e.stopPropagation();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
+     <button className="skipWorld" onClick={e=>{e.stopPropagation();stopVoice();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
     </div>}
    {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${battleBgImg})`}}>
      <div className="storyShade"/>
 
-     <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
+     <button className="skipTalk" onClick={e=>{e.stopPropagation();stopVoice();finishTalk()}}>跳過劇情 ≫</button>
     </div>}
    {phase==="explore"&&<>
     <div className="viewport village" style={{backgroundImage:`url(${bgInImg})`,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
