@@ -256,7 +256,8 @@ export default function App(){
  const [crisis,setCrisis]=useState(false);
  const [crisisDone,setCrisisDone]=useState(false);
  const [attrUnitId,setAttrUnitId]=useState<string|null>(null);
- const [troopView,setTroopView]=useState<null|"tutorial"|"formation"|"codex">(null);
+ const [troopView,setTroopView]=useState<null|"tutorial"|"formation"|"codex"|"heroCodex">(null);
+ const [heroSel,setHeroSel]=useState("chen");
  const [troopFrom,setTroopFrom]=useState<"tutorial"|"map">("tutorial");
  const [codexRoute,setCodexRoute]=useState("infantry");
  const [codexSel,setCodexSel]=useState(0);
@@ -324,7 +325,7 @@ export default function App(){
   setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四，守住石橋和稻田！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
-  if(talkKind==="intro"){setTroopFrom("tutorial");setTroopView("tutorial");setMsg("兵種編制教學：民兵集合完成，戰鬥前先確認編制。")}
+  if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setTroopView("heroCodex");setMsg("員山村眾人集結：先認識已登場的人物，再確認兵種編制。")}
   else if(talkKind==="qinghe"){startBattle("neighbor")}
   else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨寨主與縣令，隨時可能報復。")}
   else{setPhase("map");setMsg("天下地圖開啟：招兵、收糧，防縣令報復！")}
@@ -620,6 +621,42 @@ export default function App(){
    <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100可放主動，滿200或生命低於30%可用第三招，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
+
+ const metMa=owned.includes("neighbor")||identity==="員山村村長"||talkKind==="qinghe"||talkKind==="qingheVictory"||(battleCtx==="neighbor"&&(phase==="srpg"||phase==="lost"));
+ const heroEntries=[
+  {id:"chen",name:"陳翔",met:true,img:imgs?.heroTalkInkImg,stats:GENERAL_STATS.chen},
+  {id:"li",name:"李寒鋒",met:true,img:imgs?.lihanfengTalkImg,stats:GENERAL_STATS.li},
+  {id:"teng",name:"陳騰",met:true,img:imgs?.chentengTalkImg,stats:GENERAL_STATS.teng},
+  {id:"wang",name:"王三",met:true,img:imgs?.wangTalkImg,stats:GENERAL_STATS.wang},
+  {id:"ma",name:"馬四",met:metMa,img:undefined,stats:ENEMY_STATS.neighbor.chief},
+ ];
+ const heroEntry=heroEntries.find(h=>h.id===heroSel)||heroEntries[0];
+ const heroCodexBox=troopView==="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
+  <div className="saveMenu troopMenu heroMenu" onClick={e=>e.stopPropagation()}>
+   <h2>角色圖鑑</h2>
+   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。點人物可看已登場者的屬性、類型、路線、技能與兵種；還沒遇見的人，只留下影子。":"點人物可看已登場者的屬性、類型、路線、技能與兵種；還沒遇見的人，只留下影子。"}</p>
+   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-label={h.met?h.name:"未遇見人物"}>
+    <span className="heroPortrait">{h.met&&h.img?<img src={h.img} alt={h.name+"對話立繪"}/>:<img className="troopShadow" src={h.id==="ma"?maBattleImg:imgs?.heroTalkInkImg} alt={h.met?h.name+"影子":"未遇見人物影子"}/>}</span>
+    <b>{h.met?h.name:"？？？"}</b><small>{h.met?(HERO_ROUTES[h.id]?.type||h.stats.heroType||""):"未遇見"}</small></button>)}</div>
+   {heroEntry.met?(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=hr?.routes[heroRoutes[heroEntry.id as keyof HeroRoutes]||0];const t=routeTroop(heroEntry.id,heroRoutes);return <div className="codexDetail heroDetail">
+    <b>{heroEntry.name}</b>
+    <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
+    <span>英雄類型：{hr?.type||st.heroType}{r?`・目前路線：${r.name}`:""}</span>
+    <span>兵種：{t?`${t.name}（${t.type}）`:"黑風寨手下（步兵）"}</span>
+    <span>普攻：{st.normal}・武器：{st.weapon}</span>
+    {r&&hr?<><span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>{r.desc}</span>
+    <span>選擇{heroEntry.name}要走的{hr.type}路線（同步技能、兵種、編制，儲存時一併存檔）：</span>
+    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}</small></button>})}</div></>:<span>主動：{st.active}・被動：{st.passive}</span>}
+    <span>特性：{st.personality}{heroEntry.id==="ma"?"・對話立繪尚未製作，先以影子顯示":""}</span>
+   </div>})():<div className="codexDetail heroDetail"><b>？？？</b><span>還沒遇見這個人。劇情中相遇後，圖鑑才會顯示他的模樣與資料。</span></div>}
+   <div className="troopBtns">
+    {troopFrom==="tutorial"
+     ?<><button onClick={()=>setTroopView("tutorial")}>兵種編制教學</button>
+       <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
+       <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button></>
+     :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉角色圖鑑</button>}
+   </div>
+  </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
  const troopBox=troopView&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
@@ -630,6 +667,7 @@ export default function App(){
      <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
      <b>{f.hero}</b><span>{r.name}・{t.name}（{t.type}）</span><small>武器：{t.weapon}<br/>{t.next}</small></div>})}</div>
     <div className="troopBtns">
+     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>setTroopView("formation")}>進入編制</button>
      <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
      <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
@@ -643,6 +681,7 @@ export default function App(){
      <div className="routeBtns">{hr.routes.map((r,i)=><button key={r.name} className={chosen===i?"routeOn":""} aria-pressed={chosen===i} onClick={()=>{setHeroRoutes(v=>({...v,[f.id]:i}));const nt=ROUTE_TROOPS[f.id][i];setMsg(`${f.hero}改走${r.name}：兵種${nt.name}（${nt.type}），${r.active}／${r.passive}／${r.third}`)}}>{r.name}</button>)}</div>
      <small>{hr.routes[chosen].active}／{hr.routes[chosen].passive}／{hr.routes[chosen].third}<br/>{hr.routes[chosen].desc}</small></div>})}</div>
     <div className="troopBtns">
+     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
      {troopFrom==="tutorial"
       ?<><button onClick={()=>setTroopView("tutorial")}>返回教學</button>
@@ -665,6 +704,7 @@ export default function App(){
       <span>{card.cond}</span>
      </div></>})()}
     <div className="troopBtns">
+     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>setTroopView("formation")}>返回編制</button>
      {troopFrom==="tutorial"
       ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
@@ -789,7 +829,7 @@ export default function App(){
        <p className="battleMsg">{msg}</p>
        {phase==="srpg"
         ?<div className="acts battleActs">
-          <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?sel.id==="chen"?"揮刀":sel.id==="li"?"射箭":"木棍衝鋒":"攻擊"}</button>
+          <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?`普攻・${GENERAL_STATS[sel.id]?.normal||"攻擊"}`:"普攻"}</button>
           <button className={"skillBtn"+(sel&&energyOf(sel)>=100?" skillReady":"")} disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?`${routeOf(sel.id)?.active}（能量${energyOf(sel)}/200)`:"技能"}</button>
           <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":"")} disabled={!sel||busy||crisis||!thirdReady(sel)} onClick={useThird}>{sel?routeOf(sel.id)?.third:"—"}</button>
           <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
@@ -851,6 +891,7 @@ export default function App(){
       <button onClick={harvest}>收糧推進</button>
       <button onClick={()=>{setTroopFrom("map");setTroopView("formation")}}>兵種編制</button>
       <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
+      <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
      </div>
     </div>
    </div>}
@@ -867,6 +908,6 @@ export default function App(){
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
   {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&phase!=="map"&&<p className="msg">{msg}</p>}
-  {saveMenuBox}{confirmModal}{attrBox}{troopBox}
+  {saveMenuBox}{confirmModal}{attrBox}{troopBox}{heroCodexBox}
  </div>;
 }
