@@ -273,3 +273,48 @@ body{caret-color:transparent}
 .srpgUnit::after{content:"";position:absolute;left:50%;bottom:4%;width:64%;height:14%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);border-radius:50%;pointer-events:none;z-index:-1}
 .srpgUnit img{filter:drop-shadow(0 6px 4px rgba(0,0,0,.6))}
 @media(max-width:760px){.srpgGrid{gap:3px;padding:3px 4px}.srpgCell{border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,250,230,.45),inset 0 -4px 7px rgba(0,0,0,.35),0 3px 0 rgba(60,44,18,.85),0 6px 9px rgba(0,0,0,.45)}}
+
+/* 陳翔 3D chibi battle unit: larger, labels overlay so nothing is clipped */
+.srpgUnit.chenBattleUnit{justify-content:flex-end}
+.srpgUnit.chenBattleUnit img{height:min(7.4vh,66px);max-width:98%;margin-bottom:25px}
+.srpgUnit.chenBattleUnit b{position:absolute;left:calc(50% + 21px);bottom:5px;transform:translateX(-100%);z-index:3;background:rgba(8,12,18,.45);border-radius:6px;padding:1px 7px}
+.srpgUnit.chenBattleUnit i{position:absolute;left:calc(50% + 31px);bottom:3px;transform:none;z-index:3}
+.srpgUnit.chenBattleUnit em{position:absolute;top:3px;right:5px;z-index:3;background:rgba(8,12,18,.72);border-radius:6px;padding:1px 6px}
+@media(max-width:760px){
+ .srpgUnit.chenBattleUnit img{height:min(6vh,50px);max-width:100%;margin-bottom:19px}
+ .srpgUnit.chenBattleUnit b{bottom:4px;font-size:8px;padding:0 3px;white-space:nowrap;width:max-content;max-width:none}
+ .srpgUnit.chenBattleUnit i{bottom:1px}
+}
+
+@media(max-width:760px){.srpgCell:has(.chenBattleUnit){overflow:visible;z-index:5}}
+
+@media(max-width:760px){.srpgUnit.chenBattleUnit b{left:calc(50% + 5px)}.srpgUnit.chenBattleUnit i{left:calc(50% + 15px)}}
+
+/* A電影式立體冒險戰鬥 */
+.cineShade{display:flex;flex-direction:column}
+.cineField{flex:1;display:flex;align-items:center;justify-content:space-between;padding:120px 4vw 130px;gap:2vw}
+.cineField.shaking{animation:cineShake .45s}
+@keyframes cineShake{0%,100%{transform:translate(0)}25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,3px)}75%{transform:translate(3px,2px)}}
+.cineSide{display:flex;flex-direction:column;gap:14px;width:34%}
+.enemySide{align-items:flex-end}
+.cineUnit{position:relative;background:rgba(20,14,8,.28);border:2px solid rgba(201,164,92,.35);border-radius:16px;color:#fff7df;padding:8px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .35s,border-color .2s;backdrop-filter:blur(2px)}
+.cineUnit img{height:118px;max-width:100%;object-fit:contain;filter:drop-shadow(0 14px 10px rgba(0,0,0,.55));animation:floaty 2.2s ease-in-out infinite}
+.enemyUnit img{transform:scaleX(-1)}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.cineSel{border-color:#ffd76a;box-shadow:0 0 24px rgba(255,205,80,.65)}
+.cineUnit.acted{opacity:.45}
+.cineUnit.charging{transform:translateX(16vw) scale(1.12);z-index:9}
+.cineUnit.chargingL{transform:translateX(-16vw) scale(1.12);z-index:9}
+.cineUnit.hit{filter:brightness(1.9) saturate(.4)}
+.cineHp{width:86%;height:10px;background:rgba(0,0,0,.65);border:1px solid #c9a45c;border-radius:99px;overflow:hidden}
+.cineHp i{display:block;height:100%;background:linear-gradient(90deg,#57d977,#b6ff7a);transition:width .5s}
+.enemyHp i{background:linear-gradient(90deg,#ff5a4e,#ffb04e)}
+.troopDots{color:#9fd0ff;letter-spacing:5px;font-size:13px;text-shadow:0 2px 3px #000}
+.enemyDots{color:#ff9a8a}
+.cineVs{font-size:54px;color:#ffd76a;font-weight:900;text-shadow:0 0 22px rgba(255,180,40,.8),0 4px 4px #000}
+.dmgFloat{position:absolute;top:8%;right:6%;font-size:34px;font-weight:900;color:#ffe14e;text-shadow:0 2px 0 #7a2b00,0 0 16px rgba(255,120,0,.9);animation:dmgUp .9s forwards;z-index:10}
+.dmgFloat.crit{color:#ffdf3d;font-size:42px}
+@keyframes dmgUp{from{opacity:0;transform:translateY(16px) scale(.7)}30%{opacity:1}to{opacity:0;transform:translateY(-42px) scale(1.15)}}
+.crisisBox{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:20;background:rgba(35,10,5,.94);border:2px solid #ff8a4e;border-radius:16px;padding:20px 26px;text-align:center;color:#ffe9d6;box-shadow:0 0 40px rgba(255,90,0,.55)}
+.crisisBox b{font-size:26px;color:#ffb04e}
+@media(max-width:760px){.cineField{padding:150px 2vw 190px}.cineSide{width:40%;gap:8px}.cineUnit img{height:72px}.cineVs{font-size:32px}.cineUnit b{font-size:13px}.dmgFloat{font-size:24px}}
