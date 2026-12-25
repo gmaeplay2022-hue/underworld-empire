@@ -1,12 +1,7 @@
 import {useState,useRef,useEffect} from "react";
-import {img as heroImg} from "./chenxiang";
-import {img as liImg} from "./lihanfeng";
-import {wangFullImg} from "./wangFull";
-import {wangTalkImg} from "./wangTalk";
-import {bgInImg} from "./bgIn";
 import {homeBgImg} from "./homeBg";
-import {heroTalkInkImg} from "./heroTalkInk";
-import {battleBgImg} from "./battleBg";
+// 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
+type GameImgs={heroImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string};
 
 const SAVE_VERSION=3;
 const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
@@ -24,17 +19,17 @@ const nodes=[
  {id:"fort",name:"山賊寨",x:68,y:62,desc:"山賊巢穴",income:"糧+20 金+30"},
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
 ];
-const introTalk=[
- {name:"王三",img:wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
- {name:"李寒鋒",img:liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
+const introTalk=(im:GameImgs)=>[
+ {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
+ {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
  {name:"陳騰",img:"",text:"哥，糧倉門我守著，誰也別想進去！"},
- {name:"陳翔",img:heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
 ];
-const victoryTalk=[
- {name:"王三",img:wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
- {name:"陳翔",img:heroTalkInkImg,text:"縣令不管百姓死活，這筆帳，我記下了。"},
+const victoryTalk=(im:GameImgs)=>[
+ {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"縣令不管百姓死活，這筆帳，我記下了。"},
  {name:"村民",img:"",text:"陳翔救了全村！請你當我們的村長，帶我們活下去！"},
- {name:"李寒鋒",img:liImg,text:"仁義救不了亂世。陳翔，你遲早會明白。"},
+ {name:"李寒鋒",img:im.liImg,text:"仁義救不了亂世。陳翔，你遲早會明白。"},
 ];
 function validSave(s:any):s is Save{
  return !!s&&s.version===SAVE_VERSION&&typeof s.savedAt==="string"&&!isNaN(Date.parse(s.savedAt))
@@ -55,6 +50,17 @@ const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 
 export default function App(){
  const [screen,setScreen]=useState("home");
+ const [imgs,setImgs]=useState<GameImgs|null>(null);
+ const [loading,setLoading]=useState(false);
+ const imgsRef=useRef<GameImgs|null>(null);
+ const loadImgs=async():Promise<GameImgs>=>{
+  if(imgsRef.current)return imgsRef.current;
+  setLoading(true);
+  try{const m=await import("./gameImgs");imgsRef.current=m;setImgs(m);return m}
+  finally{setLoading(false)}
+ };
+ const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [identity,setIdentity]=useState("村民");
  const [grain,setGrain]=useState(120);const [gold,setGold]=useState(80);
@@ -126,7 +132,7 @@ export default function App(){
   setMsg(ctx==="wang"?"戰棋開始：點武將，藍格移動、紅格攻擊。擊敗王三隊！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征山賊寨：擊敗大頭目，佔領山賊寨！");
  };
  const advanceTalk=()=>{
-  const lines=talkKind==="intro"?introTalk:victoryTalk;
+  if(!imgs)return;const lines=talkKind==="intro"?introTalk(imgs):victoryTalk(imgs);
   if(talk+1<lines.length){setTalk(talk+1);return}
   if(talkKind==="intro")startBattle("wang");
   else{setPhase("map");setMsg("陳翔成為村長。天下地圖開啟：招兵、收糧，搶佔鄰近地盤為王！")}
@@ -255,7 +261,7 @@ export default function App(){
   startBattle(id as BattleCtx);
  };
 
- const resetGame=()=>{
+ const resetGame=async()=>{await loadImgs();
   setPhase("explore");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
@@ -263,15 +269,17 @@ export default function App(){
   setMsg("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  };
  const askNewGame=()=>setConfirmBox({title:"開始新遊戲",text:"確定要開始新遊戲嗎？未手動儲存的進度會消失，手動存檔不會被刪除。",action:resetGame});
- const applySave=(s:Save)=>{
+ const applySave=async(s:Save)=>{
+  const im=await loadImgs();
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.side==="enemy"?im.wangFullImg:undefined;
   setPhase(s.phase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   setGenerals(s.generals);setPos(s.pos);setTalk(s.talk);setTalkKind(s.talkKind);setDefeatedWang(s.defeatedWang);
-  setUnits(s.units);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);setSelected(null);setBusy(false);
+  setUnits(s.units.map(u=>({...u,img:unitImg(u)})));setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);setSelected(null);setBusy(false);
   setSaveMenu(false);setScreen("game");setMsg("讀檔完成："+(s.msg||phaseLabel(s.phase)));
  };
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
  const doSave=(i:number)=>{
-  const save:Save={version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units,battleCtx,turn,day,msg};
+  const save:Save={version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>({...u,img:undefined})),battleCtx,turn,day,msg};
   try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setMsg(`已儲存到存檔${i+1}`)}
   catch{setMsg("儲存失敗：瀏覽器儲存空間不可用")}
  };
@@ -299,10 +307,10 @@ export default function App(){
    <button onClick={()=>setConfirmBox(null)}>取消</button></div></div></div>;
 
  const latest=latestSave();
- if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><h1 className="homeTitle">亂世英雄</h1><div className="homeBtns">{latest&&<button onClick={()=>applySave(latest)}>繼續遊戲</button>}<button onClick={askNewGame}>開始新遊戲</button></div></div>{confirmModal}</div>;
+ if(screen==="home")return <div className="home" style={{backgroundImage:`url(${homeBgImg})`}}><div className="homeShade"><h1 className="homeTitle">亂世英雄</h1><div className="homeBtns">{latest&&<button disabled={loading} onClick={()=>applySave(latest)}>{loading?"載入中…":"繼續遊戲"}</button>}<button disabled={loading} onClick={askNewGame}>{loading?"載入中…":"開始新遊戲"}</button></div></div>{confirmModal}</div>;
 
  const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":"守住糧倉，前往村口";
- const talkLines=talkKind==="intro"?introTalk:victoryTalk;
+ const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
  const totalTroop=generals.chen+generals.li+generals.teng;
 
  return <div className="wrap">
