@@ -887,3 +887,41 @@ body{caret-color:transparent}
  .cineUnit.slot0{top:calc(10% - 24px)}
  .cineUnit.slot2{top:calc(64% + 24px)}
 }
+
+/* 戰鬥站位優化（2026-12-25確認）：雙方往中間、人物3上提不被面板擋、三列平均、血條腳下、面板縮小 */
+.allySide .cineUnit{left:18%}
+.enemySide .cineUnit{right:18%}
+.cineUnit.slot0{top:3%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:32%}
+.cineUnit.slot2{top:57%}
+.cineUnit .cineHp{order:5;margin-top:2px}
+.battleBottom{grid-template-columns:minmax(230px,23%) minmax(0,1fr) minmax(230px,23%);padding:7px 12px 9px}
+.singlePanel{padding:7px 10px}
+.panelPortrait{width:62px;height:62px}
+.panelName{font-size:20px}
+@media(max-width:760px){
+ .allySide .cineUnit{left:12%}
+ .enemySide .cineUnit{right:12%}
+ .cineUnit.slot0{top:2%}
+ .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:31%}
+ .cineUnit.slot2{top:56%}
+ .singlePanel{padding:5px 6px}
+ .panelPortrait{width:44px;height:44px}
+ .panelName{font-size:15px}
+}
+/* 盜賊甲乙朝左根源修正：原圖已朝左，主圖不翻轉與小兵一致，刀左頭巾尾右 */
+.enemyUnit img.banditBattleImg{transform:none!important}
+.cineUnit.slot0{top:0}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:30%}
+.cineUnit.slot2{top:56%}
+@media(max-width:760px){
+ .cineUnit.slot0{top:0}
+ .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:30%}
+ .cineUnit.slot2{top:57%}
+ .militiaStrip{left:86px;height:42px}
+ .enemyTroopStrip{left:auto;right:86px}
+ .enemyUnit.banditUnit .daoTroopStrip{right:78px}
+}
+.singlePanel{min-width:0;overflow:hidden}
+.panelInfo{overflow:hidden}
+.panelTroop,.panelBarLabel{overflow:hidden;text-overflow:ellipsis}
