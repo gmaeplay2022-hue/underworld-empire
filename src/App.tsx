@@ -485,8 +485,7 @@ export default function App(){
  const attrStats=attrUnit?statsFor(attrUnit,battleCtx):null;
  const attrBox=attrUnit&&attrStats&&<div className="modalShade attrShade" onClick={()=>setAttrUnitId(null)}>
   <div className="saveMenu attrMenu" onClick={e=>e.stopPropagation()}>
-   <h2>{attrUnit.id==="chen"?"陳翔角色資訊":"武將屬性"}</h2>
-   <div className="attrTabs">{units.map(u=><button key={u.id} className={u.id===attrUnit.id?"attrTabOn":""} onClick={()=>setAttrUnitId(u.id)}>{u.name}</button>)}</div>
+   <h2>{attrUnit.name}角色資訊</h2>
    <div className="attrHead"><b>{attrUnit.name}</b><span>{attrStats.title}{attrStats.age?`・${attrStats.age}歲`:""}・{attrUnit.type}</span></div>
    {attrUnit.id==="chen"&&<div className="chenProfile">
     <p><b>基本</b>陳翔，字子浚，18歲，172cm，員山村村民。</p>

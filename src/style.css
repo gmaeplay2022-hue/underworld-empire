@@ -683,3 +683,24 @@ body{caret-color:transparent}
  .srpgShade .battleCenter .battleActs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  .srpgShade .battleCenter .battleActs button{min-height:42px;padding:7px 3px;font-size:13px}
 }
+
+/* 左右角色面板放大明顯；點頭像只顯示該一人資訊（2026-12-25確認） */
+.battleBottom{grid-template-columns:minmax(300px,29%) minmax(0,1fr) minmax(300px,29%);gap:14px;padding:10px 14px 12px}
+.singlePanel{padding:12px 14px;border-radius:16px;border-width:2.5px}
+.singlePanelInner{gap:14px}
+.panelPortrait{width:92px;height:92px;border-width:3px}
+.panelInfo{gap:4px}
+.panelName{font-size:26px;line-height:1.1}
+.panelTroop{font-size:15px;font-weight:800}
+.panelBarLabel{font-size:15px;line-height:1.25}
+.panelInfo .panelHp,.panelEnergy{height:14px}
+@media(max-width:760px){
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 8px 9px}
+ .singlePanel{padding:8px 9px;border-radius:13px}
+ .singlePanelInner{gap:8px}
+ .panelPortrait{width:60px;height:60px;border-width:2.5px}
+ .panelName{font-size:19px}
+ .panelTroop{font-size:12px}
+ .panelBarLabel{font-size:12px}
+ .panelInfo .panelHp,.panelEnergy{height:10px}
+}
