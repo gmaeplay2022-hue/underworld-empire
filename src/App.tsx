@@ -503,7 +503,7 @@ export default function App(){
    技能：振奮軍心+10・弓箭齊射+8・衝鋒+8</div>
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
-  {phase!=="world"&&phase!=="talk"&&phase!=="story"&&<p className="msg">{msg}</p>}
+  {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&<p className="msg">{msg}</p>}
   {saveMenuBox}{confirmModal}
  </div>;
 }
