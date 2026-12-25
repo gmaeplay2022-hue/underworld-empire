@@ -20,10 +20,10 @@ type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
- {id:"yuanshan",name:"員山村",icon:"村",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
- {id:"neighbor",name:"青河村",icon:"河",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。黑風寨小頭目馬四堵住石橋逼糧，村民日夜不安。出征先進求援劇情；勝利青河村成為受保護領地，糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
- {id:"fort",name:"黑風寨",icon:"寨",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。出征先進夜襲與攻寨劇情，決戰羅煞與盜賊甲乙；勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與山河縣分開兩條路線可選擇。"},
- {id:"county",name:"山河縣",icon:"城",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
+ {id:"yuanshan",name:"員山村",icon:"house",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
+ {id:"neighbor",name:"青河村",icon:"waves",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。黑風寨小頭目馬四堵住石橋逼糧，村民日夜不安。出征先進求援劇情；勝利青河村成為受保護領地，糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
+ {id:"fort",name:"黑風寨",icon:"flag",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。出征先進夜襲與攻寨劇情，決戰羅煞與盜賊甲乙；若先打山河縣，趙德海逃來黑風寨支援，變成四敵。勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與山河縣分開兩條路線可選擇。"},
+ {id:"county",name:"山河縣",icon:"wall",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；若先打黑風寨，羅煞逃來山河縣支援，變成四敵。勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
@@ -95,7 +95,7 @@ const fortTalk=(im:GameImgs,owned:string[]=[])=>[
  {name:"旁白",img:"",text:"青河村得救後，馬四帶傷逃回黑風寨。"},
  {name:"馬四",img:im.maTalkImg,text:"寨主！員山村陳翔壞了我們搶糧，青河村也投靠他了！"},
  {name:"羅煞",img:"",text:"王三馬四兩個廢物。陳翔不除，縣令那邊沒法交代。"},
- ...(owned.includes("county")?[{name:"羅煞",img:"",text:"我派去支援縣令的人也敗了，這筆帳，今天一起算！"}]:[]),
+ ...(owned.includes("county")?[{name:"旁白",img:"",text:"山河縣一敗，趙德海連夜逃進黑風寨，投靠羅煞。"},{name:"趙德海",img:"",text:"羅煞，陳翔奪了山河縣！你我官匪一體，今天必須除掉他！"},{name:"羅煞",img:"",text:"縣令大人放心，黑風寨就是你的退路。這筆帳，今天一起算！"}]:[]),
  {name:"羅煞",img:"",text:"今晚夜襲員山村糧倉，燒了他的糧！"},
  {name:"旁白",img:"",text:"深夜，黑影摸近糧倉。"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"有人。黑風寨的人。"},
@@ -112,15 +112,16 @@ const fortTalk=(im:GameImgs,owned:string[]=[])=>[
  {name:"陳翔",img:im.heroTalkInkImg,text:"你派王三馬四搶糧，害了多少百姓！"},
  {name:"羅煞",img:"",text:"縣令每年給我糧錢，我幫他搶糧收保護費，天經地義！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"官匪勾結。"},
+ ...(owned.includes("county")?[{name:"趙德海",img:"",text:"陳翔，你奪我山河縣，今天休想活著下山！"},{name:"李寒鋒",img:im.lihanfengTalkImg,text:"縣令逃來山賊窩，官匪勾結，百姓都看見了。"}]:[]),
  {name:"陳翔",img:im.heroTalkInkImg,text:"羅煞，今天斷你這條爪牙！"},
 ];
-const fortVictoryTalk=(im:GameImgs)=>[
- {name:"旁白",img:"",text:"決戰寨門，羅煞敗逃。"},
- {name:"羅煞",img:"",text:"縣令不會放過你！我去山河縣搬救兵！"},
+const fortVictoryTalk=(im:GameImgs,owned:string[]=[])=>[
+ {name:"旁白",img:"",text:owned.includes("county")?"決戰寨門，羅煞與趙德海雙雙敗逃，往府城投靠太守。":"決戰寨門，羅煞敗逃。"},
+ ...(owned.includes("county")?[{name:"趙德海",img:"",text:"太守大人不會放過你！"},{name:"羅煞",img:"",text:"陳翔，這筆帳我記下了！"}]:[{name:"羅煞",img:"",text:"縣令不會放過你！我去山河縣搬救兵！"}]),
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，寨裡搜出密信帳冊！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"縣令跟黑風寨分贓，全記在這裡。"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"收好帳冊。黑風寨糧倉金庫，分給受害百姓。"},
- {name:"旁白",img:"",text:"黑風寨佔領，縣令得知帳冊被奪，殺機已起。"},
+ {name:"旁白",img:"",text:owned.includes("county")?"黑風寨與山河縣都已平定，官匪勾結揭穿。太守的報復，正在路上。":"黑風寨佔領，羅煞逃往山河縣投靠縣令；縣令得知帳冊被奪，殺機已起。"},
 ];
 const countyTalk=(im:GameImgs,owned:string[]=[])=>[
  {name:"旁白",img:"",text:"青河村得救消息傳到山河縣，縣令趙德海坐不住了。"},
@@ -141,6 +142,9 @@ const countyTalk=(im:GameImgs,owned:string[]=[])=>[
  ...(owned.includes("fort")?[
   {name:"陳翔",img:im.heroTalkInkImg,text:"黑風寨搜出的密信帳冊在此，你跟羅煞分贓，一筆一筆都記著！"},
   {name:"趙德海",img:"",text:"你、你竟敢奪本官帳冊！來人，滅口！"},
+  {name:"旁白",img:"",text:"縣衙側門衝出一人，正是從黑風寨敗逃來投靠縣令的羅煞。"},
+  {name:"羅煞",img:"",text:"陳翔，縣令大人收留我，今天替我報仇！"},
+  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"羅煞逃來山河縣，官匪勾結，證據確鑿。"},
  ]:[
   {name:"趙德海",img:"",text:"黑風寨與本官無關！來人，拿下叛賊！"},
   {name:"旁白",img:"",text:"縣衙外忽然殺聲四起，羅煞派來的盜賊衝進來支援縣令。"},
@@ -150,15 +154,15 @@ const countyTalk=(im:GameImgs,owned:string[]=[])=>[
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，他們圍上來了！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"趙德海，你勾結黑風寨害民，今天百姓都在看！"},
 ];
-const countyVictoryTalk=(im:GameImgs)=>[
- {name:"旁白",img:"",text:"縣衙決戰，趙德海敗逃。"},
- {name:"趙德海",img:"",text:"太守大人會為我報仇！"},
+const countyVictoryTalk=(im:GameImgs,owned:string[]=[])=>[
+ {name:"旁白",img:"",text:owned.includes("fort")?"縣衙決戰，趙德海與羅煞雙雙敗逃，往府城投靠太守。":"縣衙決戰，趙德海敗逃，連夜逃往黑風寨投靠羅煞。"},
+ ...(owned.includes("fort")?[{name:"趙德海",img:"",text:"太守大人會為我報仇！"},{name:"羅煞",img:"",text:"陳翔，這筆帳我記下了！"}]:[{name:"趙德海",img:"",text:"羅煞會替我報仇！黑風寨不會放過你！"}]),
  {name:"陳翔",img:im.heroTalkInkImg,text:"開倉放糧，分給百姓。"},
  {name:"長者",img:"",text:"陳村長救了山河縣，我們推舉你管山河縣！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"我只是員山村村長。山河縣交給長者管理，我回員山村。"},
- {name:"旁白",img:"",text:"陳翔威望大增，身份不變。太守與羅煞，殺機已起。"},
+ {name:"旁白",img:"",text:owned.includes("fort")?"陳翔威望大增，身份不變。黑風寨與山河縣都已平定，太守殺機已起。":"陳翔威望大增，身份不變。趙德海逃進黑風寨，官匪聯手，殺機已起。"},
 ];
-const talkLinesFor=(kind:string,im:GameImgs,owned:string[]=[])=>kind==="intro"?introTalk(im):kind==="qinghe"?qingheTalk(im):kind==="qingheVictory"?qingheVictoryTalk(im):kind==="fort"?fortTalk(im,owned):kind==="fortVictory"?fortVictoryTalk(im):kind==="county"?countyTalk(im,owned):kind==="countyVictory"?countyVictoryTalk(im):victoryTalk(im);
+const talkLinesFor=(kind:string,im:GameImgs,owned:string[]=[])=>kind==="intro"?introTalk(im):kind==="qinghe"?qingheTalk(im):kind==="qingheVictory"?qingheVictoryTalk(im):kind==="fort"?fortTalk(im,owned):kind==="fortVictory"?fortVictoryTalk(im,owned):kind==="county"?countyTalk(im,owned):kind==="countyVictory"?countyVictoryTalk(im,owned):victoryTalk(im);
 function validSave(s:any):s is Save{
  return !!s&&s.version===SAVE_VERSION&&typeof s.savedAt==="string"&&!isNaN(Date.parse(s.savedAt))
   &&phases.includes(s.phase)&&typeof s.identity==="string"&&Number.isFinite(s.grain)&&Number.isFinite(s.gold)
@@ -226,13 +230,17 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
  fort:{
   chief:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"進攻型"},
   daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
-  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"}},
+  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
+  support:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"山河縣縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"智將型"}},
  county:{
   chief:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"智將型"},
   daoA:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙衙役",weapon:"水火棍",active:"圍捕（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"水火棍打",personality:"仗勢欺人",heroType:"進攻型"},
-  daoB:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"進攻型"}},
+  daoB:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"進攻型"},
+  support:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"進攻型"}},
 };
 const statsFor=(u:{id:string},ctx:BattleCtx,routes?:HeroRoutes):Stats=>(routes&&HERO_ROUTES[u.id]?routeStats(u.id,routes):GENERAL_STATS[u.id])||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
+const enemyTroopLabel=(u:{id:string;name:string},ctx:BattleCtx)=>u.name==="趙德海"||u.name==="衙役"||u.name==="捕快"?"縣衙衙役":"黑風寨手下";
+const isBanditEnemy=(u:{id:string;name:string},ctx:BattleCtx)=>enemyTroopLabel(u,ctx)==="黑風寨手下";
 const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
  const base=id==="chen"?50:id==="li"?30:id==="teng"?35:0;
  const cur=id==="chen"?g.chen:id==="li"?g.li:id==="teng"?g.teng:base;
@@ -243,7 +251,7 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35},routes:Her
  const st=statsFor(u,ctx,routes);const bonus=troopAtkBonus(u.id,g);
  const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
  const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
- return{...u,name:ctx==="neighbor"&&u.id==="chief"?"馬四":ctx==="fort"&&u.id==="chief"?"羅煞":ctx==="county"&&u.id==="chief"?"趙德海":ctx==="county"&&u.id==="daoA"?"衙役":ctx==="county"&&u.id==="daoB"?"捕快":ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:formationTroop(u.id,routes,locked)?.type||(u.id==="chen"?"步兵":u.id==="li"?"弓兵":u.id==="teng"?"槍兵":u.id==="b2"?"弓兵":u.id==="chief"&&ctx==="neighbor"?"騎兵":u.id==="wang"||u.id==="chief"?"步兵":u.type),energy:Math.min(200,Math.max(0,Number.isFinite(u.energy)?u.energy!:0)),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
+ return{...u,name:ctx==="neighbor"&&u.id==="chief"?"馬四":ctx==="fort"&&u.id==="chief"?"羅煞":ctx==="county"&&u.id==="chief"?"趙德海":ctx==="county"&&u.id==="daoA"?"衙役":ctx==="county"&&u.id==="daoB"?"捕快":ctx==="fort"&&u.id==="support"?"趙德海":ctx==="county"&&u.id==="support"?"羅煞":ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:formationTroop(u.id,routes,locked)?.type||(u.id==="chen"?"步兵":u.id==="li"?"弓兵":u.id==="teng"?"槍兵":u.id==="b2"?"弓兵":u.id==="chief"&&ctx==="neighbor"?"騎兵":u.id==="wang"||u.id==="chief"?"步兵":u.type),energy:Math.min(200,Math.max(0,Number.isFinite(u.energy)?u.energy!:0)),troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
 }
 // 任意攻擊任意敵人；主將倒下勝利。技能能量滿100才可放，普攻+20、受擊+15
 const energyOf=(u:Unit)=>Math.min(200,Math.max(0,u.energy||0));
@@ -298,6 +306,12 @@ const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk
 const pendingAlly=(list:Unit[])=>list.find(u=>u.side==="ally"&&u.troop>0&&!u.acted);
 
 
+const MapNodeIcon=({icon}:{icon:string})=><svg className="mapNodeSvg" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+ {icon==="house"&&<><path d="M8 24 24 10l16 14"/><path d="M13 22v16h22V22"/><path d="M20 38V28h8v10"/></>}
+ {icon==="waves"&&<><path d="M6 17c5-5 10-5 15 0s10 5 15 0 5-4 6-3"/><path d="M6 27c5-5 10-5 15 0s10 5 15 0 5-4 6-3"/><path d="M6 37c5-5 10-5 15 0s10 5 15 0 5-4 6-3"/></>}
+ {icon==="flag"&&<><path d="M14 42V8"/><path d="M14 10h22l-6 7 6 7H14"/><path d="M7 42h28"/></>}
+ {icon==="wall"&&<><path d="M8 40V18h7v-6h7v6h4v-6h7v6h7v22"/><path d="M8 40h32"/><path d="M19 40V29a5 5 0 0 1 10 0v11"/></>}
+</svg>;
 export default function App(){
  const [screen,setScreen]=useState("home");
  const [imgs,setImgs]=useState<GameImgs|null>(null);
@@ -392,15 +406,15 @@ export default function App(){
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
    neighbor:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
-   fort:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","羅煞","enemy","步兵",7,2,undefined,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
-   county:[mk("daoA","衙役","enemy","步兵",7,0,undefined),mk("chief","趙德海","enemy","步兵",7,2,undefined,true),mk("daoB","捕快","enemy","步兵",7,4,undefined)],
+   fort:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","羅煞","enemy","步兵",7,2,undefined,true),...(owned.includes("county")?[mk("support","趙德海","enemy","步兵",7,3,undefined)]:[]),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
+   county:[mk("daoA","衙役","enemy","步兵",7,0,undefined),mk("chief","趙德海","enemy","步兵",7,2,undefined,true),...(owned.includes("fort")?[mk("support","羅煞","enemy","步兵",7,3,undefined)]:[]),mk("daoB","捕快","enemy","步兵",7,4,undefined)],
   };
   return [...ally,...foes[ctx]];
  }
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   const made=makeUnits(ctx,g);
   preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setTroopView(null);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
-  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四與兩個盜賊，守住石橋和稻田！":ctx==="fort"?"第1回合，我方行動中。黑風寨寨門戰：擊敗寨主羅煞與盜賊甲乙，搜出縣令帳冊！":"第1回合，我方行動中。縣衙決戰：擊敗縣令趙德海與衙役捕快，開倉放糧！");
+  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四與兩個盜賊，守住石橋和稻田！":ctx==="fort"?(owned.includes("county")?"第1回合，我方行動中。黑風寨寨門戰：趙德海逃來支援，擊敗羅煞、趙德海與盜賊甲乙四敵，搜出縣令帳冊！":"第1回合，我方行動中。黑風寨寨門戰：擊敗寨主羅煞與盜賊甲乙，搜出縣令帳冊！"):(owned.includes("fort")?"第1回合，我方行動中。縣衙決戰：羅煞逃來支援，擊敗趙德海、羅煞與衙役捕快四敵，開倉放糧！":"第1回合，我方行動中。縣衙決戰：擊敗縣令趙德海與衙役捕快，開倉放糧！"));
  };
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看兵種編制。雙路線不用現在決定。")}
@@ -408,8 +422,8 @@ export default function App(){
   else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨與山河縣分開兩條路線，可自由選擇。")}
   else if(talkKind==="fort"){startBattle("fort")}
   else if(talkKind==="county"){startBattle("county")}
-  else if(talkKind==="fortVictory"){setPhase("map");setMsg("黑風寨佔領，密信帳冊到手。縣令得知帳冊被奪，殺機已起。")}
-  else if(talkKind==="countyVictory"){setPhase("map");setMsg("山河縣開倉放糧，陳翔身份不變，仍是員山村村長。太守與羅煞，殺機已起。")}
+  else if(talkKind==="fortVictory"){setPhase("map");setMsg(owned.includes("county")?"黑風寨與山河縣都已平定，羅煞趙德海逃往府城，太守殺機已起。":"黑風寨佔領，密信帳冊到手。羅煞逃往山河縣投靠縣令，殺機已起。")}
+  else if(talkKind==="countyVictory"){setPhase("map");setMsg(owned.includes("fort")?"山河縣開倉放糧，陳翔身份不變。黑風寨與山河縣都已平定，太守殺機已起。":"山河縣開倉放糧，陳翔身份不變，仍是員山村村長。趙德海逃進黑風寨，官匪聯手。")}
   else{setPhase("map");setMsg("天下地圖開啟：招兵、收糧，防縣令報復！")}
  };
  const advanceTalk=()=>{
@@ -433,7 +447,7 @@ export default function App(){
  function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number,skill=false,energyCost=100,noDodge=false,mark=0){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
-  const passiveMul=(a.name==="馬四"||a.id==="daoA"||a.id==="daoB")&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
+  const passiveMul=(a.name==="馬四"||a.name==="羅煞"||a.id==="daoA"||a.id==="daoB")&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
   let passiveBonus=0,passiveLabel="";
   if(a.id==="chen"&&heroRoutes.chen===0&&a.troop<a.max/2){passiveBonus+=3;passiveLabel+="，天下興亡攻擊+3"}
   if(a.id==="teng"&&heroRoutes.teng===0&&a.troop<=a.max/2){passiveBonus+=5;passiveLabel+="，越戰越勇+5"}
@@ -461,10 +475,10 @@ export default function App(){
     setMsg(`勝利！馬四撤退，青河村成為受保護領地：糧食+60、金錢+40，災民投靠民兵+${g.chen-before}。`);
    }else if(ctx==="fort"){
     setTalkKind("fortVictory");setTalk(0);setPhase("story");
-    setMsg(`勝利！羅煞敗逃，搜出密信帳冊：糧食+60、金錢+80，災民投靠民兵+${g.chen-before}。`);
+    setMsg(owned.includes("county")?`勝利！羅煞趙德海雙雙敗逃府城，搜出密信帳冊：糧食+60、金錢+80，災民投靠民兵+${g.chen-before}。`:`勝利！羅煞敗逃山河縣，搜出密信帳冊：糧食+60、金錢+80，災民投靠民兵+${g.chen-before}。`);
    }else{
     setTalkKind("countyVictory");setTalk(0);setPhase("story");
-    setMsg(`勝利！趙德海敗逃，開倉放糧：糧食+40、金錢+60，災民投靠民兵+${g.chen-before}。身份不變，仍是員山村村長。`);
+    setMsg(owned.includes("fort")?`勝利！趙德海羅煞雙雙敗逃府城，開倉放糧：糧食+40、金錢+60，災民投靠民兵+${g.chen-before}。身份不變，仍是員山村村長。`:`勝利！趙德海敗逃黑風寨，開倉放糧：糧食+40、金錢+60，災民投靠民兵+${g.chen-before}。身份不變，仍是員山村村長。`);
    }
   }
   setSelected(null);setPendingSkill(false);setBusy(false);
@@ -489,10 +503,10 @@ export default function App(){
    const target=targets[Math.floor(Math.random()*targets.length)];
    const maSkill=actor.name==="馬四"&&energyOf(actor)>=100;
    const daoSkill=(actor.id==="daoA"||actor.id==="daoB")&&energyOf(actor)>=100;
-   const chiefSkill=actor.id==="chief"&&(ctx==="fort"||ctx==="county")&&energyOf(actor)>=100;
+   const chiefSkill=(actor.id==="chief"||actor.id==="support")&&(ctx==="fort"||ctx==="county")&&energyOf(actor)>=100;
    const foeSkill=maSkill||daoSkill||chiefSkill;
-   const foeBonus=maSkill?12:chiefSkill?(ctx==="fort"?14:10):daoSkill?8:0;
-   const foeSkillName=maSkill?"黑風突襲":chiefSkill?(ctx==="fort"?"黑風斬":"官威壓人"):ctx==="county"?(actor.id==="daoA"?"圍捕":"鎖拿"):"搶糧突襲";
+   const foeBonus=maSkill?12:chiefSkill?(actor.name==="羅煞"?14:10):daoSkill?8:0;
+   const foeSkillName=maSkill?"黑風突襲":chiefSkill?(actor.name==="羅煞"?"黑風斬":"官威壓人"):ctx==="county"?(actor.id==="daoA"?"圍捕":"鎖拿"):"搶糧突襲";
    let r=applyDamage(cur,actor.id,target.id,foeBonus,foeSkill);
    cur=r.next;
    if(guardActive){
@@ -636,6 +650,10 @@ export default function App(){
    if(!loadedUnits.some(u=>u.id==="daoA"))loadedUnits=[...loadedUnits.slice(0,3),mkDao("daoA","黑風寨盜賊甲",0),...loadedUnits.slice(3)];
    if(!loadedUnits.some(u=>u.id==="daoB"))loadedUnits=[...loadedUnits,mkDao("daoB","黑風寨盜賊乙",4)];
   }
+  if((s.battleCtx==="fort"||s.battleCtx==="county")&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)&&!loadedUnits.some(u=>u.id==="support")){
+   const other=s.battleCtx==="fort"?"county":"fort";
+   if(s.owned.includes(other)){const st=ENEMY_STATS[s.battleCtx].support;const sup:Unit={id:"support",name:s.battleCtx==="fort"?"趙德海":"羅煞",side:"enemy",type:"步兵",troop:st.hp,max:st.hp,x:7,y:3,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:undefined,acted:false,moved:false,buff:0,leader:false,energy:0};const idx=loadedUnits.findIndex(u=>u.id==="daoB");loadedUnits=idx>=0?[...loadedUnits.slice(0,idx),sup,...loadedUnits.slice(idx)]:[...loadedUnits,sup]}
+  }
   preBattle.current={...s.generals};
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
   setGuard(false);setCrisis(false);setCrisisDone(s.turn>2);setAttrUnitId(null);setAnim(null);
@@ -713,7 +731,7 @@ export default function App(){
     <span>魅力<b>{attrUnit.charm??attrStats.charm}</b></span>
     <span>技能能量<b>{energyOf(attrUnit)} / {attrUnit.side==="ally"?200:100}</b></span>
    </div>
-   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.line}一階）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{battleCtx==="county"?"縣衙衙役":"黑風寨手下"}</>:""}</p>}
+   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked)?.line}一階）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{enemyTroopLabel(attrUnit,battleCtx)}</>:""}</p>}
    <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100可放主動，滿200或生命低於30%可用第三招，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
@@ -881,7 +899,7 @@ export default function App(){
    {(phase==="srpg"||phase==="lost")&&<div className="srpgScene cineScene" style={{backgroundImage:`url(${battleBgImg})`}}>
     <div className="srpgShade cineShade">
      <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征青河村":battleCtx==="fort"?"出征黑風寨":"出征山河縣"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
-     <div className={"cineField"+(anim?" shaking":"")}>
+     <div className={"cineField"+(units.filter(u=>u.side==="enemy").length>=4?" fourEnemies":"")+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
         className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
@@ -895,9 +913,9 @@ export default function App(){
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
        {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" aria-label={u.name} onClick={()=>selectTarget(u)}
-        className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":(u.id==="daoA"||u.id==="daoB")&&battleCtx!=="county"?" banditUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit enemyUnit slot"+(battleCtx==="wang"?1:i)+(u.leader?" leaderUnit":isBanditEnemy(u,battleCtx)&&(u.id==="daoA"||u.id==="daoB"||u.id==="support")?" banditUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-        {battleCtx!=="county"&&(u.leader||u.id==="daoA"||u.id==="daoB")&&imgs?.banditImg&&militiaCount(u)>0&&<span className={"militiaStrip enemyTroopStrip"+((u.id==="daoA"||u.id==="daoB")?" daoTroopStrip":"")} aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
+        {isBanditEnemy(u,battleCtx)&&(u.leader||u.id==="daoA"||u.id==="daoB"||u.id==="support")&&imgs?.banditImg&&militiaCount(u)>0&&<span className={"militiaStrip enemyTroopStrip"+((u.id==="daoA"||u.id==="daoB")?" daoTroopStrip":"")} aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
         {u.img?<img className={"mainBattleImg"+(battleCtx==="neighbor"&&u.id==="chief"?" maBattleImg":(u.id==="daoA"||u.id==="daoB")&&battleCtx!=="county"?" banditBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
@@ -938,7 +956,7 @@ export default function App(){
         <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelEnemy.name+"屬性"} onClick={()=>setAttrUnitId(panelEnemy.id)}>{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="shadowFigure panelShadow" role="img" aria-label={panelEnemy.name+"黑色影子"}><i/></span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
-         {<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：{battleCtx==="county"?"縣衙衙役":"黑風寨手下"} ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
+         {<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：{enemyTroopLabel(panelEnemy,battleCtx)} ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
          <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
          <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelEnemy)} / 100</span>
@@ -967,7 +985,7 @@ export default function App(){
        const state=isOwned?"已佔領":routeLocked?"路線鎖定，先救青河村":"敵方佔領，可出征";
        return <button key={n.id} className={"mapNode"+(isOwned?" owned":"")+(routeLocked?" locked":"")+(mapSel===n.id?" nodeSel":"")}
         style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id} aria-label={n.name+"，"+state}>
-        <span className="mapNodeIcon" aria-hidden="true">{n.icon}</span><b>{n.name}</b>
+        <span className="mapNodeIcon" aria-hidden="true"><MapNodeIcon icon={n.icon}/></span><b>{n.name}</b>
        </button>;
       })}
      </div>

@@ -987,3 +987,17 @@ body{caret-color:transparent}
 .panelShadow::before{width:18px;height:18px}
 .panelShadow::after{width:32px}
 @media(max-width:760px){.cineUnit .shadowFigure{height:clamp(76px,10.5vh,90px);width:58px}}
+
+/* 兩關先後四敵＋地圖圖示（2026-12-25確認）：敗逃者到另一關支援；圓圈房屋水波山寨旗城牆，綠紅灰 */
+.mapNodeSvg{width:29px;height:29px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:1%;right:7%}
+.cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit{top:25%;right:15%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:49%;right:23%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3{top:73%;right:31%}
+@media(max-width:760px){
+ .mapNodeSvg{width:25px;height:25px}
+ .cineField.fourEnemies .enemySide .cineUnit.slot0{top:0;right:0}
+ .cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit{top:24%;right:4%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot2{top:48%;right:8%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot3{top:72%;right:12%}
+}
