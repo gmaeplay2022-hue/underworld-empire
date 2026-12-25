@@ -18,23 +18,29 @@ const COLS=9,ROWS=6;
 const nodes=[
  {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10"},
  {id:"neighbor",name:"鄰村",x:46,y:38,desc:"被山賊佔領",income:"糧+30 金+10"},
- {id:"fort",name:"山賊寨",x:68,y:62,desc:"山賊巢穴",income:"糧+20 金+30"},
+ {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30"},
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
 const introTalk=(im:GameImgs)=>[
- {name:"旁白",img:"",text:"員山村，清晨。炊煙升起，村民開始一天的生活。"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"砍完這捆柴，就去糧倉幫忙。今天的糧，要曬乾才好存放。"},
- {name:"陳騰",img:im.chentengTalkImg,text:"哥！娘說今晚煮粥，叫你早點回家！"},
- {name:"李寒鋒",img:im.liImg,text:"山裡獵物越來越少了……這世道，連野獸都活不下去。"},
+ {name:"旁白",img:"",text:"員山村，清晨。炊煙緩緩升起，村民開始一天的生活。"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"呼……砍完這捆柴，送去糧倉那邊。今天天氣好，正好把糧曬一曬。"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"哥！你又一早就上山？娘說今晚煮粥，叫你別忙太晚！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"知道了。騰兒，糧倉那邊你先去看著，別讓麻雀偷吃。"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"放心交給我！誰敢偷糧，我一棍子趕走！"},
+ {name:"李寒鋒",img:im.liImg,text:"翔子，今天山裡又沒打到什麼。獵物越來越少，這日子……越來越難過了。"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"旱災三年，能活著就不容易。糧倉那點糧，是全村人最後的希望。"},
+ {name:"李寒鋒",img:im.liImg,text:"希望……哼，這世道，光靠希望可活不下去。"},
  {name:"旁白",img:"",text:"糧倉裡的糧，是全村人熬過旱災的希望。誰也不知道，危險正在靠近。"},
- {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起。"},
- {name:"村民",img:"",text:"不好了！盜賊來了！好多人！"},
- {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
- {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
- {name:"陳騰",img:im.chentengTalkImg,text:"哥，糧倉門我守著，誰也別想進去！"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"糧倉沒了，全村都得餓死！民兵，跟我守村！"},
+ {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起，狗叫聲響成一片。"},
+ {name:"村民",img:"",text:"不好了！盜賊來了！好多人，往糧倉這邊來了！"},
+ {name:"王三",img:im.wangTalkImg,text:"都給老子聽著！老子是黑風寨小頭目王三，今天來搶糧！糧倉交出來，不然今晚燒了員山村！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"王三！這糧是全村人活命的，你搶走了，老弱婦孺怎麼辦？"},
+ {name:"王三",img:im.wangTalkImg,text:"少廢話！老子只認糧，不認人！不交，就別怪我不客氣！"},
+ {name:"李寒鋒",img:im.liImg,text:"翔子，別跟他廢話。我上屋頂掩護，弓箭隨時放！"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"哥，糧倉門我守著！誰也別想從我這裡過去！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"好！民兵集合！糧倉沒了，全村都得餓死——跟我守村！"},
 ];
 const victoryTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
@@ -155,7 +161,7 @@ export default function App(){
  }
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   preBattle.current={...g};setBattleCtx(ctx);setUnits(makeUnits(ctx,g));setTurn(1);setSelected(null);setPendingSkill(false);setPhase("srpg");
-  setMsg(ctx==="wang"?"戰棋開始：點武將，藍格移動、紅格攻擊。擊敗王三隊！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征山賊寨：擊敗大頭目，佔領山賊寨！");
+  setMsg(ctx==="wang"?"戰棋開始：點武將，藍格移動、紅格攻擊。擊敗王三隊！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
   if(talkKind==="intro")startBattle("wang");
@@ -190,7 +196,7 @@ export default function App(){
    setMsg("勝利！王三供出縣令，村民推陳翔當村長。");
   }else{
    const nodeId=ctx==="neighbor"?"neighbor":"fort";
-   const nodeName=ctx==="neighbor"?"鄰村":"山賊寨";
+   const nodeName=ctx==="neighbor"?"鄰村":"黑風寨";
    setOwned(o=>o.includes(nodeId)?o:[...o,nodeId]);
    setGrain(v=>v+60);setGold(v=>v+(ctx==="fort"?80:40));
    g.chen+=15;setGenerals(g);setPhase("map");
@@ -285,7 +291,7 @@ export default function App(){
   setMsg(`收糧推進：佔領${owned.length}地，糧食+${g}、金錢+${m}。`);
  };
  const expedition=(id:string)=>{
-  if(id==="county"){setMsg("縣城縣令勢力強大，暫不可攻。先佔鄰村、山賊寨壯大。");return}
+  if(id==="county"){setMsg("縣城縣令勢力強大，暫不可攻。先佔鄰村、黑風寨壯大。");return}
   if(owned.includes(id)){setMsg("此地已佔領。");return}
   startBattle(id as BattleCtx);
  };
@@ -433,7 +439,7 @@ export default function App(){
 
    {(phase==="srpg"||phase==="lost")&&<div className="srpgScene" style={{backgroundImage:`url(${battleBgImg})`}}>
     <div className="srpgShade">
-     <h2>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征山賊寨"}　回合{turn}</h2>
+     <h2>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征黑風寨"}　回合{turn}</h2>
      <p className="counterNote">兵種相剋：騎剋弓・弓剋步・步剋騎（×1.3／被剋×0.8）　弓兵射程2-3格，步騎近戰1格</p>
      <div className="srpgGrid">
       {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
