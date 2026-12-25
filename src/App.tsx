@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -125,7 +125,7 @@ export default function App(){
   try{const m=await import("./gameImgs");imgsRef.current=m;setImgs(m);return m}
   finally{setLoading(false)}
  };
- const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",
+ const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",
   bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [identity,setIdentity]=useState("村民");
@@ -194,9 +194,9 @@ export default function App(){
    mk("teng","陳騰","ally","步兵",1,4,tengImg),
   ];
   const foes:Record<BattleCtx,Unit[]> ={
-   wang:[mk("wang","王三","enemy","步兵",7,2,wangFullImg,true),mk("b1","盜賊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊弓手","enemy","弓兵",8,1,wangFullImg)],
-   neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,1,wangFullImg)],
-   fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangFullImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,0,wangFullImg)],
+   wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true),mk("b1","盜賊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊弓手","enemy","弓兵",8,1,wangFullImg)],
+   neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangBattleImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,1,wangFullImg)],
+   fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangBattleImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,0,wangFullImg)],
   };
   return [...ally,...foes[ctx]];
  }
@@ -368,7 +368,7 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.side==="enemy"?im.wangFullImg:undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.side==="enemy"?(u.leader?im.wangBattleImg:im.wangFullImg):undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
