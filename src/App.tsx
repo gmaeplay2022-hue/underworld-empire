@@ -22,6 +22,8 @@ const nodes=[
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
 ];
 const introTalk=(im:GameImgs)=>[
+ {name:"旁白",img:"",text:"大曜王朝末年，旱災三年，田地龜裂，百姓流離。員山村的糧倉，是全村人活命的最後希望。"},
+ {name:"旁白",img:"",text:"這一夜，盜賊頭目王三帶著八十名盜賊摸進村口，要搶走糧倉的糧食。"},
  {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
  {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
  {name:"陳騰",img:"",text:"哥，糧倉門我守著，誰也別想進去！"},
@@ -147,11 +149,14 @@ export default function App(){
   preBattle.current={...g};setBattleCtx(ctx);setUnits(makeUnits(ctx,g));setTurn(1);setSelected(null);setPendingSkill(false);setPhase("srpg");
   setMsg(ctx==="wang"?"戰棋開始：點武將，藍格移動、紅格攻擊。擊敗王三隊！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征山賊寨：擊敗大頭目，佔領山賊寨！");
  };
+ const finishTalk=()=>{
+  if(talkKind==="intro")startBattle("wang");
+  else{setPhase("map");setMsg("陳翔成為村長。天下地圖開啟：招兵、收糧，搶佔鄰近地盤為王！")}
+ };
  const advanceTalk=()=>{
   if(!imgs)return;const lines=talkKind==="intro"?introTalk(imgs):victoryTalk(imgs);
   if(talk+1<lines.length){setTalk(talk+1);return}
-  if(talkKind==="intro")startBattle("wang");
-  else{setPhase("map");setMsg("陳翔成為村長。天下地圖開啟：招兵、收糧，搶佔鄰近地盤為王！")}
+  finishTalk();
  };
 
  const sel=units.find(u=>u.id===selected&&u.troop>0);
@@ -278,18 +283,21 @@ export default function App(){
  };
 
  const resetGame=async()=>{await loadImgs();
-  setPhase("explore");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
+  setPhase("talk");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
-  setMsg("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
+  setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。");
  };
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
   const unitImg=(u:Unit)=>u.id==="chen"?im.heroImg:u.id==="li"?im.liImg:u.side==="enemy"?im.wangFullImg:undefined;
-  setPhase(s.phase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
-  setGenerals(s.generals);setPos(s.pos);setTalk(s.talk);setTalkKind(s.talkKind);setDefeatedWang(s.defeatedWang);
+  const loadedPhase:Phase=s.phase==="explore"?(s.defeatedWang?"map":"talk"):s.phase;
+  const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
+  const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
+  setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
+  setGenerals(s.generals);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
   setUnits(s.units.map(u=>({...u,img:unitImg(u)})));setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);setSelected(null);setBusy(false);
   setSaveMenu(false);setScreen("game");setMsg("讀檔完成："+(s.msg||phaseLabel(s.phase)));
  };
@@ -367,11 +375,11 @@ export default function App(){
   {settingsBox}{saveMenuBox}{confirmModal}
  </div>;
 
- const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":"守住糧倉，前往村口";
+ const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
  const totalTroop=generals.chen+generals.li+generals.teng;
 
- return <div className="wrap">
+ return <div className={"wrap"+(phase==="talk"||phase==="story"?" storyMode":"")}>
   <header><h1>亂世英雄</h1><span>大曜王朝・陳翔・{identity}</span>
    <button onClick={()=>setScreen("home")}>首頁</button>
    <span>佔地{owned.length}・糧{grain}・金{gold}・兵力{totalTroop}</span>
@@ -383,9 +391,16 @@ export default function App(){
 
   <div className="board planD" ref={boardRef} onWheel={phase==="explore"?onWheel:undefined}
    onPointerDown={phase==="explore"?onPointerDown:undefined} onPointerMove={phase==="explore"?onPointerMove:undefined}
-   onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:undefined}>
+   onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:(phase==="talk"||phase==="story")?()=>advanceTalk():undefined}>
 
-   {(phase==="explore"||phase==="talk"||phase==="story")&&<>
+   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${battleBgImg})`}}>
+     <div className="storyShade"/>
+     <div className={"storyFigure left"+(talkLines[talk]?.name==="陳翔"?" speaking":"")}><img src={heroImg} alt="陳翔"/><b className="troop blue">陳翔・民兵 {generals.chen}</b></div>
+     <div className={"storyFigure right"+(talkLines[talk]?.name==="王三"?" speaking":"")}><img src={wangFullImg} alt="王三"/><b className="troop red">王三・盜賊 80</b></div>
+     <div className="questBox">{quest}</div>
+     <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
+    </div>}
+   {phase==="explore"&&<>
     <div className="viewport village" style={{backgroundImage:`url(${bgInImg})`,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
      <div className="unit exploreUnit heroWalk" style={{left:pos.x+"%",top:pos.y+"%"}}>
       <img src={heroImg} alt="陳翔"/><b className="troop blue">民兵 {generals.chen}</b></div>
@@ -446,7 +461,6 @@ export default function App(){
      <div className="acts battleActs">
       <button onClick={recruit}>招兵 民兵+10（糧20・金10）</button>
       <button onClick={harvest}>收糧推進</button>
-      <button onClick={()=>setPhase("explore")}>回員山村探索</button>
      </div>
     </div>
    </div>}
@@ -457,12 +471,12 @@ export default function App(){
    </div>}
   </div>
 
-  {(phase==="explore"||phase==="talk"||phase==="story")&&<div className="panel explorePanel">
+  {phase==="explore"&&<div className="panel explorePanel">
    <div><b>陳翔・{identity}</b> 民兵{generals.chen}／李寒鋒弓兵{generals.li}／陳騰步兵{generals.teng}<br/>
    技能：振奮軍心+10・弓箭齊射+8・衝鋒+8</div>
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
-  <p className="msg">{msg}</p>
+  {phase!=="talk"&&phase!=="story"&&<p className="msg">{msg}</p>}
   {saveMenuBox}{confirmModal}
  </div>;
 }

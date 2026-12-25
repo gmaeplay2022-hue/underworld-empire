@@ -152,3 +152,28 @@ body{caret-color:transparent}
 
 .homeTitle{font-family:"LXGW WenKai TC","Ma Shan Zheng","DFKai-SB","標楷體","KaiTi",serif;font-weight:700;font-size:clamp(72px,15vw,160px);letter-spacing:.06em;background:linear-gradient(180deg,#17110a 30%,#3a2a12 62%,#8a6414 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 3px 0 rgba(201,164,92,.9)) drop-shadow(0 10px 22px rgba(40,24,4,.55)) drop-shadow(0 0 30px rgba(255,244,214,.8));text-shadow:none}
 .homeSeal{font-family:"LXGW WenKai TC","Ma Shan Zheng","DFKai-SB","標楷體",serif}
+
+/* Story scene: dialogue inside background */
+.wrap.storyMode{position:relative}
+.wrap.storyMode header{position:absolute;top:0;left:0;right:0;z-index:20;background:linear-gradient(rgba(8,10,14,.88),rgba(8,10,14,.55) 75%,transparent);padding:8px 12px 18px;color:#fff}
+.wrap.storyMode header h1{font-size:22px}
+.storyScene{position:absolute;inset:0;background-size:cover;background-position:center;z-index:4;overflow:hidden}
+.storyShade{position:absolute;inset:0;background:linear-gradient(rgba(10,14,18,.06),transparent 45%,rgba(10,14,18,.38));pointer-events:none}
+.storyFigure{position:absolute;bottom:158px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.72;filter:grayscale(.35);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.storyFigure.left{left:7%}
+.storyFigure.right{right:7%}
+.storyFigure img{height:min(330px,46vh);width:auto;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(0,0,0,.55))}
+.storyFigure.speaking{opacity:1;filter:none;transform:scale(1.06)}
+.skipTalk{position:absolute;top:64px;right:12px;z-index:9;background:rgba(11,11,11,.82);border:2px solid #c9a45c;color:#ffe9b8;border-radius:10px;padding:10px 18px;font-size:16px;font-weight:800}
+.storyScene .questBox{top:64px;left:12px;right:auto}
+.talkOverlay{left:14px;right:14px;bottom:14px;width:auto;z-index:10;background:rgba(11,11,11,.88);border:2px solid #c9a45c;border-radius:14px;backdrop-filter:blur(3px)}
+.talkOverlay img{border-radius:12px 0 0 12px}
+.talkOverlay .talkFace{border-radius:12px 0 0 12px}
+@media(max-width:760px){
+ .storyFigure{bottom:138px}
+ .storyFigure.left{left:2%}.storyFigure.right{right:2%}
+ .storyFigure img{height:min(220px,36vh)}
+ .skipTalk{top:96px}
+ .storyScene .questBox{top:96px}
+ .talkOverlay{left:8px;right:8px;bottom:8px}
+}
