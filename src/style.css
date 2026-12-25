@@ -611,3 +611,11 @@ body{caret-color:transparent}
  .militiaStrip{left:64px;height:clamp(60px,8.5vh,70px)}
  .militiaOne:nth-child(2){margin-left:-9px}
 }
+
+/* 兵種統一尺寸：三圖同畫布同人物高度腳底對齊；戰鬥在主圖右方並排不擋主將，小兵為主圖一半，兩個一樣重疊有距離，血量2/1/0 */
+.militiaStrip{left:204px;bottom:0;height:clamp(66px,9.5vh,88.5px);z-index:3}
+.militiaOne:nth-child(2){margin-left:-10px}
+@media(max-width:760px){
+ .militiaStrip{left:108px;height:clamp(42px,6vh,49.5px)}
+ .militiaOne:nth-child(2){margin-left:-6px}
+}

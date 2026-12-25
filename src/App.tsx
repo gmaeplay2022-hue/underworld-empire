@@ -40,10 +40,10 @@ const introTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"都給老子聽著！老子是黑風寨小頭目王三，今天來搶糧！糧倉交出來，不然今晚燒了員山村！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"王三！這糧是全村人活命的，你搶走了，老弱婦孺怎麼辦？"},
  {name:"王三",img:im.wangTalkImg,text:"少廢話！老子只認糧，不認人！不交，就別怪我不客氣！"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"民兵集合！拿鋤頭的員山民兵跟我守糧倉——糧倉沒了，全村都得餓死！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"民兵集合！拿鋤頭的農民兵跟我守糧倉——糧倉沒了，全村都得餓死！"},
  {name:"陳騰",img:im.chentengTalkImg,text:"竹槍隊跟我衝！糧倉門我守著，誰也別想從我這裡過去！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"獵戶弓手上屋頂！我掩護你們，弓箭隨時放！"},
- {name:"旁白",img:"",text:"英雄帶領各自的兵種作戰，兵種站在英雄前方；英雄扣血，帶的兵會減少。身份提升，兵種也能進化。"},
+ {name:"旁白",img:"",text:"英雄帶領各自的兵種作戰，兵種站在英雄右方，尺寸為主將一半；英雄扣血，帶的兵會減少。身份提升，兵種也能進化。"},
 ];
 const victoryTalk=(im:GameImgs)=>[
  {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
@@ -116,7 +116,7 @@ const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"wangBattleImg"};
 const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
  {id:"infantry",label:"步兵線",cards:[
-  {name:"員山民兵",weapon:"鋤頭",leader:"陳翔",cond:"已編制",unlocked:true,imgKey:"militiaImg"},
+  {name:"農民兵",weapon:"鋤頭",leader:"陳翔",cond:"已編制",unlocked:true,imgKey:"militiaImg"},
   {name:"義勇軍",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
   {name:"精銳步兵",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
   {name:"君王衛隊",weapon:"？？？",leader:"陳翔",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"}]},
@@ -136,7 +136,7 @@ const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
   {name:"黑風寨衛",weapon:"？？？",leader:"王三",cond:"進化條件：劇情推進解鎖",unlocked:false,imgKey:"wangBattleImg"}]},
 ];
 const FORMATION=[
- {hero:"陳翔",route:"步兵線",troop:"員山民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"下一階：義勇軍（村長後劇情推進解鎖）"},
+ {hero:"陳翔",route:"步兵線",troop:"農民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"下一階：義勇軍（村長後劇情推進解鎖）"},
  {hero:"李寒鋒",route:"弓兵線",troop:"獵戶弓手",weapon:"獵弓",imgKey:"archerImg" as const,next:"下一階：弓兵（村長後劇情推進解鎖）"},
  {hero:"陳騰",route:"槍兵線",troop:"竹槍民兵",weapon:"竹槍",imgKey:"spearImg" as const,next:"下一階：槍兵（村長後劇情推進解鎖）"},
 ];
@@ -503,7 +503,7 @@ export default function App(){
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {troopView==="tutorial"&&<>
     <h2>兵種編制教學</h2>
-    <p className="troopIntro">民兵集合完成！每位英雄帶領自己的兵種作戰：兵種站在英雄前方顯示兩個，英雄扣血時兵會減少（滿血2、半血1、倒下0）。兵種可隨身份提升進化。</p>
+    <p className="troopIntro">民兵集合完成！每位英雄帶領自己的兵種作戰：兵種站在英雄右方顯示兩個，尺寸為主將一半、不擋主將，英雄扣血時兵會減少（滿血2、半血1、倒下0）。兵種可隨身份提升進化。</p>
     <div className="formationGrid">{FORMATION.map(f=><div key={f.hero} className="formationCard">
      <span className="troopCrop"><img src={troopImg(f.imgKey)} alt={f.troop}/></span>
      <b>{f.hero}</b><span>{f.route}・{f.troop}</span><small>武器：{f.weapon}</small></div>)}</div>
@@ -626,7 +626,7 @@ export default function App(){
         className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <b>{u.name}</b>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-        {u.id==="chen"&&imgs?.militiaImg&&militiaCount(u)>0&&<span className="militiaStrip" aria-label={`員山民兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.militiaImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
+        {u.id==="chen"&&imgs?.militiaImg&&militiaCount(u)>0&&<span className="militiaStrip" aria-label={`農民兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.militiaImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.id==="li"&&imgs?.archerImg&&militiaCount(u)>0&&<span className="militiaStrip archerStrip" aria-label={`獵戶弓手${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.archerImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.id==="teng"&&imgs?.spearImg&&militiaCount(u)>0&&<span className="militiaStrip spearStrip" aria-label={`竹槍民兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.spearImg} alt="" style={{marginLeft:(-k*100)+"%"}}/></span>)}</span>}
         {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
@@ -654,7 +654,7 @@ export default function App(){
         <span className="panelPortrait">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</span>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
-         {panelAlly.id==="chen"&&<span className="panelTroop">兵種：員山民兵 ×{militiaCount(panelAlly)}</span>}
+         {panelAlly.id==="chen"&&<span className="panelTroop">兵種：農民兵 ×{militiaCount(panelAlly)}</span>}
          {panelAlly.id==="li"&&<span className="panelTroop">兵種：獵戶弓手 ×{militiaCount(panelAlly)}</span>}
          {panelAlly.id==="teng"&&<span className="panelTroop">兵種：竹槍民兵 ×{militiaCount(panelAlly)}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
