@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;maBattleImg:string;maTalkImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;maBattleImg:string;maTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -210,9 +210,9 @@ const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;p
 };
 const HERO_TYPE_NOTE="英雄類型：領袖型、猛將型、智將型、突襲型、守將型、醫者型、進攻型。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
-type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg";shadow?:boolean;next:string};
+type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg";shadow?:boolean;next:string};
 const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
- chen:[{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"},{name:"鄉勇騎手",type:"騎兵",line:"騎兵線",tier:1,weapon:"農馬、短刀、布衣",imgKey:"militiaImg",shadow:true,next:"下一階：輕騎兵"}],
+ chen:[{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"},{name:"鄉勇騎手",type:"騎兵",line:"騎兵線",tier:1,weapon:"農馬、短刀、布衣",imgKey:"cavalryImg",next:"下一階：輕騎兵"}],
  teng:[{name:"竹槍民兵",type:"槍兵",line:"槍兵線",tier:1,weapon:"竹槍、粗布衣",imgKey:"spearImg",next:"下一階：鄉勇槍兵"},{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"}],
  li:[{name:"獵戶弓手",type:"弓兵",line:"弓兵線",tier:1,weapon:"獵弓、獸皮衣",imgKey:"archerImg",next:"下一階：鄉勇弓手"},{name:"竹槍民兵",type:"槍兵",line:"槍兵線",tier:1,weapon:"竹槍、粗布衣（埋伏）",imgKey:"spearImg",next:"下一階：鄉勇槍兵"}],
 };
@@ -261,7 +261,7 @@ const troopCap=(lead:number)=>lead;
 const charmRecruitBonus=(charm:number)=>Math.floor(charm/40);
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種五線五階段（2026-12-25確認）：英雄共用、慢慢進化；已編制一階顯示母圖，未開發黑色影子
-type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg";hp:number;atk:number;def:number;spd:number;heal?:number};
+type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg";hp:number;atk:number;def:number;spd:number;heal?:number};
 type TroopRoute={id:string;label:string;intro:string;cards:TroopCard[]};
 const evolveCond="進化條件：身份、佔地、糧食金錢與劇情推進一起達成後解鎖";
 const TROOP_ROUTES:TroopRoute[]=[
@@ -283,12 +283,12 @@ const TROOP_ROUTES:TroopRoute[]=[
   {name:"長弓兵",weapon:"長弓、皮甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"archerImg",hp:36,atk:17,def:7,spd:12},
   {name:"神射手",weapon:"強弓、輕鐵甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"archerImg",hp:42,atk:22,def:9,spd:13},
   {name:"神弓衛",weapon:"精鋼強弓、輕重甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"archerImg",hp:50,atk:28,def:12,spd:14}]},
- {id:"cavalry",label:"騎兵線",intro:"衝鋒型：速度最高。騎兵剋弓兵（+30%），被槍兵剋（-20%）。兵種階級獨立進化；鄉勇騎手圖像未做先影子。",cards:[
-  {name:"鄉勇騎手",weapon:"農馬、短刀、布衣",leader:"英雄共用",cond:"一階兵種（圖像未做先影子）",unlocked:true,shadow:true,imgKey:"militiaImg",hp:32,atk:9,def:4,spd:14},
-  {name:"輕騎兵",weapon:"戰馬、長刀、皮甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:40,atk:13,def:6,spd:16},
-  {name:"騎兵",weapon:"長槍、長刀、輕鐵甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:48,atk:17,def:9,spd:17},
-  {name:"精銳騎兵",weapon:"鋼槍、鐵甲戰馬",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:58,atk:22,def:13,spd:18},
-  {name:"鐵血鐵騎",weapon:"重甲、騎槍、披甲戰馬",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:70,atk:28,def:18,spd:19}]},
+ {id:"cavalry",label:"騎兵線",intro:"衝鋒型：速度最高。騎兵剋弓兵（+30%），被槍兵剋（-20%）。兵種階級獨立進化。",cards:[
+  {name:"鄉勇騎手",weapon:"農馬、短刀、布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"cavalryImg",hp:32,atk:9,def:4,spd:14},
+  {name:"輕騎兵",weapon:"戰馬、長刀、皮甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"cavalryImg",hp:40,atk:13,def:6,spd:16},
+  {name:"騎兵",weapon:"長槍、長刀、輕鐵甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"cavalryImg",hp:48,atk:17,def:9,spd:17},
+  {name:"精銳騎兵",weapon:"鋼槍、鐵甲戰馬",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"cavalryImg",hp:58,atk:22,def:13,spd:18},
+  {name:"鐵血鐵騎",weapon:"重甲、騎槍、披甲戰馬",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"cavalryImg",hp:70,atk:28,def:18,spd:19}]},
  {id:"medic",label:"醫療兵線",intro:"回血輔助：搭配英雄回血，階級越高回越多，可解毒、救重傷；攻擊弱，不剋任何兵種，被騎兵／弓兵攻擊更痛，需要保護；回血不受相剋影響。尚未編制，之後劇情推進解鎖。",cards:[
   {name:"救護民",weapon:"布條、草藥",leader:"英雄共用",cond:"未編制："+evolveCond,unlocked:false,imgKey:"archerImg",hp:26,atk:3,def:4,spd:9,heal:6},
   {name:"醫護民兵",weapon:"藥袋",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"archerImg",hp:32,atk:4,def:6,spd:10,heal:10},
