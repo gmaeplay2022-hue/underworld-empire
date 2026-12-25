@@ -135,3 +135,5 @@ html,body,#root{height:100%;overscroll-behavior:none}
  .srpgUnit b{font-size:10px}.mapNode{min-width:104px;padding:7px}
  .talkFace{width:92px;flex-basis:92px;font-size:38px}
 }
+.home,.homeTitle,.homeSub{user-select:none;-webkit-user-select:none;caret-color:transparent}
+body{caret-color:transparent}
