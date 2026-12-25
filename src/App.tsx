@@ -628,7 +628,6 @@ export default function App(){
   {id:"chen",name:"陳翔",met:true,img:imgs?.heroTalkInkImg,stats:routeStats("chen",heroRoutes)},
   {id:"li",name:"李寒鋒",met:true,img:imgs?.lihanfengTalkImg,stats:routeStats("li",heroRoutes)},
   {id:"teng",name:"陳騰",met:true,img:imgs?.chentengTalkImg,stats:routeStats("teng",heroRoutes)},
-  {id:"wang",name:"王三",met:true,img:imgs?.wangTalkImg,stats:GENERAL_STATS.wang},
   {id:"ma",name:"馬四",met:metMa,img:undefined,stats:ENEMY_STATS.neighbor.chief},
  ];
  const heroEntry=heroEntries.find(h=>h.id===heroSel)||heroEntries[0];
