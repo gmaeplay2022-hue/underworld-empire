@@ -1,5 +1,6 @@
 import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
+import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
 type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string};
 
@@ -185,7 +186,7 @@ export default function App(){
  const [slots,setSlots]=useState<Slot[]>(readSlots);
  const [saveMenu,setSaveMenu]=useState(false);
  const [settingsOpen,setSettingsOpen]=useState(false);
- const [soundOn,setSoundOn]=useState<boolean>(()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}").sound!==false}catch{return true}});
+ const [audioCfg,setAudioCfg]=useState<{musicOn:boolean;sfxOn:boolean;volume:number}>(()=>{try{const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");const legacy=v.sound!==false;return{musicOn:v.music!==undefined?v.music!==false:legacy,sfxOn:v.sfx!==undefined?v.sfx!==false:legacy,volume:Number.isFinite(v.volume)?Math.min(1,Math.max(0,v.volume)):0.8}}catch{return{musicOn:true,sfxOn:true,volume:0.8}}});
  const [saveNotice,setSaveNotice]=useState("");
  const importTargetRef=useRef(0);const importInputRef=useRef<HTMLInputElement>(null);
  const [confirmBox,setConfirmBox]=useState<{title:string;text:string;action:()=>void}|null>(null);
@@ -196,7 +197,10 @@ export default function App(){
  const preBattle=useRef({chen:50,li:30,teng:35});
  useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
  useEffect(()=>{if(screen!=="game"||phase!=="world")return;const t=setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},WORLD_MS);return()=>clearTimeout(t)},[screen,phase]);
- const toggleSound=()=>{const next=!soundOn;setSoundOn(next);try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:next}))}catch{}};
+ const updateAudio=(patch:Partial<{musicOn:boolean;sfxOn:boolean;volume:number}>)=>{unlockAudio();setAudioCfg(prev=>{const next={...prev,...patch};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({music:next.musicOn,sfx:next.sfxOn,volume:next.volume}))}catch{}return next})};
+ useEffect(()=>{setAudioConfig(audioCfg)},[audioCfg]);
+ useEffect(()=>{setMusicMode(screen==="home"?"home":phase==="srpg"||phase==="lost"?"battle":phase==="map"?"map":"story")},[screen,phase]);
+ useEffect(()=>{const unlock=()=>unlockAudio();const click=(e:Event)=>{unlockAudio();if((e.target as HTMLElement)?.closest?.("button"))playSfx("click")};window.addEventListener("pointerdown",unlock);window.addEventListener("keydown",unlock);window.addEventListener("click",click);return()=>{window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);window.removeEventListener("click",click)}},[]);
 
  const clampView=(v:any)=>{const el=boardRef.current;const w=el?el.clientWidth:0,h=el?el.clientHeight:0;const scale=Math.min(3,Math.max(1,v.scale));const mx=w*(scale-1)/2,my=h*(scale-1)/2;return{scale,x:Math.min(mx,Math.max(-mx,v.x)),y:Math.min(my,Math.max(-my,v.y))}};
  const onWheel=(e:any)=>{const el=boardRef.current;if(!el)return;const r=el.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;setView(v=>{const ns=Math.min(3,Math.max(1,v.scale*(e.deltaY<0?1.12:0.89)));const k=ns/v.scale;return clampView({scale:ns,x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k})})};
@@ -269,7 +273,7 @@ export default function App(){
   return{next,dmg,label:c.label,aName:a.name,dName:d.name};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
-  setAttrUnitId(null);
+  playSfx("victory");setAttrUnitId(null);
   if(ctx==="wang"){
    setDefeatedWang(true);setIdentity("村長");setGenerals({...preBattle.current});setTalkKind("victory");setTalk(0);setPhase("story");
    setMsg("勝利！王三供出縣令，村民推陳翔當村長。");
@@ -287,7 +291,7 @@ export default function App(){
  async function advanceBattle(next:Unit[],ctx:BattleCtx=battleCtx,turnNo:number=turn,guardActive:boolean=guard,crisisAlready:boolean=crisisDone){
   const leader=next.find(u=>u.side==="enemy"&&u.leader);
   if(leader&&leader.troop<=0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
-  if((next.find(u=>u.id==="chen")?.troop||0)<=0){setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
+  if((next.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
   const pending=pendingAlly(next);
   if(pending){setSelected(pending.id);setTargetId(t=>next.find(u=>u.id===t&&u.side==="enemy"&&u.troop>0)?t:(next.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||next.find(u=>u.side==="enemy"&&u.troop>0)?.id||null));setBusy(false);return}
   // 敵方回合
@@ -309,15 +313,16 @@ export default function App(){
     r={...r,dmg:half};
    }
    cur=cur.map(u=>u.id===actor.id?{...u,acted:true}:u);
+   playSfx(actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
    setAnim({id:actor.id,target:target.id,dmg:r.dmg});setUnits(cur);
    setMsg(`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
-  if((cur.find(u=>u.id==="chen")?.troop||0)<=0){setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
+  if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
   const reset=cur.map(u=>({...u,acted:false,moved:false}));
   const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null);setBusy(false);
   if(ctx==="wang"&&nt===2&&!crisisAlready){
-   setCrisis(true);setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！");return;
+   playSfx("crisis");setCrisis(true);setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！");return;
   }
   setMsg(`第${nt}回合，我方任意順序行動。點場上武將切換面板，任意攻擊敵人。`);
  }
@@ -330,6 +335,7 @@ export default function App(){
   setBusy(true);
   const r=applyDamage(units,sel.id,enemyId,totalBonus,skill);
   const next=r.next.map(u=>u.id===sel.id?{...u,acted:true}:u);
+  playSfx(skill?"skill":sel.id==="li"?"arrow":sel.id==="teng"?"thrust":"slash");setTimeout(()=>playSfx("hit"),200);
   setAnim({id:sel.id,target:enemyId,dmg:r.dmg,crit});setUnits(next);setPendingSkill(false);
   setMsg(crit?`天下興亡，匹夫有責！陳翔絕境暴擊${r.dName}，造成${r.dmg}傷害！`:`${r.aName}${skillName}${r.dName}，造成${r.dmg}傷害（${r.label}${bonus?"，技能+"+bonus:""}${sel.buff?"，振奮+"+sel.buff:""}）`);
   await sleep(900);setAnim(null);
@@ -350,7 +356,7 @@ export default function App(){
   if(energyOf(sel)<100){setMsg(`${sel.name}技能能量${energyOf(sel)}/100，未滿不能放技能。普攻+20、受擊+15。`);return}
   if(sel.id==="chen"){
    if(sel.buff>0){setMsg("振奮軍心已生效，下次攻擊+10。");return}
-   setUnits(units.map(u=>u.id==="chen"?{...u,buff:10,energy:0}:u));
+   playSfx("skill");setUnits(units.map(u=>u.id==="chen"?{...u,buff:10,energy:0}:u));
    setMsg("振奮軍心！技能能量歸零，全軍士氣大振，陳翔下次揮刀+10！");
   }else{
    const t=chosenTarget();
@@ -358,7 +364,7 @@ export default function App(){
   }
  };
  const formGuard=async()=>{
-  if(!sel||busy||crisis||sel.acted)return;setGuard(true);
+  if(!sel||busy||crisis||sel.acted)return;playSfx("guard");setGuard(true);
   const next=units.map(u=>u.id===sel.id?{...u,acted:true}:u);setUnits(next);
   setMsg(`${sel.name}結陣！本回合敵方傷害減半。陳騰：糧倉門我守著！`);
   await advanceBattle(next,battleCtx,turn,true,crisisDone);
@@ -378,12 +384,12 @@ export default function App(){
  // SLG map actions
  const recruit=()=>{
   if(grain<20||gold<10){setMsg("招兵需要糧食20、金錢10，資源不足。先收糧。");return}
-  setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:g.chen+10}));
+  playSfx("recruit");setGrain(grain-20);setGold(gold-10);setGenerals(g=>({...g,chen:g.chen+10}));
   setMsg("招募民兵+10（陳翔隊），花糧食20、金錢10。民兵每+10，陳翔戰鬥攻擊+1（上限+5）。");
  };
  const harvest=()=>{
   const g=owned.length*30,m=owned.reduce((s,id)=>s+(id==="fort"?30:10),0);
-  setGrain(v=>v+g);setGold(v=>v+m);setDay(d=>d+1);
+  playSfx("coin");setGrain(v=>v+g);setGold(v=>v+m);setDay(d=>d+1);
   setMsg(`收糧推進：佔領${owned.length}地，糧食+${g}、金錢+${m}。`);
  };
  const expedition=(id:string)=>{
@@ -543,7 +549,9 @@ export default function App(){
   <div className="saveMenu settingsMenu" onClick={e=>e.stopPropagation()}>
    <h2>設定</h2>
    <div className="settingRow"><span>全螢幕</span><button onClick={fullscreen}>切換全螢幕</button></div>
-   <div className="settingRow"><span>音效</span><button aria-pressed={soundOn} onClick={toggleSound}>音效：{soundOn?"開":"關"}</button></div>
+   <div className="settingRow"><span>音樂</span><button aria-pressed={audioCfg.musicOn} onClick={()=>updateAudio({musicOn:!audioCfg.musicOn})}>音樂：{audioCfg.musicOn?"開":"關"}</button></div>
+   <div className="settingRow"><span>音效</span><button aria-pressed={audioCfg.sfxOn} onClick={()=>updateAudio({sfxOn:!audioCfg.sfxOn})}>音效：{audioCfg.sfxOn?"開":"關"}</button></div>
+   <div className="settingRow settingVolume"><span>音量</span><input type="range" min={0} max={100} step={1} value={Math.round(audioCfg.volume*100)} aria-label="音量" onChange={e=>updateAudio({volume:Number(e.target.value)/100})}/><b>{Math.round(audioCfg.volume*100)}%</b></div>
    <div className="settingRow"><span>儲存點</span><button onClick={()=>{setSettingsOpen(false);setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>匯出 / 匯入儲存點</button></div>
    <div className="settingRow"><span>重新開始</span><button onClick={()=>{setSettingsOpen(false);askNewGame()}}>重新開始</button></div>
    <button className="closeMenu" onClick={()=>setSettingsOpen(false)}>關閉</button>

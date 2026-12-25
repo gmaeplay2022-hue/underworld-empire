@@ -597,3 +597,5 @@ body{caret-color:transparent}
 .codexDetail{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.45);border:1px solid #c9a45c;border-radius:12px;padding:12px 16px;line-height:1.6}
 .codexDetail b{color:#ffe9b8;font-size:20px}
 @media(max-width:640px){.formationGrid{grid-template-columns:1fr}.codexGrid{grid-template-columns:repeat(2,1fr)}.troopCrop{width:92px;height:92px}}
+.settingVolume input[type=range]{flex:1;min-width:120px;accent-color:#c9a45c;height:32px;cursor:pointer}
+.settingVolume b{min-width:52px;text-align:right;color:#ffe9b8}
