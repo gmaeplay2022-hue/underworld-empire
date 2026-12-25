@@ -591,7 +591,7 @@ export default function App(){
 
  return <div className={"wrap"+(phase==="world"||phase==="talk"||phase==="story"?" storyMode":"")+(phase==="world"?" worldMode":"")}>
   <header className="topBar">
-   <div className="topBrand"><h1>亂世英雄</h1><span>陳翔・{identity}</span></div>
+   <div className="topBrand"><h1>亂世英雄</h1></div>
    <div className="topRes" aria-label="資源">
     <span>佔地<b>{owned.length}</b></span><span>糧<b>{grain}</b></span><span>金<b>{gold}</b></span><span>兵<b>{totalTroop}</b></span>
    </div>

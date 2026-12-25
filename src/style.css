@@ -715,3 +715,67 @@ body{caret-color:transparent}
  .allySide .cineUnit.cineSel::before{left:6px}
  .enemySide .cineUnit.cineSel::before{left:-38px}
 }
+
+/* 專業戰鬥介面優化（2026-12-25確認）：人物下移站地面、陰影落地、血條縮短對齊、圓圈縮小貼腳、面板縮小技能放大置中訊息上方、標題回合縮小、背景壓暗 */
+.cineScene::before{background:
+ radial-gradient(ellipse 46% 58% at 50% 46%,rgba(243,234,216,.10),rgba(243,234,216,0) 62%),
+ radial-gradient(ellipse 72% 36% at 50% 80%,rgba(220,228,222,.10),rgba(220,228,222,0) 70%),
+ linear-gradient(180deg,rgba(6,9,13,.50),rgba(6,9,13,.44) 45%,rgba(6,9,13,.58))}
+.cineShade{background:linear-gradient(90deg,rgba(6,9,13,.30),transparent 28%,transparent 72%,rgba(6,9,13,.30))}
+.srpgShade h2.battleTitle{top:72px;font-size:clamp(18px,2.2vw,24px);gap:9px}
+.turnBadge{padding:1px 11px}
+.turnPhase{padding:1px 10px}
+.cineField{margin-top:120px}
+.cineUnit.slot0{top:2%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:34%}
+.cineUnit.slot2{top:66%}
+.cineUnit img{filter:drop-shadow(0 8px 6px rgba(0,0,0,.55))}
+.cineUnit.cineSel img{filter:drop-shadow(0 0 9px rgba(255,214,106,.55)) drop-shadow(0 8px 6px rgba(0,0,0,.55))}
+.cineUnit::after{bottom:-3px;width:218px;height:22px;background:radial-gradient(ellipse,rgba(0,0,0,.60),rgba(0,0,0,0) 68%)}
+.enemyUnit::after{width:176px}
+@keyframes selFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.cineHp{width:118px;height:6px}
+.cineUnit.cineSel::before{bottom:-5px;width:248px;height:30px}
+.allySide .cineUnit.cineSel::before{left:38px}
+.enemySide .cineUnit.cineSel::before{left:-32px}
+.battleBottom{grid-template-columns:minmax(260px,25%) minmax(0,1fr) minmax(260px,25%);gap:12px;padding:8px 14px 10px}
+.singlePanel{padding:9px 11px;border-radius:14px}
+.singlePanelInner{gap:11px}
+.panelPortrait{width:72px;height:72px}
+.panelInfo{gap:3px}
+.panelName{font-size:22px}
+.panelTroop,.panelBarLabel{font-size:13px}
+.panelInfo .panelHp,.panelEnergy{height:11px}
+.srpgShade .battleCenter{gap:10px;justify-content:flex-end}
+.srpgShade .battleCenter .battleMsg{font-size:15px;padding:5px 14px}
+.srpgShade .battleCenter .battleActs{width:min(680px,100%);gap:9px}
+.srpgShade .battleCenter .battleActs button{min-height:54px;padding:12px 8px;font-size:18px}
+@media(max-width:760px){
+ .srpgShade h2.battleTitle{top:98px;font-size:17px;gap:6px}
+ .cineField{margin-top:150px}
+ .cineUnit.slot0{top:1%}
+ .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:33%}
+ .cineUnit.slot2{top:65%}
+ .cineUnit::after{width:126px;height:15px;bottom:-2px}
+ .enemyUnit::after{width:96px}
+ .cineHp{width:76px;height:5px}
+ .cineUnit.cineSel::before{bottom:-4px;width:140px;height:20px}
+ .allySide .cineUnit.cineSel::before{left:14px}
+ .enemySide .cineUnit.cineSel::before{left:-20px}
+ .battleBottom{gap:7px;padding:6px 7px 8px}
+ .singlePanel{padding:6px 7px;border-radius:12px}
+ .singlePanelInner{gap:7px}
+ .panelPortrait{width:50px;height:50px}
+ .panelName{font-size:16px}
+ .panelTroop,.panelBarLabel{font-size:11px}
+ .panelInfo .panelHp,.panelEnergy{height:8px}
+ .srpgShade .battleCenter{gap:7px}
+ .srpgShade .battleCenter .battleMsg{font-size:13px;padding:4px 10px}
+ .srpgShade .battleCenter .battleActs{gap:6px}
+ .srpgShade .battleCenter .battleActs button{min-height:48px;padding:10px 3px;font-size:14px}
+}
+.srpgShade .battleCenter .battleActs button{height:60px}
+@media(max-width:760px){
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .srpgShade .battleCenter .battleActs button{height:56px}
+}
