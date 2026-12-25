@@ -24,8 +24,13 @@ const nodes=[
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_MS=WORLD_LINES.length*1200+2200;
 const introTalk=(im:GameImgs)=>[
- {name:"旁白",img:"",text:"大曜王朝末年，旱災三年，田地龜裂，百姓流離。員山村的糧倉，是全村人活命的最後希望。"},
- {name:"旁白",img:"",text:"這一夜，盜賊頭目王三帶著八十名盜賊摸進村口，要搶走糧倉的糧食。"},
+ {name:"旁白",img:"",text:"員山村，清晨。炊煙升起，村民開始一天的生活。"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"砍完這捆柴，就去糧倉幫忙。今天的糧，要曬乾才好存放。"},
+ {name:"陳騰",img:"",text:"哥！娘說今晚煮粥，叫你早點回家！"},
+ {name:"李寒鋒",img:im.liImg,text:"山裡獵物越來越少了……這世道，連野獸都活不下去。"},
+ {name:"旁白",img:"",text:"糧倉裡的糧，是全村人熬過旱災的希望。誰也不知道，危險正在靠近。"},
+ {name:"旁白",img:"",text:"黃昏，村口傳來馬蹄聲，火把一支支亮起。"},
+ {name:"村民",img:"",text:"不好了！盜賊來了！好多人！"},
  {name:"王三",img:im.wangTalkImg,text:"糧倉交出來，不然燒了員山村！"},
  {name:"李寒鋒",img:im.liImg,text:"陳翔，我在屋頂掩護，弓箭隨時放！"},
  {name:"陳騰",img:"",text:"哥，糧倉門我守著，誰也別想進去！"},
@@ -380,6 +385,8 @@ export default function App(){
 
  const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
+ const curTalk=talkLines.length?talkLines[Math.min(Math.max(0,talk),talkLines.length-1)]:null;
+ const isNarration=curTalk?.name==="旁白";
  const totalTroop=generals.chen+generals.li+generals.teng;
 
  return <div className={"wrap"+(phase==="world"||phase==="talk"||phase==="story"?" storyMode":"")+(phase==="world"?" worldMode":"")}>
@@ -476,9 +483,9 @@ export default function App(){
     </div>
    </div>}
 
-   {(phase==="talk"||phase==="story")&&<div className="talkBar talkOverlay" onClick={e=>{e.stopPropagation();advanceTalk()}}>
-    {talkLines[talk].img?<img src={talkLines[talk].img} alt={talkLines[talk].name+"對話立繪"}/>:<div className="talkFace">{talkLines[talk].name[0]}</div>}
-    <div className="talkText"><b>{talkLines[talk].name}</b><p>{talkLines[talk].text}</p><small>{talk+1} / {talkLines.length}　點一下繼續</small></div>
+   {(phase==="talk"||phase==="story")&&curTalk&&<div className={"talkBar talkOverlay"+(isNarration?" narration":"")} onClick={e=>{e.stopPropagation();advanceTalk()}}>
+    {!isNarration&&(curTalk.img?<img src={curTalk.img} alt={curTalk.name+"對話立繪"}/>:curTalk.name!=="村民"&&<div className="talkFace">{curTalk.name[0]}</div>)}
+    <div className="talkText">{!isNarration&&<b>{curTalk.name}</b>}<p>{curTalk.text}</p><small>{Math.min(talk,talkLines.length-1)+1} / {talkLines.length}　點一下繼續</small></div>
    </div>}
   </div>
 
