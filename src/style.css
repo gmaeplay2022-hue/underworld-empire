@@ -888,40 +888,50 @@ body{caret-color:transparent}
  .cineUnit.slot2{top:calc(64% + 24px)}
 }
 
-/* 戰鬥站位優化（2026-12-25確認）：雙方往中間、人物3上提不被面板擋、三列平均、血條腳下、面板縮小 */
-.allySide .cineUnit{left:18%}
-.enemySide .cineUnit{right:18%}
-.cineUnit.slot0{top:3%}
-.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:32%}
-.cineUnit.slot2{top:57%}
-.cineUnit .cineHp{order:5;margin-top:2px}
+/* 戰鬥站位（2026-12-25確認）：三列22/46/70%，主圖小兵同列腳底對齊，血條腳下，選取圈包主圖小兵，面板不擋下列 */
+.allySide .cineUnit{left:15%}
+.enemySide .cineUnit{right:15%}
+.cineUnit.slot0{top:22%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:46%}
+.cineUnit.slot2{top:70%}
+.cineUnit img,.cineUnit.chenCineUnit img{height:clamp(118px,15.5vh,142px);width:150px;object-position:center bottom}
+.cineUnit img.maBattleImg{width:198px;height:clamp(118px,15.5vh,142px);transform:translateX(24px)}
+.cineUnit img.banditBattleImg{width:88px;height:calc(clamp(118px,15.5vh,142px)*.82);transform:none!important}
+.militiaStrip{left:calc(50% + 54px);bottom:14px;height:clamp(59px,7.75vh,71px)}
+.enemyTroopStrip{left:auto;right:calc(50% + 54px)}
+.enemyUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 72px)}
+.enemyUnit.banditUnit .daoTroopStrip{right:calc(50% + 40px)}
+.militiaOne img{object-position:center bottom}
+.cineUnit .cineHp{order:5;margin-top:3px}
+.cineUnit::after{bottom:7px}
+.cineUnit.cineSel::before{bottom:1px;width:252px;height:30px}
+.allySide .cineUnit.cineSel::before{left:30px}
+.enemySide .cineUnit.cineSel::before{left:-30px}
 .battleBottom{grid-template-columns:minmax(230px,23%) minmax(0,1fr) minmax(230px,23%);padding:7px 12px 9px}
-.singlePanel{padding:7px 10px}
+.singlePanel{padding:7px 10px;min-width:0;overflow:hidden}
 .panelPortrait{width:62px;height:62px}
 .panelName{font-size:20px}
+.panelInfo{overflow:hidden}
+.panelTroop,.panelBarLabel{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){
- .allySide .cineUnit{left:12%}
- .enemySide .cineUnit{right:12%}
- .cineUnit.slot0{top:2%}
- .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:31%}
- .cineUnit.slot2{top:56%}
+ .allySide .cineUnit{left:4%}
+ .enemySide .cineUnit{right:4%}
+ .cineUnit.slot0{top:22%}
+ .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:46%}
+ .cineUnit.slot2{top:70%}
+ .cineUnit img,.cineUnit.chenCineUnit img{height:clamp(76px,10.5vh,90px);width:92px}
+ .cineUnit img.maBattleImg{width:116px;height:clamp(76px,10.5vh,90px);transform:translateX(14px)}
+ .cineUnit img.banditBattleImg{width:54px;height:calc(clamp(76px,10.5vh,90px)*.82)}
+ .militiaStrip{left:calc(50% + 34px);bottom:13px;height:clamp(38px,5.25vh,45px)}
+ .enemyTroopStrip{left:auto;right:calc(50% + 34px)}
+ .enemyUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 44px)}
+ .enemyUnit.banditUnit .daoTroopStrip{right:calc(50% + 25px)}
+ .cineUnit::after{bottom:6px}
+ .cineUnit.cineSel::before{bottom:0;width:146px;height:20px}
+ .allySide .cineUnit.cineSel::before{left:12px}
+ .enemySide .cineUnit.cineSel::before{left:-26px}
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .singlePanel{padding:5px 6px}
  .panelPortrait{width:44px;height:44px}
  .panelName{font-size:15px}
 }
-/* 盜賊甲乙朝左根源修正：原圖已朝左，主圖不翻轉與小兵一致，刀左頭巾尾右 */
-.enemyUnit img.banditBattleImg{transform:none!important}
-.cineUnit.slot0{top:0}
-.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:30%}
-.cineUnit.slot2{top:56%}
-@media(max-width:760px){
- .cineUnit.slot0{top:0}
- .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:30%}
- .cineUnit.slot2{top:57%}
- .militiaStrip{left:86px;height:42px}
- .enemyTroopStrip{left:auto;right:86px}
- .enemyUnit.banditUnit .daoTroopStrip{right:78px}
-}
-.singlePanel{min-width:0;overflow:hidden}
-.panelInfo{overflow:hidden}
-.panelTroop,.panelBarLabel{overflow:hidden;text-overflow:ellipsis}
