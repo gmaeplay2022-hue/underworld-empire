@@ -450,18 +450,19 @@ body{caret-color:transparent}
  .panelInfo .panelHp,.panelEnergy{height:9px}
 }
 
-/* 員山民兵三人組：陳翔主圖後方跟隨，依血量3/2/1/0，攻擊隨主圖一起衝 */
+/* 兵種兩個相同立繪：主圖右側前方錯開不遮臉，滿血2半血1陣亡0，攻擊隨主圖一起衝 */
 .cineUnit .mainBattleImg{position:relative;z-index:2}
-.militiaStrip{position:absolute;left:-52px;bottom:-2px;width:192px;height:92px;display:flex;z-index:1;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
-.militiaOne{flex:0 0 33.333%;height:100%;overflow:hidden}
+.militiaStrip{position:absolute;left:96px;bottom:-6px;width:132px;height:92px;display:flex;z-index:3;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+.militiaOne{flex:0 0 50%;height:100%;overflow:hidden}
+.militiaOne:nth-child(2){transform:translate(-18px,16px)}
 .militiaOne img{width:300%!important;height:100%!important;max-width:none;object-fit:fill;animation:none!important}
 .panelTroop{color:#ffe9a8;font-size:13px;font-weight:800;white-space:nowrap}
-@media(max-width:760px){.militiaStrip{left:-2px;bottom:0;width:104px;height:50px}.panelTroop{font-size:11px}}
+@media(max-width:760px){.militiaStrip{left:44px;bottom:-2px;width:76px;height:50px}.militiaOne:nth-child(2){transform:translate(-10px,9px)}.panelTroop{font-size:11px}}
 
-/* 獵戶弓手三人組：李寒鋒主圖後方跟隨，依血量3/2/1/0 */
+/* 獵戶弓手：李寒鋒右側前方兩個相同，滿血2半血1陣亡0 */
 .archerStrip{height:77px}
 @media(max-width:760px){.archerStrip{height:42px}}
 
-/* 竹槍民兵三人組：陳騰主圖後方跟隨，依血量3/2/1/0 */
+/* 竹槍民兵：陳騰右側前方兩個相同，滿血2半血1陣亡0 */
 .spearStrip{height:62px}
 @media(max-width:760px){.spearStrip{height:34px}}
