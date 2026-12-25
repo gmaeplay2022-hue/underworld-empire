@@ -308,3 +308,21 @@ body{caret-color:transparent}
 .cineUnit.chenCineUnit img{height:152px}
 .cineUnit.chenCineUnit b,.cineUnit.chenCineUnit em{white-space:nowrap}
 @media(max-width:760px){.cineUnit.chenCineUnit img{height:94px}.cineUnit.chenCineUnit b{font-size:12px}}
+
+/* 電影戰鬥修復：左右卡片等寬、單位不壓標題/訊息/按鈕 */
+.cineField{padding:142px 4vw 150px;align-items:flex-start}
+.cineSide{width:min(300px,34%);gap:10px}
+.enemySide{align-items:stretch}
+.cineUnit{width:100%;padding:6px}
+.cineUnit img{height:96px}
+.cineUnit.chenCineUnit img{height:122px}
+.cineUnit b{white-space:nowrap}
+.crisisBox{width:min(520px,92vw)}
+@media(max-width:760px){
+ .cineField{padding:158px 2vw 210px}
+ .cineSide{width:42%;gap:7px}
+ .cineUnit img{height:56px}
+ .cineUnit.chenCineUnit img{height:74px}
+ .cineUnit b{font-size:12px}
+ .troopDots{font-size:10px;letter-spacing:3px}
+}
