@@ -419,7 +419,6 @@ export default function App(){
    {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${battleBgImg})`}}>
      <div className="storyShade"/>
 
-     <div className="questBox">{quest}</div>
      <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
     </div>}
    {phase==="explore"&&<>
