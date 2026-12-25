@@ -1009,17 +1009,17 @@ body{caret-color:transparent}
 .wrap.worldMode header.topBar{display:none!important}
 .worldScene.fast .worldBg,.worldScene.fast .worldShade{transition-duration:.9s}
 /* 戰前佈陣六斜角（2026-12-25） */
-.deployBoard{position:relative;height:340px;margin:14px 0;background:linear-gradient(160deg,rgba(201,164,92,.16),rgba(0,0,0,.35));border:1px solid #8a6a2f;border-radius:14px;overflow:hidden}
-.deploySlot{position:absolute;width:128px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;background:rgba(20,14,8,.72);border:2px solid #c9a45c;border-radius:14px;color:#fff;padding:8px 6px;cursor:pointer}
+.deployBoard{position:relative;height:380px;margin:14px 0;background:linear-gradient(160deg,rgba(201,164,92,.16),rgba(0,0,0,.35));border:1px solid #8a6a2f;border-radius:14px;overflow:hidden}
+.deploySlot{position:absolute;width:128px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;background:rgba(20,14,8,.72);border:2px solid #c9a45c;border-radius:14px;color:#fff;padding:8px 6px;cursor:pointer}
 .deploySlot b{color:#ffe9b8;font-size:17px}.deploySlot small{color:#d8c9a3;font-size:12px}
 .deploySel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.45),0 0 18px rgba(255,190,80,.35)}
 .deployEmpty{border-style:dashed;border-color:#7a6a4a;color:#b8a888;cursor:default;background:rgba(0,0,0,.35)}
 .deployNum{position:absolute;top:6px;left:8px;width:20px;height:20px;border-radius:50%;background:#5a3a10;color:#ffe9b8;font-size:12px;font-weight:800;display:grid;place-items:center}
-.deployHero{width:62px;height:62px;border-radius:50%;overflow:hidden;border:2px solid #ffd98a;background:#fff}
-.deployHero img{width:100%;height:100%;object-fit:cover;object-position:top}
+.deployHero{width:88px;height:88px;border-radius:12px;overflow:hidden;border:2px solid #ffd98a;background:#fff}
+.deployHero img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .deployTroop{position:absolute;right:8px;bottom:26px;width:34px;height:44px;overflow:hidden}
 .deployTroop img{width:300%;height:100%;max-width:none;object-fit:fill}
-.deployPos1{left:2%;top:2%}.deployPos2{left:20%;top:30%}.deployPos3{left:38%;top:58%}
-.deployPos4{left:52%;top:2%}.deployPos5{left:68%;top:30%}.deployPos6{left:calc(100% - 134px);top:58%}
+.deployPos1{left:2%;top:1%}.deployPos2{left:20%;top:29%}.deployPos3{left:38%;top:57%}
+.deployPos4{left:52%;top:1%}.deployPos5{left:68%;top:29%}.deployPos6{left:calc(100% - 134px);top:57%}
 .deployDetail{margin-top:10px}
-@media(max-width:640px){.deployBoard{height:300px}.deploySlot{width:96px;min-height:104px;padding:6px 3px}.deploySlot b{font-size:15px}.deployHero{width:50px;height:50px}.deploySlot{width:88px}.deployPos1{left:0;top:1%}.deployPos2{left:17%;top:32%}.deployPos3{left:34%;top:63%}.deployPos4{left:51%;top:1%}.deployPos5{left:68%;top:32%}.deployPos6{left:calc(100% - 90px);top:63%}}
+@media(max-width:640px){.deployBoard{height:370px}.deploySlot{width:88px;min-height:126px;padding:6px 3px}.deploySlot b{font-size:15px}.deployHero{width:66px;height:66px}.deployPos1{left:0;top:1%}.deployPos2{left:17%;top:30%}.deployPos3{left:34%;top:57%}.deployPos4{left:51%;top:1%}.deployPos5{left:68%;top:30%}.deployPos6{left:calc(100% - 90px);top:57%}}

@@ -780,8 +780,7 @@ export default function App(){
     const t=formationTroop(f.id,heroRoutes,heroRouteLocked)!;const entry=heroEntries.find(h=>h.id===f.id)!;
     return <button key={f.id} className={"deploySlot deployPos"+(i+1)+(heroSel===f.id?" deploySel":"")} onClick={()=>setHeroSel(f.id)} aria-pressed={heroSel===f.id} aria-label={"佈陣位置"+(i+1)+" "+f.hero}>
      <span className="deployNum">{i+1}</span>
-     <span className="deployHero"><img src={entry.img} alt={f.hero}/></span>
-     <span className="deployTroop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt=""/></span>
+     <span className="deployHero"><img src={entry.img} alt={f.hero+"對話立繪"}/></span>
      <b>{f.hero}</b><small>{t.name}・一階</small>
     </button>})}
   </div>
