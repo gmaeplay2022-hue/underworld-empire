@@ -872,9 +872,18 @@ body{caret-color:transparent}
 }
 
 /* 青河盜賊甲乙修正（2026-12-25）：主圖朝左、視覺高度與馬四一致、小兵左方不重疊 */
-.cineUnit img.banditBattleImg{width:97px;height:calc(clamp(132px,19vh,177px)*.76);transform:scaleX(-1)}
+.cineUnit img.banditBattleImg{width:97px;height:calc(clamp(132px,19vh,177px)*.76)}
 .enemyUnit.banditUnit .daoTroopStrip{right:186px}
 @media(max-width:760px){
  .cineUnit img.banditBattleImg{width:55px;height:calc(clamp(84px,12vh,99px)*.76)}
  .enemyUnit.banditUnit .daoTroopStrip{right:102px}
+}
+
+/* 雙方人物2與3距離拉開（2026-12-25）：上下各拉開，血條貼腳下不擋人物 */
+.cineUnit.slot0{top:calc(9% - 40px)}
+.cineUnit.slot2{top:calc(65% + 40px)}
+.cineUnit .cineHp{order:5;margin-top:2px}
+@media(max-width:760px){
+ .cineUnit.slot0{top:calc(10% - 24px)}
+ .cineUnit.slot2{top:calc(64% + 24px)}
 }
