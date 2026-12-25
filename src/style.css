@@ -457,3 +457,7 @@ body{caret-color:transparent}
 .militiaOne img{width:300%!important;height:100%!important;max-width:none;object-fit:fill;animation:none!important}
 .panelTroop{color:#ffe9a8;font-size:13px;font-weight:800;white-space:nowrap}
 @media(max-width:760px){.militiaStrip{left:-2px;bottom:0;width:104px;height:50px}.panelTroop{font-size:11px}}
+
+/* 獵戶弓手三人組：李寒鋒主圖後方跟隨，依血量3/2/1/0 */
+.archerStrip{height:77px}
+@media(max-width:760px){.archerStrip{height:42px}}
