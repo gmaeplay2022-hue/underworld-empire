@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -233,9 +233,9 @@ export default function App(){
    mk("teng","陳騰","ally","步兵",1,4,tengImg),
   ];
   const foes:Record<BattleCtx,Unit[]> ={
-   wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true),mk("b1","盜賊","enemy","步兵",7,4,wangFullImg),mk("b2","盜賊弓手","enemy","弓兵",8,1,wangFullImg)],
-   neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangBattleImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,1,wangFullImg)],
-   fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangBattleImg,true),mk("b1","山賊","enemy","步兵",7,4,wangFullImg),mk("b2","山賊弓手","enemy","弓兵",8,0,wangFullImg)],
+   wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
+   neighbor:[mk("chief","山賊頭目","enemy","步兵",7,2,wangBattleImg,true)],
+   fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangBattleImg,true)],
   };
   return [...ally,...foes[ctx]];
  }
@@ -409,13 +409,13 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.side==="enemy"?(u.leader?im.wangBattleImg:im.wangFullImg):undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=loadedKind==="intro"?introTalk(im):victoryTalk(im);
   setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   setGenerals(s.generals);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
-  const loadedUnits=s.units.map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals));
+  const loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals));
   preBattle.current={...s.generals};
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
   setGuard(false);setCrisis(false);setCrisisDone(s.turn>2);setAttrUnitId(null);setAnim(null);
@@ -639,10 +639,11 @@ export default function App(){
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
        {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" onClick={()=>selectTarget(u)}
-        className={"cineUnit enemyUnit slot"+i+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <b>{u.name}</b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
-        {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
+        {u.leader&&imgs?.banditImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
+        {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
       </div>
@@ -686,6 +687,7 @@ export default function App(){
         <span className="panelPortrait">{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</span>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
+         {panelEnemy.leader&&<span className="panelTroop">兵種：黑風寨手下 ×{militiaCount(panelEnemy)}</span>}
          <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
          <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
          <span className="panelBarLabel">技能能量 {energyOf(panelEnemy)} / 100</span>

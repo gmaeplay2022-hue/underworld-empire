@@ -619,3 +619,12 @@ body{caret-color:transparent}
  .militiaStrip{left:108px;height:clamp(42px,6vh,49.5px)}
  .militiaOne:nth-child(2){margin-left:-6px}
 }
+
+
+/* 黑風寨手下：敵方頭目左方兩個一樣一半尺寸，血量2/1/0，取代寫實盜賊/盜賊弓手單位 */
+.enemyTroopStrip{left:auto;right:204px}
+.enemyUnit .militiaOne img{transform:none!important}
+.enemySide .cineUnit.cineSel:not(.chargingL) .enemyTroopStrip{animation:selFloat 1.6s ease-in-out infinite}
+@media(max-width:760px){
+ .enemyTroopStrip{left:auto;right:108px}
+}
