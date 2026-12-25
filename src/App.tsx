@@ -326,6 +326,7 @@ export default function App(){
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",
   bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
+ const [worldBright,setWorldBright]=useState(false);const [worldFast,setWorldFast]=useState(false);const worldTimersRef=useRef<number[]>([]);
  const [identity,setIdentity]=useState("村民");
  const [grain,setGrain]=useState(120);const [gold,setGold]=useState(80);
  const [owned,setOwned]=useState<string[]>(["yuanshan"]);
@@ -368,7 +369,8 @@ export default function App(){
  const unitsRef=useRef<Unit[]>([]);unitsRef.current=units;
  const preBattle=useRef({chen:50,li:30,teng:35});
  useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
- useEffect(()=>{if(screen!=="game"||phase!=="world")return;const t=setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},WORLD_MS);return()=>clearTimeout(t)},[screen,phase]);
+ useEffect(()=>{if(screen!=="game"||phase!=="world")return;setWorldBright(false);setWorldFast(false);const goTalk=()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")};worldTimersRef.current=[window.setTimeout(()=>setWorldBright(true),WORLD_MS),window.setTimeout(goTalk,WORLD_MS+3200)];return()=>{worldTimersRef.current.forEach(clearTimeout);worldTimersRef.current=[]}},[screen,phase]);
+ const skipWorld=()=>{worldTimersRef.current.forEach(clearTimeout);setWorldFast(true);setWorldBright(true);worldTimersRef.current=[window.setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},1100)]};
  const updateAudio=(patch:Partial<{musicOn:boolean;sfxOn:boolean;volume:number}>)=>{unlockAudio();setAudioCfg(prev=>{const next={...prev,...patch};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({music:next.musicOn,sfx:next.sfxOn,volume:next.volume}))}catch{}return next})};
  useEffect(()=>{setAudioConfig(audioCfg)},[audioCfg]);
  useEffect(()=>{setMusicMode(screen==="home"?"home":phase==="srpg"||phase==="lost"?"battle":phase==="map"?"map":"story")},[screen,phase]);
@@ -872,14 +874,15 @@ export default function App(){
    onPointerDown={phase==="explore"?onPointerDown:undefined} onPointerMove={phase==="explore"?onPointerMove:undefined}
    onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:(phase==="talk"||phase==="story")?()=>advanceTalk():undefined}>
 
-   {phase==="world"&&<div className="worldScene" style={{backgroundImage:`url(${storyBgImg})`}}>
-     <div className="worldShade" style={{animationDuration:WORLD_MS+"ms"}}/>
+   {phase==="world"&&<div className={"worldScene"+(worldBright?" bright":"")+(worldFast?" fast":"")}>
+     <div className="worldBg" style={{backgroundImage:`url(${storyBgImg})`}}/>
+     <div className="worldShade"/>
      <div className="worldText" aria-label="世界觀敘述">
       <div className="worldScroll" style={{animationDuration:WORLD_MS+"ms"}}>
        {WORLD_LINES.map((line,i)=><p key={i} style={{animationDelay:(i*2.5)+"s"}}>{line}</p>)}
       </div>
      </div>
-     <button className="skipWorld" onClick={e=>{e.stopPropagation();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
+     <button className="skipWorld" onClick={e=>{e.stopPropagation();skipWorld()}}>跳過 ≫</button>
     </div>}
    {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${storyBgImg})`}}>
      <div className="storyShade"/>

@@ -216,10 +216,13 @@ body{caret-color:transparent}
 }
 
 /* Worldview narration */
-.worldScene{position:absolute;inset:0;background-size:cover;background-position:center;z-index:4;overflow:hidden;animation:worldFadeIn .8s ease both}
-.worldShade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(5,8,12,.55),rgba(5,8,12,.88) 78%);pointer-events:none;animation-name:worldDarken;animation-timing-function:linear;animation-fill-mode:forwards}
-@keyframes worldDarken{0%,90%{opacity:1}100%{opacity:1;background:rgba(0,0,0,.96)}}
-.worldText{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;pointer-events:none}
+.worldScene{position:absolute;inset:0;background:#000;z-index:4;overflow:hidden}
+.worldBg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 3s ease;pointer-events:none}
+.worldScene.bright .worldBg{opacity:1}
+.worldShade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity 3s ease;pointer-events:none}
+.worldScene.bright .worldShade{opacity:0}
+.worldText{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;pointer-events:none;opacity:1;transition:opacity .8s ease}
+.worldScene.bright .worldText{opacity:0}
 .worldScroll{padding:0 24px;text-align:center;animation-name:worldScroll;animation-timing-function:linear;animation-fill-mode:forwards;will-change:transform}
 .worldScroll p{margin:0 0 .9em;font-family:"LXGW WenKai TC","Ma Shan Zheng","DFKai-SB","標楷體","KaiTi",serif;font-weight:700;font-size:clamp(21px,3.4vw,34px);line-height:1.55;letter-spacing:.08em;color:#f2d492;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 22px rgba(201,164,92,.35);opacity:0;animation:worldLine 2s ease forwards}
 .worldScroll p:last-child{color:#ffe9b8;font-size:clamp(24px,4vw,40px)}
@@ -1001,3 +1004,7 @@ body{caret-color:transparent}
  .cineField.fourEnemies .enemySide .cineUnit.slot2{top:48%;right:8%}
  .cineField.fourEnemies .enemySide .cineUnit.slot3{top:72%;right:12%}
 }
+
+/* 開頭全黑：頂欄隱藏；跳過快速亮起 */
+.wrap.worldMode header.topBar{display:none!important}
+.worldScene.fast .worldBg,.worldScene.fast .worldShade{transition-duration:.9s}
