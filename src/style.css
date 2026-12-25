@@ -980,3 +980,10 @@ body{caret-color:transparent}
  .cineUnit img.mainBattleImg{height:clamp(76px,10.5vh,90px)!important;max-width:116px}
  .cineUnit img.mainBattleImg.maBattleImg{transform:translateX(10px)}
 }
+
+/* 羅煞趙德海衙役捕快剪影（2026-12-25）：主圖與雙方主圖同高，面板小剪影 */
+.cineUnit .shadowFigure{height:clamp(118px,15.5vh,142px);width:88px}
+.panelShadow{width:34px!important;height:56px!important;margin:0 auto}
+.panelShadow::before{width:18px;height:18px}
+.panelShadow::after{width:32px}
+@media(max-width:760px){.cineUnit .shadowFigure{height:clamp(76px,10.5vh,90px);width:58px}}
