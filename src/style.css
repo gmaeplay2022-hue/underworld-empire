@@ -651,3 +651,32 @@ body{caret-color:transparent}
 @media(max-width:760px){
  .cineHp{width:88px;height:5px}
 }
+
+/* 技能欄四按鈕同寬＋面板縮小（2026-12-25確認） */
+.battleBottom{grid-template-columns:minmax(200px,21%) minmax(0,1fr) minmax(200px,21%);gap:12px;padding:8px 12px 10px}
+.singlePanel{padding:7px 9px;border-radius:12px}
+.singlePanelInner{gap:9px}
+.panelPortrait{width:58px;height:58px;border-width:2px}
+.panelPortraitBtn{padding:0;cursor:pointer;background:#fff7df}
+.panelPortraitBtn:hover{box-shadow:0 0 0 2px rgba(255,215,106,.9),0 0 18px rgba(255,205,80,.8)}
+.panelName{font-size:17px}
+.panelInfo{gap:2px}
+.panelTroop{font-size:12px}
+.panelBarLabel{font-size:12px}
+.panelInfo .panelHp,.panelEnergy{height:9px}
+.srpgShade .battleCenter{gap:8px}
+.srpgShade .battleCenter .battleActs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(620px,100%);gap:8px}
+.srpgShade .battleCenter .battleActs button{width:100%;min-height:46px;padding:9px 6px;font-size:16px;white-space:normal;line-height:1.25}
+.srpgShade .battleCenter .battleActs .skillBtn:not(:disabled){opacity:.85}
+.srpgShade .battleCenter .battleActs .skillReady{border-color:#ffd76a;color:#fff3c4;background:linear-gradient(#7a5518,#4a3208);box-shadow:0 0 0 2px rgba(255,215,106,.85),0 0 20px rgba(255,205,80,.9)}
+@media(max-width:760px){
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:6px 7px 8px}
+ .singlePanel{padding:5px 6px}
+ .singlePanelInner{gap:6px}
+ .panelPortrait{width:44px;height:44px}
+ .panelName{font-size:14px}
+ .panelTroop,.panelBarLabel{font-size:10px}
+ .panelInfo .panelHp,.panelEnergy{height:7px}
+ .srpgShade .battleCenter .battleActs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .srpgShade .battleCenter .battleActs button{min-height:42px;padding:7px 3px;font-size:13px}
+}

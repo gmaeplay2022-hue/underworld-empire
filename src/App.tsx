@@ -652,7 +652,7 @@ export default function App(){
      <div className="battleBottom">
       <div className="charPanel allyPanel singlePanel panelSel" aria-label="我方角色面板">
        {panelAlly&&<div className="singlePanelInner">
-        <span className="panelPortrait">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</span>
+        <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelAlly.name+"屬性"} onClick={()=>setAttrUnitId(panelAlly.id)}>{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
          {panelAlly.id==="chen"&&<span className="panelTroop">兵種：農民兵 ×{militiaCount(panelAlly)}</span>}
@@ -670,11 +670,9 @@ export default function App(){
        {phase==="srpg"
         ?<div className="acts battleActs">
           <button disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?sel.id==="chen"?"揮刀":sel.id==="li"?"射箭":"木棍衝鋒":"攻擊"}</button>
-          <button disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?(sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8")+`（能量${energyOf(sel)}/100)`:"技能"}</button>
+          <button className={"skillBtn"+(sel&&energyOf(sel)>=100?" skillReady":"")} disabled={!sel||busy||crisis||energyOf(sel)<100} onClick={useSkill}>{sel?(sel.id==="chen"?"振奮軍心 +10":sel.id==="li"?"弓箭齊射 +8":"衝鋒 +8")+`（能量${energyOf(sel)}/100)`:"技能"}</button>
           <button disabled={!sel||busy||crisis} onClick={formGuard}>結陣減傷</button>
           <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
-          <button disabled={busy||crisis||!units.length} onClick={()=>setAttrUnitId(sel?.id||"chen")}>屬性</button>
-          <span className="selHint">{sel?`已選 ${sel.name}，任意順序、任意攻擊敵人；技能能量${energyOf(sel)}/100`:busy?"敵方行動中…":"點場上武將切換面板"}</span>
          </div>
         :<div className="overBox">敗北<button onClick={retry}>重打</button>
           <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
@@ -682,7 +680,7 @@ export default function App(){
       </div>
       <div className="charPanel enemyPanel singlePanel panelSel" aria-label="敵方角色面板">
        {panelEnemy&&<div className="singlePanelInner">
-        <span className="panelPortrait">{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</span>
+        <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelEnemy.name+"屬性"} onClick={()=>setAttrUnitId(panelEnemy.id)}>{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="unitFace">{panelEnemy.name[0]}</span>}</button>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
          {panelEnemy.leader&&<span className="panelTroop">兵種：黑風寨手下 ×{militiaCount(panelEnemy)}</span>}
