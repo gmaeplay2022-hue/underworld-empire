@@ -573,3 +573,27 @@ body{caret-color:transparent}
 @media(max-width:760px){.cineUnit.slot2{top:63%}}
 .cineField{margin-top:92px}
 @media(max-width:760px){.cineField{margin-top:138px}.srpgShade h2{top:104px;font-size:20px}}
+
+/* 兵種編制教學＋圖鑑 */
+.troopShade{z-index:60}
+.troopMenu{width:min(760px,96vw)}
+.troopIntro{line-height:1.7;color:#f3e5c3}
+.formationGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.formationCard{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:rgba(201,164,92,.12);border:1px solid #c9a45c;border-radius:12px;padding:12px 8px}
+.formationCard b{color:#ffe9b8;font-size:19px}
+.formationCard small{color:#d8c9a3;line-height:1.5}
+.troopCrop{display:block;width:110px;height:110px;overflow:hidden}
+.troopCrop img{width:300%;height:100%;max-width:none;object-fit:fill}
+.troopCropSingle img{width:100%;object-fit:contain}
+.troopShadow{filter:brightness(0);opacity:.92}
+.troopBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.troopBtns button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px 18px;font-weight:800}
+.troopBtns .troopPrimary{background:linear-gradient(#8a5a1e,#5a3a10)}
+.troopTabs{flex-wrap:wrap}
+.codexGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.codexCard{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid #8a6a2f;border-radius:12px;padding:10px 6px;color:#fff}
+.codexCard.codexSel{border:2px solid #ffd98a;background:rgba(201,164,92,.2)}
+.codexCard small{color:#d8c9a3}
+.codexDetail{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.45);border:1px solid #c9a45c;border-radius:12px;padding:12px 16px;line-height:1.6}
+.codexDetail b{color:#ffe9b8;font-size:20px}
+@media(max-width:640px){.formationGrid{grid-template-columns:1fr}.codexGrid{grid-template-columns:repeat(2,1fr)}.troopCrop{width:92px;height:92px}}

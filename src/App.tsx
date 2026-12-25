@@ -110,6 +110,34 @@ function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35}):Unit{
 // 任意攻擊任意敵人；主將倒下勝利。技能能量滿100才可放，普攻+20、受擊+15
 const energyOf=(u:Unit)=>Math.min(100,Math.max(0,u.energy||0));
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
+// 兵種路線圖鑑（2026-12-25確認）：一階已開發，其餘未開發黑色影子
+type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"wangBattleImg"};
+const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
+ {id:"infantry",label:"步兵線",cards:[
+  {name:"員山民兵",weapon:"鋤頭",leader:"陳翔",cond:"已編制",unlocked:true,imgKey:"militiaImg"},
+  {name:"義勇軍",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
+  {name:"精銳步兵",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
+  {name:"君王衛隊",weapon:"？？？",leader:"陳翔",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"}]},
+ {id:"archer",label:"弓兵線",cards:[
+  {name:"獵戶弓手",weapon:"獵弓",leader:"李寒鋒",cond:"已編制",unlocked:true,imgKey:"archerImg"},
+  {name:"弓兵",weapon:"？？？",leader:"李寒鋒",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"archerImg"},
+  {name:"神射手",weapon:"？？？",leader:"李寒鋒",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"archerImg"},
+  {name:"神弓衛",weapon:"？？？",leader:"李寒鋒",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"archerImg"}]},
+ {id:"spear",label:"槍兵線",cards:[
+  {name:"竹槍民兵",weapon:"竹槍",leader:"陳騰",cond:"已編制",unlocked:true,imgKey:"spearImg"},
+  {name:"槍兵",weapon:"？？？",leader:"陳騰",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"},
+  {name:"長槍精銳",weapon:"？？？",leader:"陳騰",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"},
+  {name:"破陣槍衛",weapon:"？？？",leader:"陳騰",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"spearImg"}]},
+ {id:"bandit",label:"盜賊線",cards:[
+  {name:"盜賊",weapon:"？？？",leader:"王三",cond:"未開發：劇情推進後解鎖圖鑑",unlocked:false,imgKey:"wangBattleImg"},
+  {name:"山賊精銳",weapon:"？？？",leader:"王三",cond:"進化條件：劇情推進解鎖",unlocked:false,imgKey:"wangBattleImg"},
+  {name:"黑風寨衛",weapon:"？？？",leader:"王三",cond:"進化條件：劇情推進解鎖",unlocked:false,imgKey:"wangBattleImg"}]},
+];
+const FORMATION=[
+ {hero:"陳翔",route:"步兵線",troop:"員山民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"下一階：義勇軍（村長後劇情推進解鎖）"},
+ {hero:"李寒鋒",route:"弓兵線",troop:"獵戶弓手",weapon:"獵弓",imgKey:"archerImg" as const,next:"下一階：弓兵（村長後劇情推進解鎖）"},
+ {hero:"陳騰",route:"槍兵線",troop:"竹槍民兵",weapon:"竹槍",imgKey:"spearImg" as const,next:"下一階：槍兵（村長後劇情推進解鎖）"},
+];
 const gainEnergy=(list:Unit[],id:string,amount:number)=>list.map(u=>u.id===id?{...u,energy:Math.min(100,energyOf(u)+amount)}:u);
 const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);return foes.find(u=>u.leader)||foes[0]};
 const pendingAlly=(list:Unit[])=>list.find(u=>u.side==="ally"&&u.troop>0&&!u.acted);
@@ -147,6 +175,10 @@ export default function App(){
  const [crisis,setCrisis]=useState(false);
  const [crisisDone,setCrisisDone]=useState(false);
  const [attrUnitId,setAttrUnitId]=useState<string|null>(null);
+ const [troopView,setTroopView]=useState<null|"tutorial"|"formation"|"codex">(null);
+ const [troopFrom,setTroopFrom]=useState<"tutorial"|"map">("tutorial");
+ const [codexRoute,setCodexRoute]=useState("infantry");
+ const [codexSel,setCodexSel]=useState(0);
  const [busy,setBusy]=useState(false);
  const [msg,setMsg]=useState("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  const [slots,setSlots]=useState<Slot[]>(readSlots);
@@ -203,11 +235,11 @@ export default function App(){
  }
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   const made=makeUnits(ctx,g);
-  preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
+  preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setTroopView(null);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
   setMsg(ctx==="wang"?"守糧倉戰開始！陳翔：民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"出征鄰村：擊敗山賊頭目，佔領鄰村！":"出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
-  if(talkKind==="intro")startBattle("wang");
+  if(talkKind==="intro"){setTroopFrom("tutorial");setTroopView("tutorial");setMsg("兵種編制教學：民兵集合完成，戰鬥前先確認編制。")}
   else{setPhase("map");setMsg("陳翔成為村長。天下地圖開啟：招兵、收糧，搶佔鄰近地盤為王！")}
  };
  const advanceTalk=()=>{
@@ -362,7 +394,7 @@ export default function App(){
  const resetGame=async()=>{await loadImgs();
   setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
-  setDefeatedWang(false);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
+  setDefeatedWang(false);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
   setMsg("世界觀敘述中");
  };
@@ -458,6 +490,53 @@ export default function App(){
    <p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>性格：{attrStats.personality}</p>
    <p className="attrNote">傷害＝攻擊＋技能－防禦一半，再乘兵種相剋。我方任意順序行動，不分速度先後；技能能量滿100才可放，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
+  </div></div>;
+ const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
+ const troopBox=troopView&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
+  <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
+   {troopView==="tutorial"&&<>
+    <h2>兵種編制教學</h2>
+    <p className="troopIntro">民兵集合完成！每位英雄帶領自己的兵種作戰：兵種站在英雄前方顯示兩個，英雄扣血時兵會減少（滿血2、半血1、倒下0）。兵種可隨身份提升進化。</p>
+    <div className="formationGrid">{FORMATION.map(f=><div key={f.hero} className="formationCard">
+     <span className="troopCrop"><img src={troopImg(f.imgKey)} alt={f.troop}/></span>
+     <b>{f.hero}</b><span>{f.route}・{f.troop}</span><small>武器：{f.weapon}</small></div>)}</div>
+    <div className="troopBtns">
+     <button onClick={()=>setTroopView("formation")}>進入編制</button>
+     <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
+     <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
+    </div></>}
+   {troopView==="formation"&&<>
+    <h2>兵種編制</h2>
+    <p className="troopIntro">合適的英雄帶領對應兵種，目前皆為一階。進化後圖鑑黑色影子會解鎖。</p>
+    <div className="formationGrid">{FORMATION.map(f=><div key={f.hero} className="formationCard">
+     <span className="troopCrop"><img src={troopImg(f.imgKey)} alt={f.troop}/></span>
+     <b>{f.hero}</b><span>{f.route}</span><span>一階・{f.troop}</span><small>武器：{f.weapon}<br/>{f.next}</small></div>)}</div>
+    <div className="troopBtns">
+     <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
+     {troopFrom==="tutorial"
+      ?<><button onClick={()=>setTroopView("tutorial")}>返回教學</button>
+        <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button></>
+      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉編制</button>}
+    </div></>}
+   {troopView==="codex"&&<>
+    <h2>兵種圖鑑</h2>
+    <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label}</button>)}</div>
+    {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const card=route.cards[Math.min(codexSel,route.cards.length-1)];return <>
+     <div className="codexGrid">{route.cards.map((c,i)=><button key={c.name} className={"codexCard"+(i===codexSel?" codexSel":"")} onClick={()=>setCodexSel(i)}>
+      <span className={"troopCrop"+(c.imgKey==="wangBattleImg"?" troopCropSingle":"")}><img className={c.unlocked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>
+      <b>{c.unlocked?c.name:"？？？"}</b><small>{["一階","二階","三階","四階"][i]}{c.unlocked?"・已開發":"・未開發"}</small></button>)}</div>
+     <div className="codexDetail">
+      <b>{card.unlocked?card.name:"？？？"}</b>
+      <span>路線：{route.label}・帶領英雄：{card.leader}</span>
+      <span>武器：{card.unlocked?card.weapon:"？？？"}</span>
+      <span>{card.cond}</span>
+     </div></>})()}
+    <div className="troopBtns">
+     <button onClick={()=>setTroopView("formation")}>返回編制</button>
+     {troopFrom==="tutorial"
+      ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
+      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉圖鑑</button>}
+    </div></>}
   </div></div>;
  const settingsBox=settingsOpen&&<div className="modalShade" onClick={()=>setSettingsOpen(false)}>
   <div className="saveMenu settingsMenu" onClick={e=>e.stopPropagation()}>
@@ -628,6 +707,8 @@ export default function App(){
      <div className="acts battleActs">
       <button onClick={recruit}>招兵 民兵+10（糧20・金10）</button>
       <button onClick={harvest}>收糧推進</button>
+      <button onClick={()=>{setTroopFrom("map");setTroopView("formation")}}>兵種編制</button>
+      <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
      </div>
     </div>
    </div>}
@@ -644,6 +725,6 @@ export default function App(){
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
   {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&<p className="msg">{msg}</p>}
-  {saveMenuBox}{confirmModal}{attrBox}
+  {saveMenuBox}{confirmModal}{attrBox}{troopBox}
  </div>;
 }
