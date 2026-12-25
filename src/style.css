@@ -217,3 +217,33 @@ body{caret-color:transparent}
 
 /* 陳騰 dialogue portrait: white background like 陳翔/李寒鋒; battle unit keeps transparent */
 .talkOverlay img.tengTalkImg{background:#fff;object-fit:cover;object-position:top center}
+
+/* A black-gold wooden top bar */
+.wrap{position:relative}
+.wrap header.topBar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 14px 16px;background:linear-gradient(180deg,rgba(10,8,5,.92),rgba(20,14,7,.72) 68%,rgba(20,14,7,0));color:#ffe9b8;user-select:none;-webkit-user-select:none;caret-color:transparent;pointer-events:none}
+.topBar>*{pointer-events:auto}
+.topBrand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.topBrand h1{margin:0;font-family:"LXGW WenKai TC","Ma Shan Zheng","DFKai-SB","標楷體","KaiTi",serif;font-size:30px;line-height:1.1;letter-spacing:.08em;color:#f0c96a;text-shadow:0 2px 0 rgba(90,60,20,.9),0 4px 14px rgba(0,0,0,.75)}
+.topBrand span{font-size:15px;font-weight:700;color:#f3ead8;text-shadow:0 1px 5px #000;white-space:nowrap}
+.topRes{display:flex;gap:7px;flex-wrap:wrap;margin-inline:auto}
+.topRes span{display:inline-flex;align-items:center;gap:5px;background:rgba(11,11,11,.72);border:1.5px solid rgba(201,164,92,.85);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;color:#d8c9a3;box-shadow:inset 0 1px 0 rgba(255,233,184,.22)}
+.topRes b{color:#ffe9b8;font-size:16px}
+.topBtns{display:flex;gap:8px;margin-left:auto}
+.topBtns button{min-height:44px;padding:9px 18px;background:linear-gradient(180deg,#5a3d22,#3a2513 55%,#2b1a0c);border:2px solid #c9a45c;border-radius:9px;color:#ffe9b8;font-size:16px;font-weight:800;letter-spacing:.08em;box-shadow:inset 0 1px 0 rgba(255,233,184,.45),inset 0 -3px 0 rgba(0,0,0,.45),0 5px 14px rgba(0,0,0,.4);text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.topBtns button:hover{filter:brightness(1.15)}
+.topBtns button:active{transform:translateY(1px)}
+.wrap.storyMode header.topBar{padding:8px 14px 16px;background:linear-gradient(180deg,rgba(10,8,5,.92),rgba(20,14,7,.72) 68%,rgba(20,14,7,0))}
+.srpgShade,.mapShade{padding-top:86px}
+.storyScene .questBox{top:78px}
+@media(max-width:760px){
+ .wrap header.topBar{gap:6px 8px;padding:6px 8px 12px}
+ .topBrand h1{font-size:21px}
+ .topBrand span{font-size:12px}
+ .topRes{order:3;width:100%;margin:0;gap:5px}
+ .topRes span{padding:4px 7px;font-size:12px}
+ .topRes b{font-size:13px}
+ .topBtns{gap:6px}
+ .topBtns button{min-height:40px;padding:7px 11px;font-size:14px}
+ .srpgShade,.mapShade{padding-top:112px}
+ .storyScene .questBox{top:104px}
+}

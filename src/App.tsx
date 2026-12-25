@@ -367,6 +367,7 @@ export default function App(){
    <div className="settingRow"><span>全螢幕</span><button onClick={fullscreen}>切換全螢幕</button></div>
    <div className="settingRow"><span>音效</span><button aria-pressed={soundOn} onClick={toggleSound}>音效：{soundOn?"開":"關"}</button></div>
    <div className="settingRow"><span>儲存點</span><button onClick={()=>{setSettingsOpen(false);setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>匯出 / 匯入儲存點</button></div>
+   <div className="settingRow"><span>重新開始</span><button onClick={()=>{setSettingsOpen(false);askNewGame()}}>重新開始</button></div>
    <button className="closeMenu" onClick={()=>setSettingsOpen(false)}>關閉</button>
   </div></div>;
  const latest=latestSave();
@@ -390,14 +391,17 @@ export default function App(){
  const totalTroop=generals.chen+generals.li+generals.teng;
 
  return <div className={"wrap"+(phase==="world"||phase==="talk"||phase==="story"?" storyMode":"")+(phase==="world"?" worldMode":"")}>
-  <header><h1>亂世英雄</h1><span>大曜王朝・陳翔・{identity}</span>
-   <button onClick={()=>setScreen("home")}>首頁</button>
-   <span>佔地{owned.length}・糧{grain}・金{gold}・兵力{totalTroop}</span>
-   {defeatedWang&&phase!=="map"&&phase!=="srpg"&&<button onClick={()=>setPhase("map")}>天下地圖</button>}
-   <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
-   <button onClick={askNewGame}>重新開始</button>
-   <button onClick={fullscreen}>全螢幕</button>
-   <button onClick={()=>setView({scale:1,x:0,y:0})}>重置視角</button></header>
+  <header className="topBar">
+   <div className="topBrand"><h1>亂世英雄</h1><span>陳翔・{identity}</span></div>
+   <div className="topRes" aria-label="資源">
+    <span>佔地<b>{owned.length}</b></span><span>糧<b>{grain}</b></span><span>金<b>{gold}</b></span><span>兵<b>{totalTroop}</b></span>
+   </div>
+   <nav className="topBtns">
+    <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
+    <button onClick={fullscreen}>全螢幕</button>
+    <button onClick={()=>setScreen("home")}>首頁</button>
+   </nav>
+  </header>
 
   <div className="board planD" ref={boardRef} onWheel={phase==="explore"?onWheel:undefined}
    onPointerDown={phase==="explore"?onPointerDown:undefined} onPointerMove={phase==="explore"?onPointerMove:undefined}
