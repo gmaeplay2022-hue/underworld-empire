@@ -509,3 +509,67 @@ body{caret-color:transparent}
  .archerStrip{width:84px;height:47px}
  .spearStrip{width:104px;height:47px}
 }
+
+/* 專業優化戰鬥介面：站位往中央左右對稱、人物放大1.5倍兵跟著、戰字開場後消失、敵舊圖縮小對齊、面板拉開、名字血條黑底描邊、選取柔和光圈浮動 */
+.cineField{margin-top:96px}
+.allySide .cineUnit{left:11%}
+.enemySide .cineUnit{right:11%}
+.cineUnit{width:252px}
+.cineUnit img,.cineUnit.chenCineUnit img{height:clamp(132px,19vh,177px);width:168px}
+.enemyUnit.oldEnemy img{height:clamp(104px,14.8vh,138px);width:110px;margin-top:39px}
+.militiaStrip{left:132px;bottom:0;width:auto;height:clamp(94px,13.5vh,126px);aspect-ratio:3/2}
+.militiaOne:nth-child(2){margin-left:-15px}
+.archerStrip{width:auto;aspect-ratio:25/14}
+.spearStrip{width:auto;aspect-ratio:31/14}
+.cineUnit::after{width:264px;height:30px}
+.enemyUnit::after{width:190px}
+.cineUnit b{font-size:18px;background:rgba(0,0,0,.58);border:1px solid rgba(201,164,92,.55);border-radius:99px;padding:2px 12px;text-shadow:0 1px 0 #000,0 2px 5px #000,0 0 8px rgba(0,0,0,.9)}
+.cineHp{width:172px;height:11px;border:1.5px solid rgba(0,0,0,.88);box-shadow:0 0 0 1px rgba(201,164,92,.65),0 2px 7px rgba(0,0,0,.75)}
+.cineUnit.cineSel img{filter:drop-shadow(0 0 9px rgba(255,214,106,.55)) drop-shadow(0 14px 10px rgba(0,0,0,.5))}
+@keyframes selFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.enemySide .cineUnit.cineSel:not(.chargingL) img{animation:selFloat 1.6s ease-in-out infinite}
+.cineVs{pointer-events:none;animation:warIntro 1.8s ease forwards}
+@keyframes warIntro{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}35%{opacity:1;transform:translate(-50%,-50%) scale(1)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(1.15)}}
+.cineUnit.charging{transform:translateX(18vw) scale(1.08)}
+.cineUnit.chargingL{transform:translateX(-18vw) scale(1.08)}
+.battleBottom{gap:16px;padding:10px 16px 12px}
+.battleCenter{gap:12px}
+.srpgShade .battleCenter .battleMsg{background:rgba(0,0,0,.55);border:1px solid rgba(201,164,92,.45);border-radius:99px;padding:6px 16px;max-width:100%}
+.srpgShade .battleCenter .battleActs{gap:10px}
+.srpgShade .battleCenter .battleActs button{min-height:48px}
+.selHint{flex-basis:100%;margin-top:2px}
+@media(max-width:760px){
+ .cineField{margin-top:138px}
+ .allySide .cineUnit{left:2%}
+ .enemySide .cineUnit{right:2%}
+ .cineUnit{width:132px}
+ .cineUnit img,.cineUnit.chenCineUnit img{height:clamp(84px,12vh,99px);width:94px}
+ .enemyUnit.oldEnemy img{height:clamp(66px,9.5vh,76px);width:64px;margin-top:23px}
+ .militiaStrip{left:68px;width:auto;height:clamp(60px,8.5vh,70px)}
+ .militiaOne:nth-child(2){margin-left:-8px}
+ .archerStrip,.spearStrip{width:auto}
+ .cineUnit::after{width:150px;height:18px}
+ .enemyUnit::after{width:104px}
+ .cineUnit b{font-size:13px;padding:1px 8px}
+ .cineHp{width:98px;height:9px}
+ .battleBottom{gap:8px;padding:8px 8px 10px}
+ .battleCenter{gap:9px}
+ .srpgShade .battleCenter .battleMsg{padding:5px 11px}
+ .srpgShade .battleCenter .battleActs{gap:7px}
+ .srpgShade .battleCenter .battleActs button{min-height:44px}
+ .cineUnit.charging{transform:translateX(16vw) scale(1.06)}
+ .cineUnit.chargingL{transform:translateX(-16vw) scale(1.06)}
+}
+/* 專業優化修正：底部不壓單位、按鈕兩列、提示與訊息重複隱藏 */
+.cineUnit.slot1{top:32%}
+.cineUnit.slot2{top:64%}
+.battleBottom{grid-template-columns:minmax(240px,28%) minmax(0,1fr) minmax(240px,28%)}
+.srpgShade .battleCenter .battleActs button{padding:11px 18px;font-size:17px}
+.selHint{display:none}
+@media(max-width:760px){
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .srpgShade .battleCenter .battleActs button{padding:10px 13px;font-size:15px}
+}
+@media(max-width:760px){.cineUnit.slot2{top:63%}}
+.cineField{margin-top:92px}
+@media(max-width:760px){.cineField{margin-top:138px}.srpgShade h2{top:104px;font-size:20px}}

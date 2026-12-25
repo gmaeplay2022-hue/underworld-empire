@@ -549,7 +549,7 @@ export default function App(){
       <div className="cineVs">戰</div>
       <div className="cineSide enemySide">
        {units.filter(u=>u.side==="enemy").map((u,i)=><button key={u.id} title="選取目標" onClick={()=>selectTarget(u)}
-        className={"cineUnit enemyUnit slot"+i+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit enemyUnit slot"+i+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <b>{u.name}</b>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.img?<img src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
