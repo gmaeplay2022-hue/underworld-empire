@@ -704,3 +704,14 @@ body{caret-color:transparent}
  .panelBarLabel{font-size:12px}
  .panelInfo .panelHp,.panelEnergy{height:10px}
 }
+
+/* 選取圓圈：我方金色光環、敵方紅色圓圈，涵蓋主將與兵種腳下（2026-12-25確認） */
+.cineUnit.cineSel::before{content:"";position:absolute;bottom:-9px;width:286px;height:38px;border-radius:50%;pointer-events:none;z-index:0;animation:selRingPulse 1.6s ease-in-out infinite}
+.allySide .cineUnit.cineSel::before{left:23px;border:3.5px solid rgba(255,215,106,.95);background:radial-gradient(ellipse,rgba(255,205,80,.28),rgba(255,205,80,.06) 62%,rgba(255,205,80,0) 72%);box-shadow:0 0 18px rgba(255,205,80,.85),inset 0 0 14px rgba(255,205,80,.55)}
+.enemySide .cineUnit.cineSel::before{left:-57px;border:3.5px solid rgba(255,82,60,.95);background:radial-gradient(ellipse,rgba(255,70,45,.28),rgba(255,70,45,.06) 62%,rgba(255,70,45,0) 72%);box-shadow:0 0 18px rgba(255,70,45,.85),inset 0 0 14px rgba(255,70,45,.55)}
+@keyframes selRingPulse{0%,100%{opacity:.78;scale:.97}50%{opacity:1;scale:1.02}}
+@media(max-width:760px){
+ .cineUnit.cineSel::before{bottom:-6px;width:164px;height:24px;border-width:3px}
+ .allySide .cineUnit.cineSel::before{left:6px}
+ .enemySide .cineUnit.cineSel::before{left:-38px}
+}
