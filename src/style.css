@@ -98,3 +98,43 @@ html,body,#root{height:100%;overscroll-behavior:none}
 .closeMenu{width:100%;margin-top:4px;background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px}
 .confirmBox{width:min(460px,96vw);text-align:center}
 .confirmBox .slotBtns{justify-content:center;margin-top:16px}
+
+/* SRPG + SLG map (story-driven, ink style) */
+.srpgScene,.mapScene{position:absolute;inset:0;background-size:cover;background-position:center;z-index:5}
+.srpgShade{background:linear-gradient(rgba(20,26,24,.18),rgba(10,14,18,.45))}
+.srpgShade,.mapShade{position:absolute;inset:0;background:linear-gradient(rgba(20,26,24,.42),rgba(10,14,18,.78));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;overflow:auto}
+.srpgShade h2,.mapShade h2{margin:0;color:#ffe9b8;text-shadow:0 2px 8px #000;letter-spacing:.12em}
+.counterNote{margin:0;color:#f3ead8;font-weight:700;text-shadow:0 1px 4px #000;text-align:center}
+.srpgGrid{display:grid;grid-template-columns:repeat(9,minmax(52px,92px));grid-template-rows:repeat(6,minmax(52px,82px));gap:3px;width:min(900px,98vw)}
+.srpgCell{position:relative;background:rgba(243,234,216,.28);border:1px solid rgba(201,164,92,.75);border-radius:6px;padding:2px;cursor:pointer;color:#fff}
+.srpgCell.moveCell{background:rgba(43,127,255,.55);box-shadow:inset 0 0 0 2px #bfe6ff}
+.srpgCell.attackCell{background:rgba(220,50,50,.55);box-shadow:inset 0 0 0 2px #ffd2cc}
+.srpgCell.selectedCell{box-shadow:inset 0 0 0 3px #ffe27a}
+.srpgUnit{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.srpgUnit img{height:44px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.srpgUnit.enemy img{transform:scaleX(-1)}
+.srpgUnit b{font-size:12px;text-shadow:0 1px 3px #000;white-space:nowrap}
+.srpgUnit i{font-style:normal;font-size:12px;padding:0 7px}
+.srpgUnit em{font-style:normal;color:#ffe27a;font-size:11px;font-weight:800}
+.srpgUnit.acted{opacity:.45;filter:grayscale(.7)}
+.unitFace,.talkFace{display:flex;align-items:center;justify-content:center;background:#31473d;color:#ffe9b8;font-weight:900;border:2px solid #c9a45c}
+.unitFace{width:44px;height:44px;border-radius:50%;font-size:22px}
+.talkFace{width:128px;flex:0 0 128px;font-size:52px;background:#20302a}
+.selHint{align-self:center;color:#ffe9b8;font-weight:700}
+.resBar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.resBar span{background:rgba(11,11,11,.82);border:1.5px solid #c9a45c;border-radius:8px;color:#ffe9b8;padding:7px 12px;font-weight:800}
+.mapField{position:relative;width:min(980px,97vw);height:min(52vh,520px);min-height:320px;background:rgba(243,234,216,.16);border:2px solid rgba(201,164,92,.8);border-radius:14px}
+.mapRoads{position:absolute;inset:0;width:100%;height:100%}
+.mapNode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:2px;align-items:center;background:rgba(90,32,28,.92);border:2px solid #e08a7a;color:#fff;border-radius:12px;padding:10px 14px;min-width:128px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.mapNode b{font-size:20px;color:#ffe9b8}
+.mapNode small{line-height:1.35;color:#f3ead8}
+.mapNode.owned{background:rgba(28,74,52,.94);border-color:#c9a45c}
+.mapNode.locked{background:rgba(40,40,48,.94);border-color:#888}
+@media(max-width:760px){
+ .srpgGrid{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(6,64px)}
+ .srpgUnit img{height:30px}.unitFace{width:30px;height:30px;font-size:16px}
+ .srpgUnit b{font-size:10px}.mapNode{min-width:104px;padding:7px}
+ .talkFace{width:92px;flex-basis:92px;font-size:38px}
+}
+.srpgShade{background:linear-gradient(rgba(20,26,24,.16),rgba(10,14,18,.42))}
+.srpgCell{background:rgba(243,234,216,.38)}
