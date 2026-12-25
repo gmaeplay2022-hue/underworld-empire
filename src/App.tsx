@@ -78,7 +78,7 @@ function counterMul(a:UnitType,d:UnitType){
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 // 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
 const GENERAL_STATS:Record<string,Stats>={
- chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀→長刀→君王刀",active:"振奮軍心（下次揮刀+10）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義、沉穩、為百姓"},
+ chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀→長刀→君王刀",active:"振奮軍心（下次揮刀+10）",passive:"天下興亡，匹夫有責（低生命暴擊+12）",normal:"揮刀斬",personality:"仁義沉穩；從默默無名小人物推翻末日朝廷，成長統一天下"},
  li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（技能+8）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利"},
  teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍→長槍（右手）",active:"衝鋒（技能+8）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血"},
  wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小"},
@@ -120,6 +120,10 @@ const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
   {name:"義勇軍",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
   {name:"精銳步兵",weapon:"？？？",leader:"陳翔",cond:"進化條件：身份提升為城主後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
   {name:"君王衛隊",weapon:"？？？",leader:"陳翔",cond:"進化條件：稱王後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"}]},
+ {id:"cavalry",label:"騎兵線",cards:[
+  {name:"騎兵",weapon:"？？？",leader:"陳翔",cond:"未開發：之後劇情推進解鎖陳翔騎兵線",unlocked:false,imgKey:"militiaImg"},
+  {name:"精銳騎兵",weapon:"？？？",leader:"陳翔",cond:"未開發：騎兵線進化，之後劇情推進解鎖",unlocked:false,imgKey:"militiaImg"},
+  {name:"君王鐵騎",weapon:"？？？",leader:"陳翔",cond:"未開發：稱王後，劇情推進解鎖",unlocked:false,imgKey:"militiaImg"}]},
  {id:"archer",label:"弓兵線",cards:[
   {name:"獵戶弓手",weapon:"獵弓",leader:"李寒鋒",cond:"已編制",unlocked:true,imgKey:"archerImg"},
   {name:"弓兵",weapon:"？？？",leader:"李寒鋒",cond:"進化條件：身份提升為村長後，劇情推進解鎖",unlocked:false,imgKey:"archerImg"},
@@ -137,7 +141,7 @@ const TROOP_ROUTES:{id:string;label:string;cards:TroopCard[]}[]=[
   {name:"黑風衛",weapon:"？？？",leader:"英雄收服後帶領",cond:"未開發：三階統一進化，劇情推進解鎖",unlocked:false,tier:"三階",imgKey:"militiaImg"}]},
 ];
 const FORMATION=[
- {hero:"陳翔",route:"步兵線",troop:"農民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"下一階：義勇軍（村長後劇情推進解鎖）"},
+ {hero:"陳翔",route:"步兵線／騎兵線（未開發）",troop:"農民兵",weapon:"鋤頭",imgKey:"militiaImg" as const,next:"步兵下一階：義勇軍（村長後劇情推進解鎖）；騎兵線之後解鎖"},
  {hero:"李寒鋒",route:"弓兵線",troop:"獵戶弓手",weapon:"獵弓",imgKey:"archerImg" as const,next:"下一階：弓兵（村長後劇情推進解鎖）"},
  {hero:"陳騰",route:"槍兵線",troop:"竹槍民兵",weapon:"竹槍",imgKey:"spearImg" as const,next:"下一階：槍兵（村長後劇情推進解鎖）"},
 ];
@@ -481,9 +485,16 @@ export default function App(){
  const attrStats=attrUnit?statsFor(attrUnit,battleCtx):null;
  const attrBox=attrUnit&&attrStats&&<div className="modalShade attrShade" onClick={()=>setAttrUnitId(null)}>
   <div className="saveMenu attrMenu" onClick={e=>e.stopPropagation()}>
-   <h2>武將屬性</h2>
+   <h2>{attrUnit.id==="chen"?"陳翔角色資訊":"武將屬性"}</h2>
    <div className="attrTabs">{units.map(u=><button key={u.id} className={u.id===attrUnit.id?"attrTabOn":""} onClick={()=>setAttrUnitId(u.id)}>{u.name}</button>)}</div>
    <div className="attrHead"><b>{attrUnit.name}</b><span>{attrStats.title}{attrStats.age?`・${attrStats.age}歲`:""}・{attrUnit.type}</span></div>
+   {attrUnit.id==="chen"&&<div className="chenProfile">
+    <p><b>基本</b>陳翔，字子浚，18歲，172cm，員山村村民。</p>
+    <p><b>身份成長</b>目前：{identity}。村民→村長→城主→諸侯→君王。</p>
+    <p><b>外貌</b>髮髻、劍眉黑眼、麥色皮膚；青藍粗布、白內襯、麻繩、布鞋。</p>
+    <p><b>武器</b>柴刀→長刀→君王刀；普攻：揮刀斬。</p>
+    <p><b>兵種路線</b>步兵線：農民兵→義勇軍→精銳步兵→君王衛隊。<br/>騎兵線：騎兵→精銳騎兵→君王鐵騎（未開發，之後解鎖）。</p>
+   </div>}
    <div className="attrGrid">
     <span>生命<b>{attrUnit.troop} / {attrStats.hp}</b></span>
     <span>攻擊<b>{attrUnit.atk}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
@@ -530,6 +541,7 @@ export default function App(){
     <h2>兵種圖鑑</h2>
     <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label}</button>)}</div>
     {codexRoute==="bandit"&&<p className="troopIntro">此為英雄自己收服帶領的盜賊線；王三的敵方盜賊不屬於兵種圖鑑。</p>}
+    {codexRoute==="cavalry"&&<p className="troopIntro">陳翔騎兵線尚未開發，之後劇情推進解鎖；目前以黑色影子呈現。</p>}
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const card=route.cards[Math.min(codexSel,route.cards.length-1)];return <>
      <div className="codexGrid">{route.cards.map((c,i)=><button key={c.name} className={"codexCard"+(i===codexSel?" codexSel":"")} onClick={()=>setCodexSel(i)}>
       <span className="troopCrop"><img className={c.unlocked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>

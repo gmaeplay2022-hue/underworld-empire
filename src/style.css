@@ -348,7 +348,10 @@ body{caret-color:transparent}
 
 /* 武將屬性頁 */
 .attrShade{z-index:70}
-.attrMenu{width:min(520px,96vw)}
+.attrMenu{width:min(520px,96vw);max-height:92dvh;overflow-y:auto}
+.chenProfile{display:flex;flex-direction:column;gap:7px;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(201,164,92,.55);border-radius:10px;background:rgba(201,164,92,.1);color:#f3ead8;line-height:1.65}
+.chenProfile p{margin:0}
+.chenProfile b{display:inline-block;min-width:76px;color:#ffd76a}
 .attrTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .attrTabs button{background:rgba(255,250,238,.08);border:1.5px solid rgba(201,164,92,.6);color:#ffe9b8;padding:8px 12px;border-radius:8px;font-weight:700;min-height:40px}
 .attrTabs button.attrTabOn{background:linear-gradient(#4a3220,#2b1c10);border-color:#ffd76a;color:#ffd76a}
