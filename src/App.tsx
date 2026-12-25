@@ -18,10 +18,10 @@ type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
- {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10"},
- {id:"neighbor",name:"鄰村",x:46,y:38,desc:"被山賊佔領",income:"糧+30 金+10"},
- {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30"},
- {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—"},
+ {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
+ {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，村長求援。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
+ {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30",info:"黑風寨巢穴，王三等盜賊的老巢。佔領獎勵：糧食+60、金錢+80，災民投靠、民兵增加。"},
+ {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—",info:"縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
@@ -88,7 +88,7 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
   b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"},
   b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"}},
  neighbor:{
-  chief:{hp:70,atk:14,def:8,spd:11,lead:45,int:40,charm:25,title:"佔領鄰村的山賊頭目",weapon:"大刀",active:"—",passive:"—",normal:"大刀砍",personality:"兇悍"},
+  chief:{hp:70,atk:14,def:8,spd:11,lead:45,int:40,charm:25,title:"佔領青河村的山賊頭目",weapon:"大刀",active:"—",passive:"—",normal:"大刀砍",personality:"兇悍"},
   b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
   b2:{hp:40,atk:13,def:5,spd:10,lead:30,int:40,charm:20,title:"山賊弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
  fort:{
@@ -190,6 +190,7 @@ export default function App(){
  const [troopFrom,setTroopFrom]=useState<"tutorial"|"map">("tutorial");
  const [codexRoute,setCodexRoute]=useState("infantry");
  const [codexSel,setCodexSel]=useState(0);
+ const [mapSel,setMapSel]=useState<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [msg,setMsg]=useState("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  const [slots,setSlots]=useState<Slot[]>(readSlots);
@@ -250,7 +251,7 @@ export default function App(){
  const startBattle=(ctx:BattleCtx,g=generals)=>{
   const made=makeUnits(ctx,g);
   preBattle.current={...g};setBattleCtx(ctx);setUnits(made);setTurn(1);setSelected("chen");setTargetId(made.find(u=>u.side==="enemy"&&u.leader)?.id||null);setPendingSkill(false);setTroopView(null);setGuard(false);setCrisis(false);setCrisisDone(false);setAnim(null);setAttrUnitId(null);setBusy(false);setPhase("srpg");
-  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。出征鄰村：擊敗山賊頭目，佔領鄰村！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
+  setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。出征青河村：擊敗山賊頭目，救下靠河產糧的青河村！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setTroopView("tutorial");setMsg("兵種編制教學：民兵集合完成，戰鬥前先確認編制。")}
@@ -289,7 +290,7 @@ export default function App(){
    setMsg("勝利！王三供出縣令，村民推陳翔當村長。");
   }else{
    const nodeId=ctx==="neighbor"?"neighbor":"fort";
-   const nodeName=ctx==="neighbor"?"鄰村":"黑風寨";
+   const nodeName=ctx==="neighbor"?"青河村":"黑風寨";
    setOwned(o=>o.includes(nodeId)?o:[...o,nodeId]);
    setGrain(v=>v+60);setGold(v=>v+(ctx==="fort"?80:40));
    const g={...preBattle.current};const join=15+charmRecruitBonus(GENERAL_STATS.chen.charm);const before=g.chen;g.chen=Math.min(troopCap(GENERAL_STATS.chen.lead),g.chen+join);setGenerals(g);setPhase("map");
@@ -405,8 +406,13 @@ export default function App(){
   playSfx("coin");setGrain(v=>v+g);setGold(v=>v+m);setDay(d=>d+1);
   setMsg(`收糧推進：佔領${owned.length}地，糧食+${g}、金錢+${m}。`);
  };
+ const selectNode=(id:string)=>{
+  setMapSel(id);
+  const n=nodes.find(v=>v.id===id);
+  if(n)setMsg(`${n.name}：${n.info}`);
+ };
  const expedition=(id:string)=>{
-  if(id==="county"){setMsg("縣城縣令勢力強大，暫不可攻。先佔鄰村、黑風寨壯大。");return}
+  if(id==="county"){setMsg("縣城縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。");return}
   if(owned.includes(id)){setMsg("此地已佔領。");return}
   startBattle(id as BattleCtx);
  };
@@ -632,7 +638,7 @@ export default function App(){
 
    {(phase==="srpg"||phase==="lost")&&<div className="srpgScene cineScene" style={{backgroundImage:`url(${battleBgImg})`}}>
     <div className="srpgShade cineShade">
-     <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征鄰村":"出征黑風寨"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
+     <h2 className="battleTitle"><span>{battleCtx==="wang"?"員山村口・守糧倉戰":battleCtx==="neighbor"?"出征青河村":"出征黑風寨"}</span><span className="turnBadge">回合{turn}</span><span className="turnPhase">{phase==="lost"?"敗北":crisis?"危機事件":busy?"敵方行動中":"我方行動中"}</span></h2>
      <div className={"cineField"+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
@@ -716,13 +722,19 @@ export default function App(){
       </svg>
       {nodes.map(n=>{
        const isOwned=owned.includes(n.id);
-       return <button key={n.id} className={"mapNode"+(isOwned?" owned":"")+(n.id==="county"?" locked":"")}
-        style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>expedition(n.id)}>
-        <b>{n.name}</b><span>{isOwned?"已佔領":n.id==="county"?"縣令勢力・暫不可攻":"敵方佔領・點此出征"}</span>
+       return <button key={n.id} className={"mapNode"+(isOwned?" owned":"")+(n.id==="county"?" locked":"")+(mapSel===n.id?" nodeSel":"")}
+        style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id}>
+        <b>{n.name}</b><span>{isOwned?"已佔領":n.id==="county"?"縣令勢力・暫不可攻":"敵方佔領・點選查看"}</span>
         <small>{n.desc}<br/>收入 {n.income}</small>
        </button>;
       })}
      </div>
+     {(()=>{const n=nodes.find(v=>v.id===mapSel);if(!n)return <p className="mapInfo mapInfoHint">點選地圖上的村寨查看資訊，青河村與黑風寨可出征。</p>;
+      const isOwned=owned.includes(n.id);
+      return <div className="mapInfo" aria-label={n.name+"資訊"}>
+       <b>{n.name}</b><span>{n.info}</span><small>收入 {n.income}・{isOwned?"已佔領":n.id==="county"?"暫不可攻":"敵方佔領"}</small>
+       {!isOwned&&n.id!=="county"&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
+      </div>})()}
      <p className="battleMsg">{msg}</p>
      <div className="acts battleActs">
       <button onClick={recruit}>招兵 民兵+10（糧20・金10）</button>
