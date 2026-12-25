@@ -971,3 +971,12 @@ body{caret-color:transparent}
  .enemySide .cineUnit.leaderUnit{right:6%}
  .enemySide .cineUnit.slot2{right:10%}
 }
+
+/* 雙方主圖像統一高度（2026-12-25確認）：只改主圖，小兵尺寸不變；寬度依原圖比例，騎馬寬版同高 */
+.cineUnit img.mainBattleImg{height:clamp(118px,15.5vh,142px)!important;width:auto!important;max-width:198px;object-fit:contain;object-position:center bottom}
+.cineUnit img.mainBattleImg.maBattleImg{transform:translateX(18px)}
+.cineUnit img.mainBattleImg.banditBattleImg{transform:none!important}
+@media(max-width:760px){
+ .cineUnit img.mainBattleImg{height:clamp(76px,10.5vh,90px)!important;max-width:116px}
+ .cineUnit img.mainBattleImg.maBattleImg{transform:translateX(10px)}
+}
