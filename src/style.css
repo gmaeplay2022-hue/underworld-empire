@@ -598,13 +598,13 @@ body{caret-color:transparent}
 .troopBtns button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px 18px;font-weight:800}
 .troopBtns .troopPrimary{background:linear-gradient(#8a5a1e,#5a3a10)}
 .troopTabs{flex-wrap:wrap}
-.codexGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.codexGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
 .codexCard{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid #8a6a2f;border-radius:12px;padding:10px 6px;color:#fff}
 .codexCard.codexSel{border:2px solid #ffd98a;background:rgba(201,164,92,.2)}
 .codexCard small{color:#d8c9a3}
 .codexDetail{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.45);border:1px solid #c9a45c;border-radius:12px;padding:12px 16px;line-height:1.6}
 .codexDetail b{color:#ffe9b8;font-size:20px}
-@media(max-width:640px){.formationGrid{grid-template-columns:1fr}.codexGrid{grid-template-columns:repeat(2,1fr)}.troopCrop{width:92px;height:92px}}
+@media(max-width:640px){.formationGrid{grid-template-columns:1fr}.codexGrid{grid-template-columns:repeat(3,1fr);gap:8px}.troopCrop{width:56px;height:56px}.codexCard b{font-size:14px}.troopIntro{font-size:14px;line-height:1.5}.codexDetail{font-size:14px;padding:10px 12px}}
 .settingVolume input[type=range]{flex:1;min-width:120px;accent-color:#c9a45c;height:32px;cursor:pointer}
 .settingVolume b{min-width:52px;text-align:right;color:#ffe9b8}
 
