@@ -7,6 +7,7 @@ export {wangTalkImg} from "./wangTalk";
 export {bgInImg} from "./bgIn";
 export {heroTalkInkImg} from "./heroTalkInk";
 export {battleBgImg} from "./battleBg";
+export {storyBgImg} from "./storyBg";
 export {chentengImg} from "./chenteng";
 export {chentengTalkImg} from "./chentengTalk";
 export {lihanfengTalkImg} from "./lihanfengTalk";

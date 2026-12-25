@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -19,7 +19,7 @@ const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
  {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
- {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，村長求援。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
+ {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，尚未派人來請求救援。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
  {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30",info:"黑風寨巢穴，王三等盜賊的老巢。佔領獎勵：糧食+60、金錢+80，災民投靠、民兵增加。"},
  {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—",info:"縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。"},
 ];
@@ -46,10 +46,17 @@ const introTalk=(im:GameImgs)=>[
  {name:"旁白",img:"",text:"英雄帶領各自的兵種作戰，兵種站在英雄右方，尺寸為主將一半；英雄扣血，帶的兵會減少。身份提升，兵種也能進化。"},
 ];
 const victoryTalk=(im:GameImgs)=>[
+ {name:"旁白",img:"",text:"戰鬥結束，糧倉保住了。村民扶起傷者，村口還留著火把的煙。"},
  {name:"王三",img:im.wangTalkImg,text:"饒命！是縣令派我來搶糧的，搶到糧要拿去賣……"},
- {name:"陳翔",img:im.heroTalkInkImg,text:"縣令不管百姓死活，這筆帳，我記下了。"},
- {name:"村民",img:"",text:"陳翔救了全村！請你當我們的村長，帶我們活下去！"},
- {name:"李寒鋒",img:im.lihanfengTalkImg,text:"仁義救不了亂世。陳翔，你遲早會明白。"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"縣令？他為什麼要搶自己百姓的糧？"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"仁義救不了亂世，他只認錢。陳翔，這筆帳他不會就這樣算了。"},
+ {name:"村民",img:"",text:"不好了！老村長剛才護糧倉受傷，現在還昏著，村裡沒人主持！"},
+ {name:"村民",img:"",text:"陳翔，是你帶大家守住糧倉的。老村長醒來之前，請你先代管村子！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"我只是個村民，怎麼能代管全村？"},
+ {name:"李寒鋒",img:im.lihanfengTalkImg,text:"亂世裡，總要有人站出來。你不站，縣令的人還會再來。"},
+ {name:"陳騰",img:im.chentengTalkImg,text:"哥，我跟你！竹槍隊也跟你，誰再來搶糧，我們就打回去！"},
+ {name:"陳翔",img:im.heroTalkInkImg,text:"好，我先暫代守村。招兵、修糧倉，防縣令報復——等老村長醒來，再由他決定。"},
+ {name:"旁白",img:"",text:"陳翔暫代守村，還不是村長。青河村還沒有派人來請求救援，危機還沒有結束。"},
 ];
 function validSave(s:any):s is Save{
  return !!s&&s.version===SAVE_VERSION&&typeof s.savedAt==="string"&&!isNaN(Date.parse(s.savedAt))
@@ -166,7 +173,7 @@ export default function App(){
   finally{setLoading(false)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",
-  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [identity,setIdentity]=useState("村民");
  const [grain,setGrain]=useState(120);const [gold,setGold]=useState(80);
@@ -255,7 +262,7 @@ export default function App(){
  };
  const finishTalk=()=>{
   if(talkKind==="intro"){setTroopFrom("tutorial");setTroopView("tutorial");setMsg("兵種編制教學：民兵集合完成，戰鬥前先確認編制。")}
-  else{setPhase("map");setMsg("陳翔成為村長。天下地圖開啟：招兵、收糧，搶佔鄰近地盤為王！")}
+  else{setPhase("map");setMsg("陳翔暫代守村，還不是村長。天下地圖開啟：招兵、收糧，防縣令報復！")}
  };
  const advanceTalk=()=>{
   if(!imgs)return;const lines=talkKind==="intro"?introTalk(imgs):victoryTalk(imgs);
@@ -286,8 +293,8 @@ export default function App(){
  async function finishBattle(next:Unit[],ctx:BattleCtx){
   playSfx("victory");setAttrUnitId(null);
   if(ctx==="wang"){
-   setDefeatedWang(true);setIdentity("村長");setGenerals({...preBattle.current});setTalkKind("victory");setTalk(0);setPhase("story");
-   setMsg("勝利！王三供出縣令，村民推陳翔當村長。");
+   setDefeatedWang(true);setIdentity("村民・暫代守村");setGenerals({...preBattle.current});setTalkKind("victory");setTalk(0);setPhase("story");
+   setMsg("勝利！王三供出縣令，老村長受傷，村民推舉陳翔暫代守村。");
   }else{
    const nodeId=ctx==="neighbor"?"neighbor":"fort";
    const nodeName=ctx==="neighbor"?"青河村":"黑風寨";
@@ -589,7 +596,7 @@ export default function App(){
   {settingsBox}{saveMenuBox}{confirmModal}
  </div>;
 
- const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推陳翔當村長":phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
+ const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?"村民推舉陳翔暫代守村":phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?(talkKind==="intro"?introTalk(imgs):victoryTalk(imgs)):[];
  const curTalk=talkLines.length?talkLines[Math.min(Math.max(0,talk),talkLines.length-1)]:null;
  const isNarration=curTalk?.name==="旁白";
@@ -612,7 +619,7 @@ export default function App(){
    onPointerDown={phase==="explore"?onPointerDown:undefined} onPointerMove={phase==="explore"?onPointerMove:undefined}
    onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={phase==="explore"?moveTo:(phase==="talk"||phase==="story")?()=>advanceTalk():undefined}>
 
-   {phase==="world"&&<div className="worldScene" style={{backgroundImage:`url(${battleBgImg})`}}>
+   {phase==="world"&&<div className="worldScene" style={{backgroundImage:`url(${storyBgImg})`}}>
      <div className="worldShade" style={{animationDuration:WORLD_MS+"ms"}}/>
      <div className="worldText" aria-label="世界觀敘述">
       <div className="worldScroll" style={{animationDuration:WORLD_MS+"ms"}}>
@@ -621,7 +628,7 @@ export default function App(){
      </div>
      <button className="skipWorld" onClick={e=>{e.stopPropagation();setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")}}>跳過 ≫</button>
     </div>}
-   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${battleBgImg})`}}>
+   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${storyBgImg})`}}>
      <div className="storyShade"/>
 
      <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
