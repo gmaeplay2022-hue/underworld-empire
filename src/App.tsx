@@ -14,7 +14,8 @@ type UnitType="步兵"|"槍兵"|"弓兵"|"騎兵"|"醫療兵";
 type Unit={id:string;name:string;side:"ally"|"enemy";type:UnitType;troop:number;max:number;x:number;y:number;move:number;minRange:number;maxRange:number;atk:number;def?:number;spd?:number;lead?:number;int?:number;charm?:number;atkBonus?:number;img?:string;acted:boolean;moved:boolean;buff:number;leader?:boolean;row?:number;energy?:number};
 type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;charm:number;age?:number;title:string;weapon:string;active:string;passive:string;normal:string;personality:string;heroType?:string};
 type HeroRoutes={chen:number;li:number;teng:number};
-type Save={heroRoutes?:HeroRoutes;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
+type HeroRouteLocked={chen:boolean;li:boolean;teng:boolean};
+type Save={heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
@@ -243,6 +244,8 @@ export default function App(){
  const [owned,setOwned]=useState<string[]>(["yuanshan"]);
  const [generals,setGenerals]=useState({chen:50,li:30,teng:35});
  const [heroRoutes,setHeroRoutes]=useState<HeroRoutes>({chen:0,li:0,teng:0});
+ const [heroRouteLocked,setHeroRouteLocked]=useState<HeroRouteLocked>({chen:false,li:false,teng:false});
+ const [pendingRoute,setPendingRoute]=useState<{id:string;index:number}|null>(null);
  const [pos,setPos]=useState({x:44,y:60});
  const [talk,setTalk]=useState(0);const [talkKind,setTalkKind]=useState("intro");
  const [defeatedWang,setDefeatedWang]=useState(false);
@@ -326,7 +329,7 @@ export default function App(){
   setMsg(ctx==="wang"?"第1回合，我方行動中。守糧倉戰開始！陳翔：農民兵，跟我守村！選武將技能，擊敗王三！":ctx==="neighbor"?"第1回合，我方行動中。青河村石橋戰：擊敗黑風寨小頭目馬四，守住石橋和稻田！":"第1回合，我方行動中。出征黑風寨：擊敗大頭目，佔領黑風寨！");
  };
  const finishTalk=()=>{
-  if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setTroopView("heroCodex");setMsg("員山村眾人集結：先認識已登場的人物，再確認兵種編制。")}
+  if(talkKind==="intro"){setTroopFrom("tutorial");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex");setMsg("員山村眾人集結：先看角色圖鑑，結束後再看兵種編制。雙路線不用現在決定。")}
   else if(talkKind==="qinghe"){startBattle("neighbor")}
   else if(talkKind==="qingheVictory"){setPhase("map");setMsg("青河村成為受保護領地，陳翔正式成為員山村村長。黑風寨寨主與縣令，隨時可能報復。")}
   else{setPhase("map");setMsg("天下地圖開啟：招兵、收糧，防縣令報復！")}
@@ -525,7 +528,7 @@ export default function App(){
 
  const resetGame=async()=>{await loadImgs();
   setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
-  setGenerals({chen:50,li:30,teng:35});setHeroRoutes({chen:0,li:0,teng:0});setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
+  setGenerals({chen:50,li:30,teng:35});setHeroRoutes({chen:0,li:0,teng:0});setHeroRouteLocked({chen:false,li:false,teng:false});setPendingRoute(null);setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
   setMsg("世界觀敘述中");
@@ -539,7 +542,8 @@ export default function App(){
   const loadedLines=talkLinesFor(loadedKind,im);
   setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   const loadedRoutes:HeroRoutes={chen:s.heroRoutes?.chen===1?1:0,li:s.heroRoutes?.li===1?1:0,teng:s.heroRoutes?.teng===1?1:0};
-  setGenerals(s.generals);setHeroRoutes(loadedRoutes);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
+  const loadedLocked:HeroRouteLocked=s.heroRouteLocked?{chen:!!s.heroRouteLocked.chen,li:!!s.heroRouteLocked.li,teng:!!s.heroRouteLocked.teng}:{chen:loadedRoutes.chen===1,li:loadedRoutes.li===1,teng:loadedRoutes.teng===1};
+  setGenerals(s.generals);setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
   const loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes));
   preBattle.current={...s.generals};
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setTurn(s.turn);setDay(s.day||1);
@@ -551,7 +555,7 @@ export default function App(){
  };
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
  const doSave=(i:number)=>{
-  const save:Save={heroRoutes,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>({...u,img:undefined})),battleCtx,turn,day,msg};
+  const save:Save={heroRoutes,heroRouteLocked,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>({...u,img:undefined})),battleCtx,turn,day,msg};
   try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setMsg(`已儲存到存檔${i+1}`)}
   catch{setMsg("儲存失敗：瀏覽器儲存空間不可用")}
  };
@@ -618,7 +622,7 @@ export default function App(){
     <span>魅力<b>{attrUnit.charm??attrStats.charm}</b></span>
     <span>技能能量<b>{energyOf(attrUnit)} / {attrUnit.side==="ally"?200:100}</b></span>
    </div>
-   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}（路線加成：{r.bonusLabel}）<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}</p>}
+   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・{r.name}（{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?"已鎖定":"尚未決定，基本路線"}；路線加成：{r.bonusLabel}）<br/>兵種：{routeTroop(attrUnit.id,heroRoutes)?.name}（{routeTroop(attrUnit.id,heroRoutes)?.type}）<br/>主動：{r.active}<br/>被動：{r.passive}<br/>{r.third}<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}<br/>主動：{attrStats.active}<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}</p>}
    <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能能量滿100可放主動，滿200或生命低於30%可用第三招，普攻+20、受擊+15。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
@@ -632,31 +636,32 @@ export default function App(){
  const heroCodexBox=troopView==="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu heroMenu" onClick={e=>e.stopPropagation()}>
    <h2>角色圖鑑</h2>
-   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。點我方英雄可看屬性、類型、路線、技能與兵種。":"點我方英雄可看屬性、類型、路線、技能與兵種。"}</p>
-   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-label={h.name}>
+   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。先看角色圖鑑；雙路線不用現在決定，先用基本路線，之後由你自己到角色圖鑑選一次並鎖定。":"點我方英雄可看屬性、類型、路線、技能與兵種。未鎖定者可選一次並確認鎖定，鎖定後只能查看、不能更改。"}</p>
+   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>{setHeroSel(h.id);setPendingRoute(null)}} aria-label={h.name}>
     <span className="heroPortrait"><img src={h.img} alt={h.name+"對話立繪"}/></span>
     <b>{h.name}</b><small>{HERO_ROUTES[h.id].type}</small></button>)}</div>
    {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=hr.routes[heroRoutes[heroEntry.id as keyof HeroRoutes]||0];const t=routeTroop(heroEntry.id,heroRoutes)!;return <div className="codexDetail heroDetail">
     <b>{heroEntry.name}</b>
     <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
-    <span>英雄類型：{hr.type}・目前路線：{r.name}</span>
+    <span>英雄類型：{hr.type}・目前路線：{r.name}（{heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]?"已鎖定，只能查看":"尚未決定，先用基本路線"}）</span>
     <span>兵種：{t.name}（{t.type}）</span>
     <span>普攻：{st.normal}・武器：{st.weapon}</span>
     <span>主動：{r.active}・被動：{r.passive}・{r.third}</span><span>路線加成：{r.bonusLabel}。{r.desc}</span>
-    <span>選擇{heroEntry.name}要走的{hr.type}路線（同步技能、兵種、編制，儲存時一併存檔）：</span>
-    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} onClick={()=>{setHeroRoutes(v=>({...v,[heroEntry.id]:i}));setMsg(`${heroEntry.name}改走${rr.name}：兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>{rr.name}・{rt.name}（{rt.type}）<small>{rr.active}／{rr.passive}／{rr.third}・{rr.bonusLabel}</small></button>})}</div>
+    {heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]
+     ?<span>{heroEntry.name}的{hr.type}路線已鎖定為{r.name}，之後只能查看，不能改選另一條路線。</span>
+     :<span>由你決定何時選擇{heroEntry.name}的{hr.type}路線：先點一條，再按確認鎖定；只決定一次，鎖定後不能更改。未決定前先用基本路線。</span>}
+    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const locked=heroRouteLocked[heroEntry.id as keyof HeroRouteLocked];const chosen=locked?(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i:pendingRoute?.id===heroEntry.id&&pendingRoute.index===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} disabled={locked} onClick={()=>setPendingRoute({id:heroEntry.id,index:i})}>{rr.name}・{rt.name}（{rt.type}）{locked&&chosen?"・已鎖定":""}<small>{rr.active}／{rr.passive}／{rr.third}・{rr.bonusLabel}</small></button>})}</div>
+    {!heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]&&pendingRoute?.id===heroEntry.id&&<div className="routeLockConfirm"><span>確定讓{heroEntry.name}走{hr.routes[pendingRoute.index].name}？確認後鎖定，不能再改。</span><button onClick={()=>{const idx=pendingRoute.index;const rr=hr.routes[idx];const rt=ROUTE_TROOPS[heroEntry.id][idx];setHeroRoutes(v=>({...v,[heroEntry.id]:idx}));setHeroRouteLocked(v=>({...v,[heroEntry.id]:true}));setPendingRoute(null);setMsg(`${heroEntry.name}路線已鎖定：${rr.name}，兵種${rt.name}（${rt.type}），${rr.active}／${rr.passive}／${rr.third}`)}}>確認鎖定此路線</button><button onClick={()=>setPendingRoute(null)}>先不決定</button></div>}
     <span>特性：{st.personality}</span>
    </div>})()}
    <div className="troopBtns">
     {troopFrom==="tutorial"
-     ?<><button onClick={()=>setTroopView("tutorial")}>兵種編制教學</button>
-       <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
-       <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button></>
-     :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉角色圖鑑</button>}
+     ?<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setTroopView("tutorial")}}>結束角色圖鑑教學</button>
+     :<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setTroopView(null)}}>關閉角色圖鑑</button>}
    </div>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
- const troopBox=troopView&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
+ const troopBox=troopView&&troopView!=="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {troopView==="tutorial"&&<>
     <h2>兵種編制教學</h2>
@@ -665,21 +670,23 @@ export default function App(){
      <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
      <b>{f.hero}</b><span>{r.name}・{t.name}（{t.type}）</span><small>屬性：生命{routeStats(f.id,heroRoutes).hp}／攻擊{routeStats(f.id,heroRoutes).atk}／防禦{routeStats(f.id,heroRoutes).def}／速度{routeStats(f.id,heroRoutes).spd}（{r.bonusLabel}）<br/>普攻：{routeStats(f.id,heroRoutes).normal}・{r.active}／{r.passive}／{r.third}</small><small>武器：{t.weapon}<br/>{t.next}</small></div>})}</div>
     <div className="troopBtns">
-     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
-     <button onClick={()=>setTroopView("formation")}>進入編制</button>
-     <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
-     <button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
+     {troopFrom==="tutorial"
+      ?<button className="troopPrimary" onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>結束兵種編制教學</button>
+      :<><button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
+        <button onClick={()=>setTroopView("formation")}>進入編制</button>
+        <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button></>}
     </div></>}
    {troopView==="formation"&&<>
     <h2>兵種編制</h2>
-    <p className="troopIntro">英雄類型與兵種分開，可自由搭配。每位英雄選一條路線，基本兵種、主動、被動與第三招都不同，之後兵種沿五階段進化；選擇會存檔。李寒鋒謀略帶竹槍民兵，不帶醫療兵。</p>
+    <p className="troopIntro">英雄類型與兵種分開，可自由搭配。雙路線在角色圖鑑由玩家自己決定何時選一次並鎖定；未決定先用基本路線，鎖定後編制只能查看。基本兵種、主動、被動與第三招都不同，之後兵種沿五階段進化；鎖定會存檔。李寒鋒謀略帶竹槍民兵，不帶醫療兵。</p>
     <div className="formationGrid">{FORMATION.map(f=>{const hr=HERO_ROUTES[f.id];const chosen=heroRoutes[f.id as keyof HeroRoutes]||0;const t=routeTroop(f.id,heroRoutes)!;return <div key={f.hero} className="formationCard">
      <span className="troopCrop"><img className={t.shadow?"troopShadow":""} src={troopImg(t.imgKey)} alt={t.shadow?t.name+"影子":t.name}/></span>
      <b>{f.hero}</b><span>{hr.type}・{hr.routes[chosen].name}・兵種：{t.name}（{t.type}）</span><small>屬性：生命{routeStats(f.id,heroRoutes).hp}／攻擊{routeStats(f.id,heroRoutes).atk}／防禦{routeStats(f.id,heroRoutes).def}／速度{routeStats(f.id,heroRoutes).spd}／統率{routeStats(f.id,heroRoutes).lead}／智力{routeStats(f.id,heroRoutes).int}／魅力{routeStats(f.id,heroRoutes).charm}（{hr.routes[chosen].bonusLabel}）<br/>普攻：{routeStats(f.id,heroRoutes).normal}</small><small>武器：{t.weapon}<br/>{t.next}</small>
-     <div className="routeBtns">{hr.routes.map((r,i)=><button key={r.name} className={chosen===i?"routeOn":""} aria-pressed={chosen===i} onClick={()=>{setHeroRoutes(v=>({...v,[f.id]:i}));const nt=ROUTE_TROOPS[f.id][i];setMsg(`${f.hero}改走${r.name}：兵種${nt.name}（${nt.type}），${r.active}／${r.passive}／${r.third}`)}}>{r.name}<small>{r.bonusLabel}</small></button>)}</div>
+     <div className="routeBtns">{hr.routes.map((r,i)=><button key={r.name} className={chosen===i?"routeOn":""} aria-pressed={chosen===i} disabled>{r.name}{heroRouteLocked[f.id as keyof HeroRouteLocked]&&chosen===i?"・已鎖定":!heroRouteLocked[f.id as keyof HeroRouteLocked]&&i===0?"・基本路線":""}<small>{r.bonusLabel}</small></button>)}</div>
+     <small>{heroRouteLocked[f.id as keyof HeroRouteLocked]?"路線已鎖定，只能查看。":"尚未決定路線，先用基本路線；到角色圖鑑選一次並確認鎖定。"}</small>
      <small>{hr.routes[chosen].active}／{hr.routes[chosen].passive}／{hr.routes[chosen].third}<br/>{hr.routes[chosen].desc}</small></div>})}</div>
     <div className="troopBtns">
-     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
+     <button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
      <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
      {troopFrom==="tutorial"
       ?<><button onClick={()=>setTroopView("tutorial")}>返回教學</button>
@@ -702,11 +709,11 @@ export default function App(){
       <span>{card.cond}</span>
      </div></>})()}
     <div className="troopBtns">
-     <button onClick={()=>{setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
-     <button onClick={()=>setTroopView("formation")}>返回編制</button>
      {troopFrom==="tutorial"
-      ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>開始守村戰鬥</button>
-      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉圖鑑</button>}
+      ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>結束兵種圖鑑教學，開始守村戰鬥</button>
+      :<><button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
+        <button onClick={()=>setTroopView("formation")}>返回編制</button>
+        <button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉圖鑑</button></>}
     </div></>}
   </div></div>;
  const settingsBox=settingsOpen&&<div className="modalShade" onClick={()=>setSettingsOpen(false)}>
@@ -889,7 +896,7 @@ export default function App(){
       <button onClick={harvest}>收糧推進</button>
       <button onClick={()=>{setTroopFrom("map");setTroopView("formation")}}>兵種編制</button>
       <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
-      <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setTroopView("heroCodex")}}>角色圖鑑</button>
+      <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
      </div>
     </div>
    </div>}

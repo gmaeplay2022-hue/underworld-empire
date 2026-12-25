@@ -855,3 +855,10 @@ body{caret-color:transparent}
 .heroRouteBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
 .heroRouteBtns button{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;align-items:center}
 .heroRouteBtns button small{font-weight:700;opacity:.85}
+
+/* 教學分開與雙路線鎖定（2026-12-25確認）：一次只顯示一個教學視窗；路線玩家自選一次確認鎖定 */
+.routeBtns button:disabled{opacity:.72;cursor:default}
+.routeBtns button.routeOn:disabled{opacity:1}
+.routeLockConfirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;padding:10px;border:1px solid #c9a45c;border-radius:10px;background:rgba(90,58,16,.35)}
+.routeLockConfirm span{flex:1 1 260px;line-height:1.5}
+.routeLockConfirm button{background:linear-gradient(#8a5a1e,#5a3a10);border:2px solid #c9a45c;color:#ffe9b8;padding:9px 14px;font-weight:800;border-radius:8px}
