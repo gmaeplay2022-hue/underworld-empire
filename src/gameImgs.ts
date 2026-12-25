@@ -16,3 +16,4 @@ export {militiaImg} from "./militia";
 export {archerImg} from "./archer";
 export {spearImg} from "./spear";
 export {banditImg} from "./bandit";
+export {maBattleImg} from "./maBattle";

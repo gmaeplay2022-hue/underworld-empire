@@ -835,3 +835,7 @@ body{caret-color:transparent}
 .cineUnit.cineSel .shadowFigure{filter:drop-shadow(0 0 12px rgba(255,80,60,.75)) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
 .talkOverlay.textOnly .talkText{padding-left:28px}
 @media(max-width:760px){.shadowFigure{width:62px;height:92px}.shadowFigure::before{width:28px;height:28px}.shadowFigure::after{width:56px}}
+
+/* 馬四騎兵戰鬥立繪（2026-12-25確認2頭身馬）：高度與王三一致，寬版騎馬右移不遮左方黑風寨手下 */
+.cineUnit img.maBattleImg{width:220px;height:clamp(132px,19vh,177px);object-fit:contain;transform:translateX(32px)}
+@media(max-width:760px){.cineUnit img.maBattleImg{width:118px;height:clamp(84px,12vh,99px);transform:translateX(18px)}}

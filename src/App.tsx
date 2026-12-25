@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;maBattleImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -128,7 +128,7 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
   b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"},
   b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"}},
  neighbor:{
-  chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:45,charm:25,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"—",passive:"—",normal:"長槍刺",personality:"陰狠貪糧"},
+  chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"騎兵型槍將（黑風寨小頭目）"},
   b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"山賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"兇悍"},
   b2:{hp:40,atk:13,def:5,spd:10,lead:30,int:40,charm:20,title:"山賊弓手",weapon:"弓",active:"—",passive:"—",normal:"射箭",personality:"兇悍"}},
  fort:{
@@ -213,7 +213,7 @@ export default function App(){
   try{const m=await import("./gameImgs");imgsRef.current=m;setImgs(m);return m}
   finally{setLoading(false)}
  };
- const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",
+ const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",
   bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [identity,setIdentity]=useState("村民");
@@ -291,7 +291,7 @@ export default function App(){
   ];
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
-   neighbor:[mk("chief","馬四","enemy","騎兵",7,2,undefined,true)],
+   neighbor:[mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true)],
    fort:[mk("chief","山賊大頭目","enemy","騎兵",7,2,wangBattleImg,true)],
   };
   return [...ally,...foes[ctx]];
@@ -328,10 +328,11 @@ export default function App(){
  function applyDamage(list:Unit[],atkId:string,defId:string,bonus:number,skill=false){
   const a=list.find(u=>u.id===atkId)!,d=list.find(u=>u.id===defId)!;
   const c=counterMul(a.type,d.type);
+  const passiveMul=a.name==="馬四"&&(d.type==="弓兵"||d.type==="醫療兵")?1.2:1;
   const dodged=Math.random()*100<dodgeChance(a,d);
-  const dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul));
+  const dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+a.buff-Math.floor((d.def||0)/2))*c.mul*passiveMul));
   const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),energy:dodged?energyOf(u):Math.min(100,energyOf(u)+15)}:u.id===atkId?{...u,buff:0,energy:skill?0:Math.min(100,energyOf(u)+20)}:u);
-  return{next,dmg,label:c.label,aName:a.name,dName:d.name,dodged};
+  return{next,dmg,label:c.label+(passiveMul>1?"，欺軟怕硬+20%":""),aName:a.name,dName:d.name,dodged};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
   playSfx("victory");setAttrUnitId(null);
@@ -372,7 +373,8 @@ export default function App(){
    const targets=cur.filter(u=>u.side==="ally"&&u.troop>0);
    if(!targets.length)break;
    const target=targets[Math.floor(Math.random()*targets.length)];
-   let r=applyDamage(cur,actor.id,target.id,0);
+   const maSkill=actor.name==="馬四"&&energyOf(actor)>=100;
+   let r=applyDamage(cur,actor.id,target.id,maSkill?12:0,maSkill);
    cur=r.next;
    if(guardActive){
     const half=Math.ceil(r.dmg/2);
@@ -380,9 +382,9 @@ export default function App(){
     r={...r,dmg:half};
    }
    cur=cur.map(u=>u.id===actor.id?{...u,acted:true}:u);
-   playSfx(actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
+   playSfx(maSkill?"skill":actor.type==="弓兵"?"arrow":"slash");setTimeout(()=>playSfx("hit"),180);
    setAnim({id:actor.id,target:target.id,dmg:r.dmg});setUnits(cur);
-   setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的反擊！`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害${guardActive?"（結陣減傷）":""}`);
+   setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${maSkill?"黑風突襲":"反擊"}！`:maSkill?`黑風突襲！${r.aName}長槍衝鋒${r.dName}，造成${r.dmg}傷害（技能+12，${r.label}）${guardActive?"（結陣減傷）":""}`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害（${r.label}）${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
   if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
@@ -481,7 +483,7 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save)=>{
   const im=await loadImgs();
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:s.battleCtx==="neighbor"&&u.id==="chief"?undefined:u.side==="enemy"?im.wangBattleImg:undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:s.battleCtx==="neighbor"&&u.id==="chief"?im.maBattleImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=talkLinesFor(loadedKind,im);
@@ -712,7 +714,7 @@ export default function App(){
         className={"cineUnit enemyUnit slot"+(u.leader?1:i)+(u.leader?" leaderUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {u.leader&&imgs?.banditImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
-        {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
+        {u.img?<img className={"mainBattleImg"+(battleCtx==="neighbor"&&u.id==="chief"?" maBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
       </div>
