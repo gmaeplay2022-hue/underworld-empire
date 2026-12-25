@@ -113,7 +113,7 @@ html,body,#root{height:100%;overscroll-behavior:none}
 
 /* SRPG + SLG map (story-driven, ink style) */
 .srpgScene,.mapScene{position:absolute;inset:0;background-size:cover;background-position:center;z-index:5}
-.mapShade{position:absolute;inset:0;background:linear-gradient(rgba(20,26,24,.10),rgba(10,14,18,.30));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;overflow:auto}
+.mapShade{position:absolute;inset:0;background:linear-gradient(rgba(20,26,24,.06),rgba(10,14,18,.24));overflow:hidden}
 .srpgShade{position:absolute;inset:0;background:linear-gradient(rgba(20,26,24,.10),rgba(10,14,18,.30));display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
 .srpgShade h2{position:absolute;top:84px;left:0;right:0;z-index:6;text-align:center;font-size:clamp(20px,3vw,30px);pointer-events:none}
 .srpgShade .counterNote{position:absolute;top:122px;left:8px;right:8px;z-index:6;font-size:clamp(12px,1.6vw,16px);pointer-events:none}
@@ -138,15 +138,22 @@ html,body,#root{height:100%;overscroll-behavior:none}
 .unitFace{width:44px;height:44px;border-radius:50%;font-size:22px}
 .talkFace{width:128px;flex:0 0 128px;font-size:52px;background:#20302a}
 .selHint{align-self:center;color:#ffe9b8;font-weight:700}
-.resBar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.resBar span{background:rgba(11,11,11,.82);border:1.5px solid #c9a45c;border-radius:8px;color:#ffe9b8;padding:7px 12px;font-weight:800}
-.mapField{position:relative;width:min(980px,97vw);height:min(52vh,520px);min-height:320px;background:rgba(243,234,216,.16);border:2px solid rgba(201,164,92,.8);border-radius:14px}
-.mapRoads{position:absolute;inset:0;width:100%;height:100%}
-.mapNode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:2px;align-items:center;background:rgba(90,32,28,.92);border:2px solid #e08a7a;color:#fff;border-radius:12px;padding:10px 14px;min-width:128px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.mapNode b{font-size:20px;color:#ffe9b8}
-.mapNode small{line-height:1.35;color:#f3ead8}
-.mapNode.owned{background:rgba(28,74,52,.94);border-color:#c9a45c}
-.mapNode.locked{background:rgba(40,40,48,.94);border-color:#888}
+.mapHead{position:absolute;top:74px;left:16px;z-index:4;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px)}
+.mapShade h2{font-size:clamp(20px,2.6vw,30px);white-space:nowrap;background:rgba(11,11,11,.58);border:1.5px solid rgba(201,164,92,.75);border-radius:9px;padding:5px 12px}
+.resBar{display:flex;gap:7px;flex-wrap:nowrap}
+.resBar span{background:rgba(11,11,11,.78);border:1.5px solid rgba(201,164,92,.9);border-radius:8px;color:#ffe9b8;padding:5px 10px;font-size:14px;font-weight:800;white-space:nowrap}
+.mapField{position:absolute;inset:0}
+.mapRoads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mapRoads path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.mapRoads .roadOpen{stroke:rgba(255,226,122,.92);stroke-width:3;stroke-dasharray:9 8;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65))}
+.mapRoads .roadOwned{stroke:#69d69a;stroke-width:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65))}
+.mapNode{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:3px;align-items:center;background:transparent;border:none;color:#fff;padding:4px;min-width:76px;min-height:76px}
+.mapNodeIcon{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c94a3d,#6e211b 72%);border:2.5px solid #f0b09f;color:#fff3d6;font-family:"LXGW WenKai TC","DFKai-SB","標楷體",serif;font-size:24px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+.mapNode b{font-size:17px;line-height:1.15;color:#ffe9b8;background:rgba(43,26,12,.92);border:1.5px solid #c9a45c;border-radius:7px;padding:3px 10px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
+.mapNode.owned .mapNodeIcon{background:radial-gradient(circle at 35% 30%,#3d9b6d,#174c34 72%);border-color:#c9e8b8}
+.mapNode.locked .mapNodeIcon{background:radial-gradient(circle at 35% 30%,#555663,#24242e 72%);border-color:#a7a7b2}
+.mapNode:hover .mapNodeIcon,.mapNode:focus-visible .mapNodeIcon{filter:brightness(1.18)}
+.mapNode:focus-visible{outline:3px solid #ffe27a;outline-offset:1px;border-radius:12px}
 @media(max-width:760px){
  .srpgGrid{margin:196px 0 216px}
  .srpgShade h2{top:118px}
@@ -156,7 +163,7 @@ html,body,#root{height:100%;overscroll-behavior:none}
  .srpgShade .battleActs button{font-size:16px;padding:11px 16px}
  .srpgShade .selHint{width:100%;text-align:center}
  .srpgUnit img{height:min(5vh,32px)}.unitFace{width:30px;height:30px;font-size:16px}
- .srpgUnit b{font-size:9px;letter-spacing:0;white-space:normal;text-align:center;word-break:break-all;line-height:1.1}.srpgUnit i{font-size:10px;padding:0 5px}.mapNode{min-width:104px;padding:7px}
+ .srpgUnit b{font-size:9px;letter-spacing:0;white-space:normal;text-align:center;word-break:break-all;line-height:1.1}.srpgUnit i{font-size:10px;padding:0 5px}
  .talkFace{width:92px;flex-basis:92px;font-size:38px}
 }
 .home,.homeTitle,.homeSub{user-select:none;-webkit-user-select:none;caret-color:transparent}
@@ -246,7 +253,6 @@ body{caret-color:transparent}
 .topBtns button:hover{filter:brightness(1.15)}
 .topBtns button:active{transform:translateY(1px)}
 .wrap.storyMode header.topBar{padding:8px 14px 16px;background:linear-gradient(180deg,rgba(10,8,5,.92),rgba(20,14,7,.72) 68%,rgba(20,14,7,0))}
-.mapShade{padding-top:86px}
 .storyScene .questBox{top:78px}
 @media(max-width:760px){
  .wrap header.topBar{gap:6px 8px;padding:6px 8px 12px}
@@ -257,7 +263,6 @@ body{caret-color:transparent}
  .topRes b{font-size:13px}
  .topBtns{gap:6px}
  .topBtns button{min-height:40px;padding:7px 11px;font-size:14px}
- .mapShade{padding-top:112px}
  .storyScene .questBox{top:104px}
 }
 
@@ -790,11 +795,34 @@ body{caret-color:transparent}
  .cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:38%}
  .cineUnit.slot2{top:64%}
 }
-/* 青河村地圖點選資訊 */
-.mapNode.nodeSel{outline:3px solid #ffe27a;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,226,122,.35),0 6px 18px rgba(0,0,0,.45)}
-.mapInfo{width:min(980px,97vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;background:rgba(11,11,11,.86);border:1.5px solid #c9a45c;border-radius:12px;color:#f3ead8;padding:9px 14px;text-align:center;line-height:1.45}
-.mapInfo b{color:#ffe9b8;font-size:19px}
-.mapInfo small{color:#ffe27a;font-weight:800}
-.mapInfoHint{color:#ffe9b8;font-weight:700}
-.mapGo{background:linear-gradient(180deg,#8a6414,#5c4210);border:1.5px solid #ffe27a;color:#fff;border-radius:9px;padding:7px 16px;font-weight:900;cursor:pointer}
-@media(max-width:760px){.mapInfo{font-size:13px;padding:7px 9px}.mapInfo b{font-size:16px}}
+/* 天下地圖全螢幕（2026-12-25確認）：小節點、點選資訊面板、單一訊息 */
+.mapNode.nodeSel .mapNodeIcon{outline:3px solid #ffe27a;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,226,122,.32),0 6px 16px rgba(0,0,0,.5)}
+.mapNode.nodeSel b{background:#6b4a12;color:#fff3c4}
+.mapInfo{position:absolute;z-index:6;right:16px;bottom:92px;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:rgba(11,11,11,.9);border:1.5px solid #c9a45c;border-radius:12px;color:#f3ead8;padding:14px 16px;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.mapInfo b{color:#ffe9b8;font-size:22px;line-height:1.1;padding-right:34px}
+.mapInfoState{color:#ffe27a;font-weight:800}
+.mapInfo p{margin:0}
+.mapInfo small{color:#d8c9a3;font-weight:700}
+.mapInfoClose{position:absolute;top:7px;right:7px;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(90,61,34,.9);border:1.5px solid #c9a45c;color:#ffe9b8;font-size:24px;line-height:1}
+.mapGo{align-self:stretch;background:linear-gradient(180deg,#8a6414,#5c4210);border:1.5px solid #ffe27a;color:#fff;border-radius:9px;padding:10px 16px;font-size:17px;font-weight:900;cursor:pointer}
+.mapMsg{position:absolute;z-index:5;left:16px;bottom:72px;width:min(680px,calc(100vw - 392px));margin:0;background:rgba(11,11,11,.82);border:1.5px solid rgba(201,164,92,.9);border-radius:10px;color:#ffe9b8;padding:7px 14px;font-size:15px;font-weight:700;line-height:1.4;text-align:center;pointer-events:none}
+.mapActs{position:absolute;z-index:6;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:nowrap;gap:8px;max-width:calc(100vw - 20px)}
+.mapActs button{min-height:48px;background:linear-gradient(180deg,#5a3d22,#3a2513 55%,#2b1a0c);border:2px solid #c9a45c;border-radius:9px;color:#ffe9b8;padding:7px 18px;font-size:17px;font-weight:900;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,233,184,.45),0 5px 14px rgba(0,0,0,.4);white-space:nowrap}
+.mapActs button span{display:block;font-size:11px;font-weight:700;color:#d8c9a3;letter-spacing:0}
+.mapActs button:hover{filter:brightness(1.15)}
+@media(max-width:760px){
+ .mapHead{top:104px;left:10px;right:10px;gap:7px;flex-wrap:wrap}
+ .mapShade h2{font-size:19px}
+ .resBar span{font-size:12px;padding:4px 7px}
+ .mapNode{min-width:64px;min-height:68px;padding:2px}
+ .mapNodeIcon{width:40px;height:40px;font-size:21px}
+ .mapNode b{font-size:14px;padding:2px 7px}
+ .mapInfo{left:10px;right:10px;bottom:118px;width:auto;max-height:29dvh;overflow:hidden;padding:11px 13px;font-size:13px;gap:4px}
+ .mapInfo p{max-height:64px;overflow:auto}
+ .mapInfo b{font-size:18px}
+ .mapGo{padding:8px 12px;font-size:15px}
+ .mapMsg{left:10px;bottom:66px;width:calc(100vw - 20px);font-size:13px;padding:6px 9px}
+ .mapActs{left:10px;right:10px;transform:none;gap:5px}
+ .mapActs button{flex:1 1 0;min-width:0;min-height:46px;padding:6px 3px;font-size:14px;letter-spacing:0}
+ .mapActs button span{font-size:9px;white-space:normal;line-height:1.2}
+}

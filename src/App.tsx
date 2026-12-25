@@ -18,10 +18,10 @@ type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
- {id:"yuanshan",name:"員山村",x:22,y:62,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
- {id:"neighbor",name:"青河村",x:46,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，日夜不安。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
- {id:"fort",name:"黑風寨",x:68,y:62,desc:"黑風寨巢穴",income:"糧+20 金+30",info:"黑風寨巢穴，王三等盜賊的老巢。佔領獎勵：糧食+60、金錢+80，災民投靠、民兵增加。"},
- {id:"county",name:"縣城",x:84,y:26,desc:"縣令勢力・勢力強大，暫不可攻",income:"—",info:"縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。"},
+ {id:"yuanshan",name:"員山村",icon:"村",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，收糧推進時糧+30、金+10。"},
+ {id:"neighbor",name:"青河村",icon:"河",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。村民怕黑風寨搶糧，日夜不安。佔領獎勵：糧食+60、金錢+40，災民投靠、民兵增加；之後收糧推進糧+30、金+10，可招農民兵。"},
+ {id:"fort",name:"黑風寨",icon:"寨",x:62,y:56,desc:"黑風寨巢穴",income:"糧+20 金+30",info:"黑風寨巢穴，王三等盜賊的老巢。佔領獎勵：糧食+60、金錢+80，災民投靠、民兵增加。"},
+ {id:"county",name:"縣城",icon:"城",x:80,y:29,desc:"縣令勢力",income:"—",info:"縣令坐鎮，兵力強大，目前無法攻打。先佔青河村、黑風寨壯大。"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
@@ -413,11 +413,7 @@ export default function App(){
   playSfx("coin");setGrain(v=>v+g);setGold(v=>v+m);setDay(d=>d+1);
   setMsg(`收糧推進：佔領${owned.length}地，糧食+${g}、金錢+${m}。`);
  };
- const selectNode=(id:string)=>{
-  setMapSel(id);
-  const n=nodes.find(v=>v.id===id);
-  if(n)setMsg(`${n.name}：${n.info}`);
- };
+ const selectNode=(id:string)=>setMapSel(id);
  const expedition=(id:string)=>{
   if(id==="county"){setMsg("縣城縣令勢力強大，暫不可攻。先佔青河村、黑風寨壯大。");return}
   if(owned.includes(id)){setMsg("此地已佔領。");return}
@@ -721,30 +717,35 @@ export default function App(){
 
    {phase==="map"&&<div className="mapScene" style={{backgroundImage:`url(${homeBgImg})`}}>
     <div className="mapShade">
-     <h2>天下地圖・搶佔地為王</h2>
-     <div className="resBar"><span>身份：{identity}</span><span>佔地：{owned.length}</span><span>糧食：{grain}</span><span>金錢：{gold}</span><span>總兵力：{totalTroop}</span><span>推進：{day}</span></div>
+     <div className="mapHead"><h2>天下地圖・搶佔地為王</h2><div className="resBar"><span>身份：{identity}</span><span>推進：{day}</span></div></div>
      <div className="mapField">
-      <svg className="mapRoads" viewBox="0 0 100 100" preserveAspectRatio="none">
-       <path d="M22 62 L46 38 L68 62 L84 26 M46 38 L84 26" fill="none" stroke="#c9a45c" strokeWidth="1.2" strokeDasharray="3 2"/>
+      <svg className="mapRoads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+       {[["yuanshan","neighbor"],["neighbor","fort"],["neighbor","county"],["fort","county"]].map(([a,b])=>{
+        const A=nodes.find(n=>n.id===a)!,B=nodes.find(n=>n.id===b)!;
+        const solid=owned.includes(a)&&owned.includes(b);
+        return <path key={a+"-"+b} className={solid?"roadOwned":"roadOpen"} d={`M${A.x} ${A.y} L${B.x} ${B.y}`}/>;
+       })}
       </svg>
       {nodes.map(n=>{
        const isOwned=owned.includes(n.id);
+       const state=isOwned?"已佔領":n.id==="county"?"縣令勢力，暫不可攻":"敵方佔領，可出征";
        return <button key={n.id} className={"mapNode"+(isOwned?" owned":"")+(n.id==="county"?" locked":"")+(mapSel===n.id?" nodeSel":"")}
-        style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id}>
-        <b>{n.name}</b><span>{isOwned?"已佔領":n.id==="county"?"縣令勢力・暫不可攻":"敵方佔領・點選查看"}</span>
-        <small>{n.desc}<br/>收入 {n.income}</small>
+        style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id} aria-label={n.name+"，"+state}>
+        <span className="mapNodeIcon" aria-hidden="true">{n.icon}</span><b>{n.name}</b>
        </button>;
       })}
      </div>
-     {(()=>{const n=nodes.find(v=>v.id===mapSel);if(!n)return <p className="mapInfo mapInfoHint">點選地圖上的村寨查看資訊，青河村與黑風寨可出征。</p>;
+     {(()=>{const n=nodes.find(v=>v.id===mapSel);if(!n)return null;
       const isOwned=owned.includes(n.id);
-      return <div className="mapInfo" aria-label={n.name+"資訊"}>
-       <b>{n.name}</b><span>{n.info}</span><small>收入 {n.income}・{isOwned?"已佔領":n.id==="county"?"暫不可攻":"敵方佔領"}</small>
+      return <aside className="mapInfo" aria-label={n.name+"資訊"}>
+       <button className="mapInfoClose" onClick={()=>setMapSel(null)} aria-label="關閉資訊">×</button>
+       <b>{n.name}</b><span className="mapInfoState">{isOwned?"我方已佔領":n.id==="county"?"暫不可攻":"敵方佔領・可出征"}</span>
+       <p>{n.info}</p><small>{n.desc}・收入 {n.income}</small>
        {!isOwned&&n.id!=="county"&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
-      </div>})()}
-     <p className="battleMsg">{msg}</p>
-     <div className="acts battleActs">
-      <button onClick={recruit}>招兵 民兵+10（糧20・金10）</button>
+      </aside>})()}
+     <p className="mapMsg">{msg}</p>
+     <div className="acts mapActs">
+      <button onClick={recruit}>招兵<span>民兵+10・糧20金10</span></button>
       <button onClick={harvest}>收糧推進</button>
       <button onClick={()=>{setTroopFrom("map");setTroopView("formation")}}>兵種編制</button>
       <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
@@ -763,7 +764,7 @@ export default function App(){
    技能：振奮軍心+10・弓箭齊射+8・衝鋒+8</div>
    <div className="exploreHint">{phase==="explore"?"點地面移動・拖動視角・滾輪縮放":"劇情對話中，點對話框繼續"}</div>
   </div>}
-  {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&<p className="msg">{msg}</p>}
+  {phase!=="world"&&phase!=="talk"&&phase!=="story"&&phase!=="srpg"&&phase!=="lost"&&phase!=="map"&&<p className="msg">{msg}</p>}
   {saveMenuBox}{confirmModal}{attrBox}{troopBox}
  </div>;
 }
