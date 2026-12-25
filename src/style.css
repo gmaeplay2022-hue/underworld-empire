@@ -486,3 +486,26 @@ body{caret-color:transparent}
 .cineUnit img{animation:none}
 .militiaStrip{bottom:2px}
 @media(max-width:760px){.militiaStrip{bottom:2px}}
+
+/* 戰鬥背景優化：壓暗30%＋水墨霧＋中央留白；前方兵種縮小重疊有距離，主圖後方並排露臉 */
+.cineScene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+ radial-gradient(ellipse 46% 58% at 50% 46%,rgba(243,234,216,.20),rgba(243,234,216,0) 62%),
+ radial-gradient(ellipse 70% 34% at 50% 78%,rgba(220,228,222,.20),rgba(220,228,222,0) 70%),
+ linear-gradient(180deg,rgba(8,12,16,.34),rgba(8,12,16,.30) 45%,rgba(8,12,16,.42))}
+.cineShade{z-index:2;background:linear-gradient(90deg,rgba(8,12,16,.18),transparent 28%,transparent 72%,rgba(8,12,16,.18))}
+.cineUnit::after{content:"";position:absolute;left:50%;bottom:-4px;width:190px;height:26px;transform:translateX(-38%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.48),rgba(0,0,0,0) 68%);z-index:0;pointer-events:none}
+.enemyUnit::after{transform:translateX(-50%);width:130px}
+.cineUnit b,.cineUnit .cineHp{position:relative;z-index:4}
+.cineUnit .mainBattleImg{position:relative;z-index:1}
+.militiaStrip{left:92px;bottom:0;width:126px;height:84px;z-index:3}
+.militiaOne:nth-child(2){margin-left:-10px}
+.archerStrip{width:150px;height:84px}
+.spearStrip{width:186px;height:84px}
+@media(max-width:760px){
+ .cineUnit::after{width:104px;height:16px;bottom:-2px}
+ .enemyUnit::after{width:72px}
+ .militiaStrip{left:46px;bottom:0;width:70px;height:47px}
+ .militiaOne:nth-child(2){margin-left:-6px}
+ .archerStrip{width:84px;height:47px}
+ .spearStrip{width:104px;height:47px}
+}
