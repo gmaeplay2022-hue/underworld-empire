@@ -346,10 +346,7 @@ body{caret-color:transparent}
  .cineHp{width:min(110px,80%);height:8px}
 }
 
-/* 武將屬性：出手順序條 + 屬性頁 */
-.turnOrder{position:absolute;top:122px;left:50%;transform:translateX(-50%);z-index:6;max-width:46vw;text-align:center;color:#f3ead8;font-size:14px;font-weight:700;text-shadow:0 2px 4px #000;pointer-events:none;line-height:1.5}
-.turnOrder .orderActed{opacity:.45}
-.turnOrder .orderNow{color:#ffd76a}
+/* 武將屬性頁 */
 .attrShade{z-index:70}
 .attrMenu{width:min(520px,96vw)}
 .attrTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -364,46 +361,73 @@ body{caret-color:transparent}
 .attrLines{line-height:1.8;color:#f3ead8;margin:0 0 8px}
 .attrNote{color:#d8c9a3;margin:0 0 12px;line-height:1.6}
 @media(max-width:760px){
- .turnOrder{top:150px;max-width:96vw;font-size:12px}
  .attrGrid{grid-template-columns:1fr}
  .srpgShade .battleActs button{padding:11px 12px}
 }
 
-/* 前中後排站位：前排靠中央大、中排主將、後排靠邊小，景深前大後小上下錯開 */
-.cineField{position:relative;flex:1;padding:0;margin:118px 0 128px;min-height:340px}
+/* 前後排站位：左我方同一列、右敵方同一列，人物等大；左下我方面板、右下敵方面板，金框選取 */
+.cineField{position:relative;flex:1 1 auto;padding:0;margin:118px 0 0;min-height:300px}
 .cineSide{display:contents}
-.cineVs{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:1}
+.cineVs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1}
 .cineUnit{position:absolute;width:168px;z-index:3;transition:transform .45s ease,opacity .3s}
 .cineUnit .rowTag{font-size:11px;color:#ffe9a8;margin-left:5px;vertical-align:2px}
-.allySide .row2{left:2.5%;top:0;z-index:2}
-.allySide .row1{left:12.5%;top:30%;z-index:3}
-.allySide .row0{left:23.5%;top:58%;z-index:4}
-.enemySide .row2{right:2.5%;top:0;z-index:2}
-.enemySide .row1{right:12.5%;top:30%;z-index:3}
-.enemySide .row0{right:23.5%;top:58%;z-index:4}
-.cineUnit.row0 img,.cineUnit.row0.chenCineUnit img{height:150px;width:140px}
-.cineUnit.row1 img,.cineUnit.row1.chenCineUnit img{height:132px;width:124px}
-.cineUnit.row2 img,.cineUnit.row2.chenCineUnit img{height:112px;width:104px}
+.allySide .cineUnit{left:6%}
+.enemySide .cineUnit{right:6%}
+.cineUnit.slot0{top:0;z-index:2}
+.cineUnit.slot1{top:33%;z-index:3}
+.cineUnit.slot2{top:66%;z-index:4}
+.cineUnit img,.cineUnit.chenCineUnit img{height:118px;width:112px;object-fit:contain}
+.cineUnit.cineSel img{filter:drop-shadow(0 0 16px rgba(255,205,80,1)) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
+.cineUnit.cineSel b{color:#ffd76a}
 .cineUnit.rowLocked{cursor:not-allowed}
 .cineUnit.rowLocked img{filter:grayscale(.55) brightness(.75) drop-shadow(0 14px 10px rgba(0,0,0,.55))}
 .cineUnit.charging{transform:translateX(24vw) scale(1.1);z-index:9}
 .cineUnit.chargingL{transform:translateX(-24vw) scale(1.1);z-index:9}
+.battleBottom{position:relative;z-index:6;display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr) minmax(250px,31%);gap:10px;align-items:end;padding:8px 12px 10px}
+.charPanel{background:rgba(11,11,11,.72);border:2px solid rgba(201,164,92,.75);border-radius:14px;padding:7px 8px 8px;backdrop-filter:blur(3px)}
+.panelTitle{color:#ffe9b8;font-weight:900;letter-spacing:.3em;text-align:center;font-size:13px;margin-bottom:5px}
+.panelCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.panelCard{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 4px;background:rgba(255,250,238,.06);border:2px solid rgba(201,164,92,.45);border-radius:10px;color:#fff7df;cursor:pointer;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.panelCard img{height:54px;width:100%;object-fit:contain;object-position:center top}
+.panelCard b{font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.panelCard b small{color:#ffe9a8;font-size:10px;margin-left:4px}
+.panelCard>small{color:#d8c9a3;font-size:11px;font-weight:700;white-space:nowrap}
+.panelHp{width:92%;height:8px;background:rgba(0,0,0,.65);border:1px solid #c9a45c;border-radius:99px;overflow:hidden}
+.panelHp i{display:block;height:100%;background:linear-gradient(90deg,#57d977,#b6ff7a);transition:width .5s}
+.panelHp.enemyHp i{background:linear-gradient(90deg,#ff5a3c,#ffb03a)}
+.panelCard.panelSel{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.85),0 0 20px rgba(255,205,80,.85);background:rgba(255,205,80,.14)}
+.panelCard.panelSel b{color:#ffd76a}
+.panelCard.panelActed{opacity:.45;filter:grayscale(.7)}
+.panelCard.panelLocked{opacity:.62}
+.battleCenter{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding-bottom:2px}
+.srpgShade .battleCenter .battleMsg{position:static;pointer-events:none;font-size:17px;line-height:1.45}
+.srpgShade .battleCenter .battleActs{position:static;justify-content:center;align-items:center;padding:0}
+.srpgShade .battleCenter .overBox{position:static;transform:none}
+.selHint{color:#ffe9b8;font-weight:700;text-shadow:0 2px 4px #000;text-align:center}
 @media(max-width:760px){
- .cineField{margin:168px 0 176px;min-height:300px}
- .cineUnit{width:82px}
+ .cineField{margin:150px 0 0;min-height:240px}
+ .cineUnit{width:84px}
+ .allySide .cineUnit{left:1%}
+ .enemySide .cineUnit{right:1%}
  .cineUnit b{font-size:12px}
  .cineUnit .rowTag{font-size:9px;margin-left:2px}
- .allySide .row2{left:0;top:0}
- .allySide .row1{left:13%;top:31%}
- .allySide .row0{left:26.5%;top:60%}
- .enemySide .row2{right:0;top:0}
- .enemySide .row1{right:13%;top:31%}
- .enemySide .row0{right:26.5%;top:60%}
- .cineUnit.row0 img,.cineUnit.row0.chenCineUnit img{height:92px;width:80px}
- .cineUnit.row1 img,.cineUnit.row1.chenCineUnit img{height:82px;width:72px}
- .cineUnit.row2 img,.cineUnit.row2.chenCineUnit img{height:70px;width:62px}
+ .cineUnit img,.cineUnit.chenCineUnit img{height:66px;width:64px}
  .cineHp{width:76px}
  .cineUnit.charging{transform:translateX(20vw) scale(1.08)}
  .cineUnit.chargingL{transform:translateX(-20vw) scale(1.08)}
- .cineVs{font-size:30px;top:30%}
+ .cineVs{font-size:30px;top:38%}
+ .battleBottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:6px 7px 8px}
+ .battleCenter{grid-column:1/-1;order:3;gap:6px}
+ .charPanel{padding:5px 5px 6px}
+ .panelTitle{font-size:11px;margin-bottom:3px}
+ .panelCards{gap:5px}
+ .panelCard{padding:4px 2px;gap:2px}
+ .panelCard img{height:38px}
+ .panelCard b{font-size:11px}
+ .panelCard b small{font-size:9px;margin-left:2px}
+ .panelCard>small{font-size:10px}
+ .panelHp{height:7px}
+ .srpgShade .battleCenter .battleMsg{font-size:14px}
+ .srpgShade .battleActs button{padding:10px 12px;font-size:15px}
+ .selHint{width:100%;font-size:13px}
 }
