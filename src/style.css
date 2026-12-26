@@ -1196,3 +1196,28 @@ body{caret-color:transparent}
 .enemySide .enemyTroopStrip{z-index:5}
 .enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 70px)}
 @media(max-width:760px){.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 42px)}}
+
+/* 四人以上前後排（2026-12-26規則）：佈陣超過第四人分前後排，戰鬥四人以上前後排分列間距分明 */
+.deployPos1{left:56%;top:1%}.deployPos2{left:56%;top:34%}.deployPos3{left:56%;top:67%}
+.deployPos4{left:14%;top:1%}.deployPos5{left:14%;top:34%}.deployPos6{left:14%;top:67%}
+@media(max-width:640px){.deployPos1,.deployPos2,.deployPos3{left:54%}.deployPos4,.deployPos5,.deployPos6{left:8%}}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:6%;right:17%}
+.cineField.fourEnemies .enemySide .cineUnit.slot1{top:52%;right:17%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:20%;right:31%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3{top:66%;right:31%}
+.cineField.manyAllies .allySide .cineUnit.slot0{top:2%;left:23%}
+.cineField.manyAllies .allySide .cineUnit.slot1{top:35%;left:23%}
+.cineField.manyAllies .allySide .cineUnit.slot2{top:68%;left:23%}
+.cineField.manyAllies .allySide .cineUnit.slot3{top:18%;left:9%}
+.cineField.manyAllies .allySide .cineUnit.slot4{top:51%;left:9%}
+.cineField.manyAllies .allySide .cineUnit.slot5{top:84%;left:9%}
+.cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:130px!important}
+.cineField.manyAllies .allySide .militiaStrip{height:65px}
+@media(max-width:760px){
+ .cineField.fourEnemies .enemySide .cineUnit.slot0,.cineField.fourEnemies .enemySide .cineUnit.slot1{right:2%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot2,.cineField.fourEnemies .enemySide .cineUnit.slot3{right:24%}
+ .cineField.manyAllies .allySide .cineUnit.slot0,.cineField.manyAllies .allySide .cineUnit.slot1,.cineField.manyAllies .allySide .cineUnit.slot2{left:20%}
+ .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:0}
+ .cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:80px!important}
+ .cineField.manyAllies .allySide .militiaStrip{height:40px}
+}
