@@ -19,3 +19,4 @@ export {banditImg} from "./bandit";
 export {cavalryImg} from "./cavalry";
 export {maBattleImg} from "./maBattle";
 export {maTalkImg} from "./maTalk";
+export {qingheBgImg} from "./qingheBg";

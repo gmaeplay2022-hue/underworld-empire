@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;maBattleImg:string;maTalkImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;maBattleImg:string;maTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -335,7 +335,7 @@ export default function App(){
   finally{setLoading(null)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",
-  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [worldBright,setWorldBright]=useState(false);const [worldFast,setWorldFast]=useState(false);const worldTimersRef=useRef<number[]>([]);
  const [identity,setIdentity]=useState("村民");
@@ -922,7 +922,7 @@ export default function App(){
      </div>
      <button className="skipWorld" onClick={e=>{e.stopPropagation();skipWorld()}}>跳過 ≫</button>
     </div>}
-   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${storyBgImg})`}}>
+   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${(talkKind==="qinghe"||talkKind==="qingheVictory")?qingheBgImg:storyBgImg})`}}>
      <div className="storyShade"/>
 
      <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
