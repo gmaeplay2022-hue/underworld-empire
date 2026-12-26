@@ -922,7 +922,7 @@ export default function App(){
      </div>
      <button className="skipWorld" onClick={e=>{e.stopPropagation();skipWorld()}}>跳過 ≫</button>
     </div>}
-   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${(talkKind==="qinghe"||talkKind==="qingheVictory")?qingheBgImg:storyBgImg})`}}>
+   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${((talkKind==="qinghe"&&talk>=11)||talkKind==="qingheVictory")?qingheBgImg:storyBgImg})`}}>
      <div className="storyShade"/>
 
      <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
