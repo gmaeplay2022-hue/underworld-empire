@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;maBattleImg:string;maTalkImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -211,7 +211,7 @@ const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;p
 };
 const HERO_TYPE_NOTE="英雄類型：領袖型、猛將型、智將型、突襲型、守將型、醫者型、進攻型。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
-type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg";shadow?:boolean;next:string};
+type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";shadow?:boolean;next:string};
 const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
  chen:[{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"},{name:"鄉勇騎手",type:"騎兵",line:"騎兵線",tier:1,weapon:"農馬、短刀、布衣",imgKey:"cavalryImg",next:"下一階：輕騎兵"}],
  teng:[{name:"竹槍民兵",type:"槍兵",line:"槍兵線",tier:1,weapon:"竹槍、粗布衣",imgKey:"spearImg",next:"下一階：鄉勇槍兵"},{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"}],
@@ -273,16 +273,16 @@ const troopCap=(lead:number)=>lead;
 const charmRecruitBonus=(charm:number)=>Math.floor(charm/40);
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種五線五階段（2026-12-25確認）：英雄共用、慢慢進化；已編制一階顯示母圖，未開發黑色影子
-type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg";hp:number;atk:number;def:number;spd:number;heal?:number};
+type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";hp:number;atk:number;def:number;spd:number;heal?:number};
 type TroopRoute={id:string;label:string;intro:string;cards:TroopCard[]};
 const evolveCond="進化條件：身份、佔地、糧食金錢與劇情推進一起達成後解鎖";
 const TROOP_ROUTES:TroopRoute[]=[
  {id:"infantry",label:"步兵線",intro:"防守型：生命防禦高。步兵剋槍兵（+30%），被弓兵剋（-20%）。",cards:[
   {name:"農民兵",weapon:"鋤頭、粗布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"militiaImg",hp:30,atk:6,def:5,spd:8},
-  {name:"鄉勇兵",weapon:"短刀、木盾",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:38,atk:8,def:8,spd:8},
-  {name:"義勇軍",weapon:"長刀、皮甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:46,atk:11,def:11,spd:9},
-  {name:"鐵壁步兵",weapon:"鋼刀、大盾鐵甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:56,atk:14,def:15,spd:8},
-  {name:"鐵血衛隊",weapon:"重甲、長刀大盾",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"militiaImg",hp:68,atk:18,def:20,spd:9}]},
+  {name:"鄉勇兵",weapon:"短刀、木盾",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"xiangyongImg",hp:38,atk:8,def:8,spd:8},
+  {name:"義勇軍",weapon:"長刀、皮甲",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"yiyongImg",hp:46,atk:11,def:11,spd:9},
+  {name:"鐵壁步兵",weapon:"鋼刀、大盾鐵甲",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"tiebiImg",hp:56,atk:14,def:15,spd:8},
+  {name:"鐵血衛隊",weapon:"重甲、長刀大盾",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"tiexueImg",hp:68,atk:18,def:20,spd:9}]},
  {id:"spear",label:"槍兵線",intro:"破陣型：槍兵剋騎兵（+30%），被步兵剋（-20%）。",cards:[
   {name:"竹槍民兵",weapon:"竹槍、粗布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"spearImg",hp:28,atk:8,def:4,spd:9},
   {name:"鄉勇槍兵",weapon:"木柄鐵槍頭、布甲",leader:"英雄共用",cond:evolveCond,unlocked:false,imgKey:"spearImg",hp:36,atk:11,def:6,spd:10},
