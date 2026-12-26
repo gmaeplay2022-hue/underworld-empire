@@ -1347,3 +1347,12 @@ body{caret-color:transparent}
 .codexCard.evolveLocked{filter:grayscale(.7);opacity:.75}
 .codexCard.evolveLocked.codexSel{filter:grayscale(.4);opacity:.9}
 .troopTabs button{flex:1}
+
+/* 兵種圖鑑視窗調整 2026-12-26：五階完整顯示不捲動、未解鎖全黑影子 */
+.troopMenu{width:min(860px,96vw);overflow-x:hidden}
+.codexGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.codexCard{min-width:0;overflow:hidden}
+.codexCard .troopCrop{width:min(110px,100%);height:auto;aspect-ratio:1}
+.codexCard.evolveLocked{filter:none;opacity:1}
+.codexCard.evolveLocked .troopCrop img{filter:brightness(0);opacity:.92}
+@media(max-width:640px){.codexGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.codexCard{padding:6px 2px}.codexCard b{font-size:12px}.codexCard small{font-size:10px}}

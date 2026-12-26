@@ -880,10 +880,10 @@ export default function App(){
     <p className="troopIntro">{(TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0]).intro}</p>
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];return <>
      <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
-      <span className="troopCrop"><img className={c.unlocked&&!c.shadow?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>
-      <b>{c.unlocked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":"・可進化"}</small></button>})}</div>
+      <span className="troopCrop"><img className={c.unlocked&&!c.shadow&&!locked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked&&!locked?c.name:"未解鎖兵種影子"}/></span>
+      <b>{c.unlocked&&!locked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":"・可進化"}</small></button>})}</div>
      <div className="codexDetail">
-      <b>{card.unlocked?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
+      <b>{card.unlocked&&troopSelectable(card,selTier,grain,gold)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
       <span>生命{card.hp}・攻{card.atk}・防{card.def}・速{card.spd}{card.heal?`・回血${card.heal}`:""}</span>
       <span>剋制：{route.intro}</span>
       <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopSelectable(card,selTier,grain,gold)?"・可進化":"・🔒鎖定")}</span>
