@@ -1080,3 +1080,24 @@ body{caret-color:transparent}
 
 /* 羅煞趙德海戰鬥立繪母圖已朝左，取消敵方統一鏡像（2026-12-26） */
 .cineUnit img.mainBattleImg.luoshaBattleImg,.cineUnit img.mainBattleImg.zhaodehaiBattleImg{transform:none!important}
+
+/* 戰鬥站位直列等距（2026-12-26確認）：不要斜角，雙方各同排直列，上下間距分明等距，主將+兵種成一組 */
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:18%}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2,.enemySide .cineUnit.leaderUnit{right:18%}
+.cineUnit.slot0{top:4%}
+.cineUnit.slot1,.enemySide .cineUnit.leaderUnit{top:37%}
+.cineUnit.slot2{top:70%}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:0;right:18%}
+.cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit{top:25%;right:18%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:50%;right:18%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3{top:75%;right:18%}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:4%}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2,.enemySide .cineUnit.leaderUnit{right:4%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot0{top:0;right:4%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit{top:25%;right:4%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot2{top:50%;right:4%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot3{top:75%;right:4%}
+}
+.cineField.fourEnemies{margin-top:104px}
+@media(max-width:760px){.cineField.fourEnemies{margin-top:150px}}
