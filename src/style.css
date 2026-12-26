@@ -1059,3 +1059,13 @@ body{caret-color:transparent}
 .srpgShade .battleCenter .battleActs .skillCd:disabled{opacity:.55;filter:grayscale(.8);border-color:#6b6257;color:#b8b0a2;background:linear-gradient(#3a352e,#211d18);box-shadow:none;cursor:not-allowed}
 .panelAttrBtn{align-self:flex-start;margin-top:4px;padding:4px 14px;font-size:14px;background:linear-gradient(#4a3220,#2b1c10);border:1.5px solid #c9a45c;border-radius:8px;color:#ffe9b8;cursor:pointer}
 .panelAttrBtn:hover{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,205,80,.7)}
+/* 兵種進化條件（2026-12-26）：達標金、未達灰 */
+.routeBtns button.evolveReady{border-color:#ffd98a;color:#ffe9b8;box-shadow:0 0 8px rgba(255,215,106,.45)}
+.routeBtns button.evolveLocked{border-color:#555;color:#9a958c;background:rgba(0,0,0,.45)}
+.routeBtns button.evolveLocked:disabled{opacity:.55;filter:grayscale(.8)}
+.codexCard.evolveReady{border-color:#ffd98a;box-shadow:0 0 10px rgba(255,215,106,.35)}
+.codexCard.evolveReady small{color:#ffd98a}
+.codexCard.evolveLocked{border-color:#555;color:#9a958c}
+.codexCard.evolveLocked small{color:#8a857c}
+.codexCard.evolveLocked .troopCrop img{filter:grayscale(.85);opacity:.65}
+.codexCard.evolveLocked .troopCrop img.troopShadow{filter:brightness(0);opacity:.92}
