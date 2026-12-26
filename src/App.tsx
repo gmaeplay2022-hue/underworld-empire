@@ -575,6 +575,7 @@ export default function App(){
   setMsg(u.troop<=0?`${u.name}已倒下。`:`目標：${u.name}，任意攻擊，按攻擊或技能出手。`);
  };
  const routeOf=(id:string)=>HERO_ROUTES[id]?.routes[heroRoutes[id as keyof HeroRoutes]||0];
+ const skillEffect=(u:Unit,kind:"active"|"third")=>{const r=routeOf(u.id);if(!r)return"";const n=kind==="active"?r.active:r.third;return n==="振奮軍心"?"全隊攻擊+10":n==="威震四方"?"攻擊+12・敵攻-5":n==="守門"?"回復10・減傷":n==="看破弱點"?"傷害+6・敵攻-5":n==="萬民歸心"?"全隊回復25":n==="君王一刀"?"傷害+25":n==="破陣一棍"?"傷害+26":n==="鐵壁護衛"?"全隊回復20・減傷":n==="一箭封喉"?"傷害+28・必中":n==="天羅地網"?"傷害+20・敵攻-8":`傷害+${skillBonus(u)}`};
  const thirdReady=(u:Unit)=>thirdCdOf(u)===0;
  const useSkill=async()=>{
   if(!sel||busy||crisis)return;
@@ -973,13 +974,13 @@ export default function App(){
      <div className="battleBottom">
       <div className="charPanel allyPanel singlePanel panelSel" aria-label="我方角色面板">
        {panelAlly&&<div className="singlePanelInner">
-        <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelAlly.name+"屬性"} onClick={()=>setAttrUnitId(panelAlly.id)}>{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</button>
+        <div className="panelPortrait" aria-hidden="true">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</div>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
-         {formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})&&<span className="panelTroop">{HERO_ROUTES[panelAlly.id]?.type}・{heroRouteLocked[panelAlly.id as keyof HeroRouteLocked]?routeOf(panelAlly.id)?.name:"尚未設定路線"}・出戰兵種：{formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!.name}（{formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!.type}・{TIER_LABEL[formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!.tier-1]}） ×{militiaCount(panelAlly)}<br/>普攻：{GENERAL_STATS[panelAlly.id]?.normal}・攻{panelAlly.atk}／防{panelAlly.def}／速{panelAlly.spd}</span>}
+         {formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})&&<span className="panelTroop">{HERO_ROUTES[panelAlly.id]?.type}・{formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!.name} ×{militiaCount(panelAlly)}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
          <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
-         <span className="panelBarLabel">技能CD：{routeOf(panelAlly.id)?.active} {skillCdOf(panelAlly)>0?`剩餘${skillCdOf(panelAlly)}回合`:"可用"}・{routeOf(panelAlly.id)?.third} {thirdCdOf(panelAlly)>0?`剩餘${thirdCdOf(panelAlly)}回合`:"可用"}</span>
+         <span className="panelBarLabel">CD：{routeOf(panelAlly.id)?.active} {skillCdOf(panelAlly)>0?skillCdOf(panelAlly):"可用"}・{routeOf(panelAlly.id)?.third} {thirdCdOf(panelAlly)>0?thirdCdOf(panelAlly):"可用"}</span>
          <button type="button" className="panelAttrBtn" onClick={()=>setAttrUnitId(panelAlly.id)}>屬性</button>
         </div>
        </div>}
@@ -988,10 +989,10 @@ export default function App(){
        <p className="battleMsg">{msg}</p>
        {phase==="srpg"
         ?<div className="acts battleActs">
-          <button className="skillBtn skillReady" disabled={!sel||busy||crisis} onClick={mainAttack}>{sel?`普攻・${GENERAL_STATS[sel.id]?.normal||"攻擊"}（無CD）`:"普攻（無CD）"}</button>
-          <button className={"skillBtn"+(sel&&skillCdOf(sel)===0?" skillReady":" skillCd")} disabled={!sel||busy||crisis||skillCdOf(sel)>0} onClick={useSkill}>{sel?`${routeOf(sel.id)?.active}${skillCdOf(sel)>0?`（CD剩餘${skillCdOf(sel)}回合）`:"（可用）"}`:"技能"}</button>
-          <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":" skillCd")} disabled={!sel||busy||crisis||!thirdReady(sel)} onClick={useThird}>{sel?`${routeOf(sel.id)?.third}${thirdCdOf(sel)>0?`（CD剩餘${thirdCdOf(sel)}回合）`:"（可用）"}`:"—"}</button>
-          <button disabled={!sel||busy||crisis} onClick={waitUnit}>待機</button>
+          <button className="skillBtn skillReady" disabled={!sel||busy||crisis} onClick={mainAttack}><b>{sel?GENERAL_STATS[sel.id]?.normal||"攻擊":"攻擊"}</b><small>攻擊傷害</small></button>
+          <button className={"skillBtn"+(sel&&skillCdOf(sel)===0?" skillReady":" skillCd")} disabled={!sel||busy||crisis||skillCdOf(sel)>0} onClick={useSkill}>{sel?<><b>{routeOf(sel.id)?.active}</b>{skillCdOf(sel)>0?<span className="skillCdNum">{skillCdOf(sel)}</span>:<small>{skillEffect(sel,"active")}</small>}</>:"技能"}</button>
+          <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":" skillCd")} disabled={!sel||busy||crisis||!thirdReady(sel)} onClick={useThird}>{sel?<><b>{routeOf(sel.id)?.third}</b>{thirdCdOf(sel)>0?<span className="skillCdNum">{thirdCdOf(sel)}</span>:<small>{skillEffect(sel,"third")}</small>}</>:"—"}</button>
+          <button className="skillBtn" disabled={!sel||busy||crisis} onClick={waitUnit}><b>待機</b><small>本回合休息</small></button>
          </div>
         :<div className="overBox">敗北<button onClick={retry}>重打</button>
           <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
@@ -999,13 +1000,13 @@ export default function App(){
       </div>
       <div className="charPanel enemyPanel singlePanel panelSel" aria-label="敵方角色面板">
        {panelEnemy&&<div className="singlePanelInner">
-        <button type="button" className="panelPortrait panelPortraitBtn" title="查看屬性" aria-label={panelEnemy.name+"屬性"} onClick={()=>setAttrUnitId(panelEnemy.id)}>{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="shadowFigure panelShadow" role="img" aria-label={panelEnemy.name+"黑色影子"}><i/></span>}</button>
+        <div className="panelPortrait" aria-hidden="true">{talkPortrait(panelEnemy)?<img src={talkPortrait(panelEnemy)} alt={panelEnemy.name+"對話立繪"}/>:<span className="shadowFigure panelShadow" role="img" aria-label={panelEnemy.name+"黑色影子"}><i/></span>}</div>
         <div className="panelInfo">
          <b className="panelName">{panelEnemy.name}</b>
-         {<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・兵種：{enemyTroopLabel(panelEnemy,battleCtx)} ×{militiaCount(panelEnemy)}<br/>普攻：{statsFor(panelEnemy,battleCtx).normal}・攻{panelEnemy.atk}／防{panelEnemy.def}／速{panelEnemy.spd}</span>}
+         {<span className="panelTroop">{statsFor(panelEnemy,battleCtx).heroType||""}・{enemyTroopLabel(panelEnemy,battleCtx)} ×{militiaCount(panelEnemy)}</span>}
          <span className="panelBarLabel">生命 {panelEnemy.troop} / {panelEnemy.max}{panelEnemy.troop<=0?"・已倒下":""}</span>
          <span className="panelHp enemyHp"><i style={{width:Math.max(0,panelEnemy.troop/panelEnemy.max*100)+"%"}}/></span>
-         <span className="panelBarLabel">技能CD：主動 {skillCdOf(panelEnemy)>0?`剩餘${skillCdOf(panelEnemy)}回合`:"可用"}</span>
+         <span className="panelBarLabel">CD：{statsFor(panelEnemy,battleCtx).active.split("（")[0]} {skillCdOf(panelEnemy)>0?skillCdOf(panelEnemy):"可用"}</span>
          <button type="button" className="panelAttrBtn" onClick={()=>setAttrUnitId(panelEnemy.id)}>屬性</button>
         </div>
        </div>}

@@ -1069,3 +1069,11 @@ body{caret-color:transparent}
 .codexCard.evolveLocked small{color:#8a857c}
 .codexCard.evolveLocked .troopCrop img{filter:grayscale(.85);opacity:.65}
 .codexCard.evolveLocked .troopCrop img.troopShadow{filter:brightness(0);opacity:.92}
+
+/* 戰鬥介面優化（2026-12-26確認）：頭像保留不可點、面板簡化、技能欄只招式名+簡化效果、CD倒數數字 */
+.panelPortrait{cursor:default}
+.battleActs .skillBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;min-height:56px;line-height:1.15}
+.battleActs .skillBtn b{font-size:17px;font-weight:900}
+.battleActs .skillBtn small{font-size:11px;font-weight:700;opacity:.85}
+.battleActs .skillCdNum{font-size:22px;font-weight:900;line-height:1;color:#ffd76a;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+@media(max-width:760px){.battleActs .skillBtn{min-height:48px}.battleActs .skillBtn b{font-size:13px}.battleActs .skillBtn small{font-size:9px}.battleActs .skillCdNum{font-size:18px}}
