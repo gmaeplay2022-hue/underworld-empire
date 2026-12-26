@@ -105,9 +105,13 @@ html,body,#root{height:100%;overscroll-behavior:none}
 .closeMenu{width:100%;margin-top:4px;background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px}
 .confirmBox{width:min(460px,96vw);text-align:center}
 .confirmBox .slotBtns{justify-content:center;margin-top:16px}
-.settingsMenu{width:min(460px,96vw)}
-.settingRow{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid rgba(201,164,92,.55);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:rgba(255,250,238,.05);font-size:18px;font-weight:700;color:#ffe9b8}
-.settingRow button{background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px 18px;font-size:16px;font-weight:700;min-height:48px}
+.settingsMenu{width:min(460px,96vw);background:#0b0b0b;opacity:1}
+.settingsMenu h2{text-align:center;margin:0 0 16px}
+.settingRow{display:flex;justify-content:space-between;align-items:center;gap:14px;height:72px;box-sizing:border-box;border:1px solid rgba(201,164,92,.55);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#14100b;font-size:18px;font-weight:700;color:#ffe9b8}
+.settingRow>span{flex:0 0 72px}
+.settingRow button{flex:0 0 190px;width:190px;box-sizing:border-box;background:linear-gradient(#4a3220,#2b1c10);border:2px solid #c9a45c;color:#ffe9b8;padding:11px 10px;font-size:16px;font-weight:700;min-height:48px;white-space:nowrap}
+.settingsMenu .closeMenu{min-height:52px;font-size:16px;font-weight:700}
+@media(max-width:520px){.settingRow{height:70px;padding:10px 12px}.settingRow>span{flex-basis:58px;font-size:17px}.settingRow button{flex-basis:168px;width:168px;font-size:15px}}
 .saveNotice{background:rgba(28,74,52,.55);border:1px solid #c9a45c;border-radius:8px;color:#ffe9b8;padding:10px 12px;line-height:1.5}
 .slotBtns button{min-height:44px}
 

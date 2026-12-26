@@ -326,13 +326,13 @@ const MapNodeIcon=({icon}:{icon:string})=><svg className="mapNodeSvg" viewBox="0
 export default function App(){
  const [screen,setScreen]=useState("home");
  const [imgs,setImgs]=useState<GameImgs|null>(null);
- const [loading,setLoading]=useState(false);
+ const [loading,setLoading]=useState<"new"|"continue"|null>(null);
  const imgsRef=useRef<GameImgs|null>(null);
- const loadImgs=async():Promise<GameImgs>=>{
+ const loadImgs=async(action:"new"|"continue"|null=null):Promise<GameImgs>=>{
   if(imgsRef.current)return imgsRef.current;
-  setLoading(true);
+  setLoading(action);
   try{const m=await import("./gameImgs");imgsRef.current=m;setImgs(m);return m}
-  finally{setLoading(false)}
+  finally{setLoading(null)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",
   bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",tengImg=imgs?.chentengImg||"";
@@ -641,7 +641,7 @@ export default function App(){
   startBattle(id as BattleCtx);
  };
 
- const resetGame=async()=>{await loadImgs();
+ const resetGame=async()=>{await loadImgs("new");
   setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setHeroRoutes({chen:0,li:0,teng:0});setHeroRouteLocked({chen:false,li:false,teng:false});setHeroTroopTier({chen:1,li:1,teng:1});setPendingRoute(null);setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
@@ -649,8 +649,8 @@ export default function App(){
   setMsg("世界觀敘述中");
  };
  const askNewGame=()=>resetGame();
- const applySave=async(s:Save)=>{
-  const im=await loadImgs();
+ const applySave=async(s:Save,action:"continue"|null=null)=>{
+  const im=await loadImgs(action);
   const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:s.battleCtx==="neighbor"&&u.id==="chief"?im.maBattleImg:s.battleCtx==="county"?undefined:s.battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?im.banditImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
@@ -869,7 +869,6 @@ export default function App(){
    <div className="settingRow"><span>音效</span><button aria-pressed={audioCfg.sfxOn} onClick={()=>updateAudio({sfxOn:!audioCfg.sfxOn})}>音效：{audioCfg.sfxOn?"開":"關"}</button></div>
    <div className="settingRow settingVolume"><span>音量</span><input type="range" min={0} max={100} step={1} value={Math.round(audioCfg.volume*100)} aria-label="音量" onChange={e=>updateAudio({volume:Number(e.target.value)/100})}/><b>{Math.round(audioCfg.volume*100)}%</b></div>
    <div className="settingRow"><span>儲存點</span><button onClick={()=>{setSettingsOpen(false);setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>匯出 / 匯入儲存點</button></div>
-   <div className="settingRow"><span>重新開始</span><button onClick={()=>{setSettingsOpen(false);askNewGame()}}>重新開始</button></div>
    <button className="closeMenu" onClick={()=>setSettingsOpen(false)}>關閉</button>
   </div></div>;
  const latest=latestSave();
@@ -877,8 +876,8 @@ export default function App(){
   <div className="homeShade">
    <div className="homeTitleWrap"><h1 className="homeTitle">亂世英雄</h1><span className="homeSeal" aria-hidden="true">亂</span></div>
    <div className="homeBtns">
-    <button disabled={loading} onClick={askNewGame}>{loading?"載入中…":"開始新遊戲"}</button>
-    <button disabled={loading||!latest} onClick={()=>latest&&applySave(latest)}>{loading?"載入中…":"繼續遊戲"}</button>
+    <button disabled={!!loading} onClick={askNewGame}>{loading==="new"?"載入中…":"開始新遊戲"}</button>
+    <button disabled={!!loading||!latest} onClick={()=>latest&&applySave(latest,"continue")}>{loading==="continue"?"載入中…":"繼續遊戲"}</button>
     <button onClick={()=>setSettingsOpen(true)}>設定</button>
    </div>
   </div>
