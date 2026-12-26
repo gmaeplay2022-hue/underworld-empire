@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -261,7 +261,7 @@ const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
   support:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"黑風刀",active:"黑風斬（攻擊+12）",passive:"寨主威壓（攻擊+5）",normal:"黑風刀",personality:"兇悍貪婪",heroType:"猛將型"}},
 };
 const statsFor=(u:{id:string},ctx:BattleCtx,routes?:HeroRoutes,locked?:HeroRouteLocked):Stats=>(routes&&HERO_ROUTES[u.id]?routeStats(u.id,routes,locked):GENERAL_STATS[u.id])||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
-const enemyTroopLabel=(u:{id:string;name:string},ctx:BattleCtx)=>u.name==="趙德海"||u.name==="衙役"||u.name==="捕快"?"縣衙衙役":"黑風寨手下";
+const enemyTroopLabel=(u:{id:string;name:string},ctx:BattleCtx)=>u.name==="趙德海"?"縣衙親兵":u.name==="衙役"||u.name==="捕快"?"縣衙衙役":"黑風寨手下";
 const isBanditEnemy=(u:{id:string;name:string},ctx:BattleCtx)=>enemyTroopLabel(u,ctx)==="黑風寨手下";
 const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
  const base=id==="chen"?50:id==="li"?30:id==="teng"?35:0;
@@ -977,6 +977,7 @@ export default function App(){
         className={"cineUnit enemyUnit slot"+(battleCtx==="wang"?1:i)+(u.leader?" leaderUnit":isBanditEnemy(u,battleCtx)&&(u.id==="daoA"||u.id==="daoB"||u.id==="support")?" banditUnit":" oldEnemy")+(targetId===u.id?" cineSel":"")+(u.troop<=0?" acted":"")+(anim?.id===u.id?" chargingL":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {isBanditEnemy(u,battleCtx)&&(u.leader||u.id==="daoA"||u.id==="daoB"||u.id==="support")&&imgs?.banditImg&&militiaCount(u)>0&&<span className={"militiaStrip enemyTroopStrip"+((u.id==="daoA"||u.id==="daoB")?" daoTroopStrip":"")} aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
+        {u.name==="趙德海"&&imgs?.countyGuardImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`縣衙親兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.countyGuardImg} alt=""/></span>)}</span>}
         {u.img?<img className={"mainBattleImg"+(battleCtx==="neighbor"&&u.id==="chief"?" maBattleImg":u.name==="羅煞"?" luoshaBattleImg":u.name==="趙德海"?" zhaodehaiBattleImg":(u.id==="daoA"||u.id==="daoB")&&battleCtx!=="county"?" banditBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
