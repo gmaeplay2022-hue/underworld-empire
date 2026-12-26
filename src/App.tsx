@@ -925,7 +925,6 @@ export default function App(){
    {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${((talkKind==="qinghe"&&talk>=11)||talkKind==="qingheVictory")?qingheBgImg:storyBgImg})`}}>
      <div className="storyShade"/>
 
-     <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
     </div>}
    {phase==="explore"&&<>
     <div className="viewport village" style={{backgroundImage:`url(${bgInImg})`,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
@@ -1051,6 +1050,7 @@ export default function App(){
    </div>}
 
    {(phase==="talk"||phase==="story")&&curTalk&&<div className={"talkBar talkOverlay"+(isNarration?" narration":!curTalk.img?" textOnly":"")} onClick={e=>{e.stopPropagation();advanceTalk()}}>
+    <button className="skipTalk" onClick={e=>{e.stopPropagation();finishTalk()}}>跳過劇情 ≫</button>
     {!isNarration&&curTalk.img&&<img className={curTalk.name==="陳騰"?"tengTalkImg":""} src={curTalk.img} alt={curTalk.name+"對話立繪"}/>}
     <div className="talkText">{!isNarration&&<b>{curTalk.name}</b>}<p>{curTalk.text}</p><small>{Math.min(talk,talkLines.length-1)+1} / {talkLines.length}　點一下繼續</small></div>
    </div>}
