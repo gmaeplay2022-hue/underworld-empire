@@ -1287,3 +1287,20 @@ body{caret-color:transparent}
  .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:34%}
  .cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:10%}
 }
+
+/* 六位置定版（2026-12-26使用者確認）：前排上/中/下、後排後上/後中/後下，前後排同高對齊不錯位，雙方左右鏡像同尺寸。四敵前排衙役/趙德海/羅煞、後排上方捕快。 */
+.cineUnit.slot0,.cineUnit.slot3{top:1%!important}
+.cineUnit.slot1,.cineUnit.slot4{top:34%!important}
+.cineUnit.slot2,.cineUnit.slot5{top:67%!important}
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:24%!important;right:auto!important}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:24%!important;left:auto!important}
+.allySide .cineUnit.slot3,.allySide .cineUnit.slot4,.allySide .cineUnit.slot5{left:8%!important;right:auto!important}
+.enemySide .cineUnit.slot3,.enemySide .cineUnit.slot4,.enemySide .cineUnit.slot5{right:8%!important;left:auto!important}
+.cineUnit.slot0,.cineUnit.slot1,.cineUnit.slot2{z-index:4}
+.cineUnit.slot3,.cineUnit.slot4,.cineUnit.slot5{z-index:3}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:21%!important}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:21%!important}
+ .allySide .cineUnit.slot3,.allySide .cineUnit.slot4,.allySide .cineUnit.slot5{left:2%!important}
+ .enemySide .cineUnit.slot3,.enemySide .cineUnit.slot4,.enemySide .cineUnit.slot5{right:2%!important}
+}
