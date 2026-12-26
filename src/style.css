@@ -1191,3 +1191,8 @@ body{caret-color:transparent}
  .cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:80px}
  .cineField.fourEnemies .enemySide .enemyTroopStrip{height:40px}
 }
+
+/* 全敵將兵種不消失（2026-12-26）：兵種條在主圖上層、位置收進組內 */
+.enemySide .enemyTroopStrip{z-index:5}
+.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 70px)}
+@media(max-width:760px){.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 42px)}}
