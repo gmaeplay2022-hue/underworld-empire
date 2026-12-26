@@ -209,7 +209,7 @@ const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;p
   {name:"冷箭路線",active:"弓箭齊射",passive:"百步穿楊",third:"一箭封喉",desc:"普攻射箭（無CD）；弓箭齊射（CD3回合）主動傷害+9；百步穿楊被動攻擊頭目+5；一箭封喉（CD5回合）傷害+28且必中",bonus:{atk:4,spd:2},bonusLabel:"攻擊+4、速度+2"},
   {name:"謀略路線",active:"看破弱點",passive:"料敵先機",third:"天羅地網",desc:"普攻射箭（無CD）；看破弱點（CD3回合）傷害+6並使敵人下次攻擊-5；料敵先機被動閃避+10%；天羅地網（CD5回合）傷害+20並使敵人下次攻擊-8",bonus:{def:2,spd:2,int:10},bonusLabel:"防禦+2、速度+2、智力+10"}]},
 };
-const HERO_TYPE_NOTE="英雄類型六大類：主將型、猛將型、軍師型、輕騎型、守將型、醫者型。英雄路線與兵種階級是兩條不同路線，不混在一起。";
+const HERO_TYPE_NOTE="英雄類型戰鬥效果：主將型全隊攻擊+3、猛將型傷害+15%、軍師型技能傷害+6並使敵人下次攻擊-3、輕騎型傷害+10%且閃避+10%、守將型自身受傷-25%並使全隊受傷-10%、醫者型每新回合為生命最低隊友回復8。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
 type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";shadow?:boolean;next:string};
 const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
@@ -473,12 +473,24 @@ export default function App(){
   if(a.id==="chen"&&heroRoutes.chen===0&&a.troop<a.max/2){passiveBonus+=3;passiveLabel+="，天下興亡攻擊+3"}
   if(a.id==="teng"&&heroRoutes.teng===0&&a.troop<=a.max/2){passiveBonus+=5;passiveLabel+="，越戰越勇+5"}
   if(a.id==="li"&&heroRoutes.li===0&&d.leader){passiveBonus+=5;passiveLabel+="，百步穿楊+5"}
-  const dodgeBase=dodgeChance(a,d)+(d.id==="li"&&heroRoutes.li===1?10:0)+(d.id==="chen"&&heroRoutes.chen===1?10:0);
-  const dodged=!noDodge&&Math.random()*100<Math.min(25,dodgeBase);
+  const aType=statsFor(a,battleCtx,heroRoutes).heroType,dType=statsFor(d,battleCtx,heroRoutes).heroType;
+  const typeOf=(u:Unit)=>statsFor(u,battleCtx,heroRoutes).heroType;
+  const mainAura=list.some(u=>u.side===a.side&&u.troop>0&&typeOf(u)==="主將型")?3:0;
+  const strategistBonus=aType==="軍師型"&&skill?6:0;
+  if(mainAura)passiveLabel+="，主將全隊攻擊+3";
+  if(aType==="猛將型")passiveLabel+="，猛將傷害+15%";
+  if(strategistBonus)passiveLabel+="，軍師看破弱點+6、敵攻-3";
+  if(aType==="輕騎型")passiveLabel+="，輕騎快攻+10%";
+  const dodgeBase=dodgeChance(a,d)+(d.id==="li"&&heroRoutes.li===1?10:0)+(d.id==="chen"&&heroRoutes.chen===1?10:0)+(dType==="輕騎型"?10:0);
+  const dodged=!noDodge&&Math.random()*100<Math.min(35,dodgeBase);
   const defBonus=d.id==="chen"&&heroRoutes.chen===0&&d.troop<d.max/2?3:0;if(defBonus)passiveLabel+="，天下興亡防禦+3";
-  let dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+passiveBonus+a.buff-Math.floor(((d.def||0)+defBonus)/2))*c.mul*passiveMul));
+  const typeMul=(aType==="猛將型"?1.15:1)*(aType==="輕騎型"?1.1:1);
+  let dmg=dodged?0:Math.max(1,Math.round((a.atk+bonus+passiveBonus+mainAura+strategistBonus+a.buff-Math.floor(((d.def||0)+defBonus)/2))*c.mul*passiveMul*typeMul));
+  if(dmg>0&&dType==="守將型"){dmg=Math.max(1,Math.ceil(dmg*0.75));passiveLabel+="，守將減傷-25%"}
+  else if(dmg>0&&list.some(u=>u.side===d.side&&u.id!==d.id&&u.troop>0&&typeOf(u)==="守將型")){dmg=Math.max(1,Math.ceil(dmg*0.9));passiveLabel+="，守將護隊減傷-10%"}
   if(d.id==="chen"&&heroRoutes.teng===1&&list.some(u=>u.id==="teng"&&u.troop>0)&&dmg>0){dmg=Math.max(1,Math.ceil(dmg*0.75));passiveLabel+="，護主心切減傷"}
-  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),buff:mark?mark:u.buff}:u.id===atkId?{...u,buff:0,skillCd:cdKind==="skill"?3:skillCdOf(u),thirdCd:cdKind==="third"?5:thirdCdOf(u)}:u);
+  const nextMark=(mark||0)-(strategistBonus?3:0);
+  const next=list.map(u=>u.id===defId?{...u,troop:Math.max(0,u.troop-dmg),buff:nextMark?nextMark:u.buff}:u.id===atkId?{...u,buff:0,skillCd:cdKind==="skill"?3:skillCdOf(u),thirdCd:cdKind==="third"?5:thirdCdOf(u)}:u);
   return{next,dmg,label:c.label+(passiveMul>1?"，欺軟怕硬+20%":"")+passiveLabel,aName:a.name,dName:d.name,dodged};
  }
  async function finishBattle(next:Unit[],ctx:BattleCtx){
@@ -542,12 +554,18 @@ export default function App(){
    await sleep(800);setAnim(null);
   }
   if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
-  const reset=cur.map(u=>({...u,acted:false,moved:false,skillCd:Math.max(0,skillCdOf(u)-1),thirdCd:Math.max(0,thirdCdOf(u)-1)}));
+  let medicNote="";
+  const healed=cur.map(u=>({...u}));
+  for(const medic of healed.filter(u=>u.troop>0&&statsFor(u,ctx,heroRoutes).heroType==="醫者型")){
+   const allies=healed.filter(u=>u.side===medic.side&&u.troop>0&&u.troop<u.max).sort((x,y)=>x.troop/x.max-y.troop/y.max);
+   if(allies.length){const t=allies[0];const amt=Math.min(8,t.max-t.troop);t.troop+=amt;medicNote+=` ${medic.name}醫者回血，${t.name}回復${amt}。`;}
+  }
+  const reset=healed.map(u=>({...u,acted:false,moved:false,skillCd:Math.max(0,skillCdOf(u)-1),thirdCd:Math.max(0,thirdCdOf(u)-1)}));
   const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null);setBusy(false);
   if(ctx==="wang"&&nt===2&&!crisisAlready){
    playSfx("crisis");setCrisis(true);setMsg("危機！王三放火燒糧倉，盜賊增援也衝進村口——二選一！");return;
   }
-  setMsg(`第${nt}回合，我方行動中，任意順序行動。點場上武將切換面板，任意攻擊敵人。`);
+  setMsg(`第${nt}回合，我方行動中，任意順序行動。點場上武將切換面板，任意攻擊敵人。${medicNote}`);
  }
  const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊",skill=false,cdKind:"none"|"skill"|"third"="none",noDodge=false,mark=0)=>{
   if(!sel||busy||crisis||sel.acted)return;
@@ -759,7 +777,7 @@ export default function App(){
     <span>技能CD<b>{attrUnit.side==="ally"?`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}・第三招${thirdCdOf(attrUnit)>0?"剩餘"+thirdCdOf(attrUnit)+"回合":"可用"}`:`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}`}</b></span>
    </div>
    {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=hr.routes[heroRoutes[attrUnit.id as keyof HeroRoutes]||0];return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.line}{TIER_LABEL[(formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.tier||1)-1]}）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}（CD3回合）<br/>被動：{r.passive}<br/>{r.third}（CD5回合）<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}（無CD）<br/>主動：{attrStats.active}（CD3回合）<br/>被動：{attrStats.passive}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{enemyTroopLabel(attrUnit,battleCtx)}</>:""}</p>}
-   <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合冷卻-1，冷卻到0即可使用。</p>
+   <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。英雄類型：主將全隊攻擊+3、猛將傷害+15%、軍師技能+6敵攻-3、輕騎傷害+10%閃避+10%、守將減傷護隊、醫者每回合回血8。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合冷卻-1，冷卻到0即可使用。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
 
