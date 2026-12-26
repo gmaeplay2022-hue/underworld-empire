@@ -28,3 +28,6 @@ export {luoshaBattleImg} from "./luoshaBattle";
 export {zhaodehaiTalkImg} from "./zhaodehaiTalk";
 export {zhaodehaiBattleImg} from "./zhaodehaiBattle";
 export {countyGuardImg} from "./countyGuard";
+export {yamenTalkImg} from "./yamenTalk";
+export {yamenBattleImg} from "./yamenBattle";
+export {bukuaBattleImg} from "./bukuaBattle";

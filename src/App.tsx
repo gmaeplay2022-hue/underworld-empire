@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string;yamenTalkImg:string;yamenBattleImg:string;bukuaBattleImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -134,13 +134,13 @@ const countyTalk=(im:GameImgs,owned:string[]=[])=>[
  {name:"趙德海",img:im.zhaodehaiTalkImg,text:"陳翔救青河，百姓都向著他。黑風寨的事要是曝光，本官就完了！"},
  {name:"趙德海",img:im.zhaodehaiTalkImg,text:"來人，以抗稅叛亂罪名，抓陳翔！"},
  {name:"旁白",img:"",text:"衙役來到員山村。"},
- {name:"衙役",img:"",text:"陳翔抗稅叛亂，縣令有令，拿下！"},
+ {name:"衙役",img:im.yamenTalkImg,text:"陳翔抗稅叛亂，縣令有令，拿下！"},
  {name:"村民",img:"",text:"陳翔救了我們，他不是叛賊！"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"我去山河縣討公道。青河村民跟我作證。"},
  {name:"陳騰",img:im.chentengTalkImg,text:"哥，我跟你去！"},
  {name:"李寒鋒",img:im.lihanfengTalkImg,text:"縣衙必有埋伏，小心。"},
  {name:"旁白",img:"",text:"山河縣城門，衙役阻擋。"},
- {name:"衙役",img:"",text:"叛賊陳翔，還敢進城？"},
+ {name:"衙役",img:im.yamenTalkImg,text:"叛賊陳翔，還敢進城？"},
  {name:"陳翔",img:im.heroTalkInkImg,text:"我來問縣令，為何派王三搶糧！"},
  {name:"旁白",img:"",text:"縣衙大堂，趙德海高坐。"},
  {name:"趙德海",img:im.zhaodehaiTalkImg,text:"大膽陳翔，抗稅叛亂，還敢污衊本官！"},
@@ -438,7 +438,7 @@ export default function App(){
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
    neighbor:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
    fort:stage===1?[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)]:stage===2?[mk("wang","王三","enemy","步兵",7,0,wangBattleImg,true),mk("ma","馬四","enemy","騎兵",7,2,maBattleImg),mk("daoA","黑風寨手下","enemy","步兵",7,4,imgs?.banditImg)]:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","羅煞","enemy","步兵",7,2,luoshaBattleImg||undefined,true),...(owned.includes("county")?[mk("support","趙德海","enemy","步兵",7,3,zhaodehaiBattleImg||undefined)]:[]),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
-   county:[mk("daoA","衙役","enemy","步兵",7,0,undefined),mk("chief","趙德海","enemy","步兵",7,2,zhaodehaiBattleImg||undefined,true),...(owned.includes("fort")?[mk("support","羅煞","enemy","步兵",7,3,luoshaBattleImg||undefined)]:[]),mk("daoB","捕快","enemy","步兵",7,4,undefined)],
+   county:[mk("daoA","衙役","enemy","步兵",7,0,imgs?.yamenBattleImg),mk("chief","趙德海","enemy","步兵",7,2,zhaodehaiBattleImg||undefined,true),...(owned.includes("fort")?[mk("support","羅煞","enemy","步兵",7,3,luoshaBattleImg||undefined)]:[]),mk("daoB","捕快","enemy","步兵",7,4,imgs?.bukuaBattleImg)],
   };
   return [...ally,...foes[ctx]];
  }
@@ -469,7 +469,7 @@ export default function App(){
  const sel=units.find(u=>u.id===selected&&u.side==="ally"&&u.troop>0&&!u.acted);
  const panelAlly=units.find(u=>u.id===selected&&u.side==="ally")||units.find(u=>u.side==="ally");
  const panelEnemy=units.find(u=>u.id===targetId&&u.side==="enemy")||units.find(u=>u.side==="enemy"&&u.leader)||units.find(u=>u.side==="enemy");
- const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:u.name==="馬四"?imgs.maTalkImg:u.name==="王三"?imgs.wangTalkImg:u.name==="羅煞"?imgs.luoshaTalkImg:u.name==="趙德海"?imgs.zhaodehaiTalkImg:battleCtx==="county"?undefined:battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?imgs.banditImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
+ const talkPortrait=(u:Unit)=>!imgs?u.img:u.id==="chen"?imgs.heroTalkInkImg:u.id==="li"?imgs.lihanfengTalkImg:u.id==="teng"?imgs.chentengTalkImg:u.name==="馬四"?imgs.maTalkImg:u.name==="王三"?imgs.wangTalkImg:u.name==="羅煞"?imgs.luoshaTalkImg:u.name==="趙德海"?imgs.zhaodehaiTalkImg:u.name==="衙役"?imgs.yamenTalkImg:u.name==="捕快"?imgs.bukuaBattleImg:battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?imgs.banditImg:u.side==="enemy"?imgs.wangTalkImg:u.img;
  const moveCells=new Set<string>(),attackIds=new Set<string>();
  if(sel&&phase==="srpg"&&!sel.acted&&!busy){
   if(!sel.moved)for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){
@@ -682,7 +682,7 @@ export default function App(){
  const askNewGame=()=>resetGame();
  const applySave=async(s:Save,action:"continue"|null=null)=>{
   const im=await loadImgs(action);
-  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.name==="馬四"?im.maBattleImg:u.name==="王三"?im.wangBattleImg:u.name==="羅煞"?im.luoshaBattleImg:u.name==="趙德海"?im.zhaodehaiBattleImg:s.battleCtx==="county"?undefined:s.battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?im.banditImg:u.side==="enemy"?im.wangBattleImg:undefined;
+  const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.name==="馬四"?im.maBattleImg:u.name==="王三"?im.wangBattleImg:u.name==="羅煞"?im.luoshaBattleImg:u.name==="趙德海"?im.zhaodehaiBattleImg:u.name==="衙役"?im.yamenBattleImg:u.name==="捕快"?im.bukuaBattleImg:s.battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?im.banditImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=talkLinesFor(loadedKind,im,s.owned);
@@ -992,7 +992,7 @@ export default function App(){
         <span className="cineHp enemyHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {isBanditEnemy(u,battleCtx)&&imgs?.banditImg&&militiaCount(u)>0&&<span className={"militiaStrip enemyTroopStrip"+((u.id==="daoA"||u.id==="daoB")?" daoTroopStrip":"")} aria-label={`黑風寨手下${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.banditImg} alt=""/></span>)}</span>}
         {enemyTroopLabel(u,battleCtx)!=="黑風寨手下"&&imgs?.countyGuardImg&&militiaCount(u)>0&&<span className="militiaStrip enemyTroopStrip" aria-label={`縣衙親兵${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img src={imgs.countyGuardImg} alt=""/></span>)}</span>}
-        {u.img?<img className={"mainBattleImg"+(u.name==="馬四"?" maBattleImg":u.name==="羅煞"?" luoshaBattleImg":u.name==="趙德海"?" zhaodehaiBattleImg":(u.id==="daoA"||u.id==="daoB")&&battleCtx!=="county"?" banditBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
+        {u.img?<img className={"mainBattleImg"+(u.name==="馬四"?" maBattleImg":u.name==="羅煞"?" luoshaBattleImg":u.name==="趙德海"?" zhaodehaiBattleImg":u.name==="衙役"?" yamenBattleImg":u.name==="捕快"?" bukuaBattleImg":(u.id==="daoA"||u.id==="daoB")&&battleCtx!=="county"?" banditBattleImg":"")} src={u.img} alt={u.name}/>:<span className="shadowFigure" role="img" aria-label={u.name+"黑色影子"}><i/></span>}
         {anim?.target===u.id&&<span className={"dmgFloat"+(anim.crit?" crit":"")}>-{anim.dmg}{anim.crit?" 暴擊":""}</span>}
        </button>)}
       </div>
