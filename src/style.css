@@ -1149,3 +1149,45 @@ body{caret-color:transparent}
  .allySide .cineUnit.cineSel::before{left:26px}
  .enemySide .cineUnit.cineSel::before{left:-16px}
 }
+
+/* 敵方重疊修復（2026-12-26）：leaderUnit不再固定top，敵方嚴格照slot等距；三敵主160四敵主125 */
+.enemySide .cineUnit.slot0{top:2%}
+.enemySide .cineUnit.slot1{top:35%}
+.enemySide .cineUnit.slot2{top:68%}
+.enemySide .cineUnit.leaderUnit{right:23%}
+.enemySide .cineUnit img.mainBattleImg{height:clamp(140px,18vh,162px)!important}
+.enemySide .cineUnit .shadowFigure{height:clamp(140px,18vh,162px)}
+.enemySide .enemyTroopStrip{height:clamp(70px,9vh,81px)}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:0}
+.cineField.fourEnemies .enemySide .cineUnit.slot1{top:25%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:50%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3{top:75%}
+.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:clamp(110px,14vh,128px)!important}
+.cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:clamp(110px,14vh,128px)}
+.cineField.fourEnemies .enemySide .enemyTroopStrip{height:clamp(55px,7vh,64px)}
+@media(max-width:760px){
+ .enemySide .cineUnit.leaderUnit{right:6%}
+ .enemySide .cineUnit img.mainBattleImg{height:clamp(84px,11.5vh,98px)!important}
+ .enemySide .cineUnit .shadowFigure{height:clamp(84px,11.5vh,98px)}
+ .enemySide .enemyTroopStrip{height:clamp(42px,5.75vh,49px)}
+ .cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:clamp(68px,9vh,78px)!important}
+ .cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:clamp(68px,9vh,78px)}
+ .cineField.fourEnemies .enemySide .enemyTroopStrip{height:clamp(34px,4.5vh,39px)}
+}
+
+/* 敵方重疊修復定版（2026-12-26使用者確認）：三敵主150兵75、四敵130/65、馬四取消鏡像朝左 */
+.enemySide .cineUnit img.mainBattleImg{height:150px!important}
+.enemySide .cineUnit .shadowFigure{height:150px}
+.enemySide .enemyTroopStrip{height:75px}
+.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:130px!important}
+.cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:130px}
+.cineField.fourEnemies .enemySide .enemyTroopStrip{height:65px}
+.cineUnit img.mainBattleImg.maBattleImg{transform:none!important}
+@media(max-width:760px){
+ .enemySide .cineUnit img.mainBattleImg{height:94px!important}
+ .enemySide .cineUnit .shadowFigure{height:94px}
+ .enemySide .enemyTroopStrip{height:47px}
+ .cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:80px!important}
+ .cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:80px}
+ .cineField.fourEnemies .enemySide .enemyTroopStrip{height:40px}
+}
