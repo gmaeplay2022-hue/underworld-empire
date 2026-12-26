@@ -880,8 +880,8 @@ export default function App(){
   <div className="homeShade">
    <div className="homeTitleWrap"><h1 className="homeTitle">亂世英雄</h1><span className="homeSeal" aria-hidden="true">亂</span></div>
    <div className="homeBtns">
-    <button disabled={!!loading} onClick={askNewGame}>{loading==="new"?"載入中…":"開始新遊戲"}</button>
-    <button disabled={!!loading||!latest} onClick={()=>latest&&applySave(latest,"continue")}>{loading==="continue"?"載入中…":"繼續遊戲"}</button>
+    <button disabled={!!loading} onClick={askNewGame}>開始新遊戲</button>
+    <button disabled={!!loading||!latest} onClick={()=>latest&&applySave(latest,"continue")}>繼續遊戲</button>
     <button onClick={()=>setSettingsOpen(true)}>設定</button>
    </div>
   </div>
