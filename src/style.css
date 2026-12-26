@@ -1325,3 +1325,20 @@ body{caret-color:transparent}
  .mapCardState{font-size:10px;padding:1px 5px;left:4px;top:4px}
  .mapLock{font-size:24px}
 }
+/* 角色圖鑑優化 2026-12-26：左列表右大圖，簡化文字 */
+.heroCodexLayout{display:grid;grid-template-columns:150px 1fr;gap:12px;margin:12px 0;text-align:left}
+.heroCodexList{display:flex;flex-direction:column;gap:8px}
+.heroCodexItem{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px}
+.heroCodexItem span:last-child{display:flex;flex-direction:column;align-items:flex-start}
+.heroCodexThumb{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:10px;background:#f4ead2}
+.heroCodexThumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.heroCodexTop{display:flex;gap:14px;align-items:flex-start}
+.heroCodexBig{width:170px;height:170px;flex:0 0 170px;overflow:hidden;border-radius:14px;background:#f4ead2;border:1px solid #c9a45c}
+.heroCodexBig img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.heroCodexInfo{display:flex;flex-direction:column;gap:5px;line-height:1.5}
+.heroTroopLine{display:flex;align-items:center;gap:6px}
+.heroTroopLine img{width:34px;height:44px;object-fit:contain}
+.heroStatGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heroStatGrid span{display:flex;flex-direction:column;align-items:center;background:rgba(255,233,184,.08);border:1px solid rgba(201,164,92,.5);border-radius:10px;padding:5px 2px}
+.heroStatGrid b{font-size:17px}
+@media(max-width:640px){.heroCodexLayout{grid-template-columns:92px 1fr;gap:8px}.heroCodexItem{flex-direction:column;gap:3px}.heroCodexItem span:last-child{align-items:center}.heroCodexBig{width:104px;height:104px;flex-basis:104px}.heroCodexTop{gap:9px}.heroStatGrid{grid-template-columns:repeat(4,1fr)}}

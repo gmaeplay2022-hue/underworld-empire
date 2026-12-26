@@ -789,32 +789,37 @@ export default function App(){
   {id:"teng",name:"陳騰",img:imgs?.chentengTalkImg,stats:routeStats("teng",heroRoutes,heroRouteLocked)},
  ];
  const heroEntry=heroEntries.find(h=>h.id===heroSel)||heroEntries[0];
+ const HERO_INFO:Record<string,{identity:string;intro:string}>={chen:{identity:"員山村村民",intro:"守村護糧，仁義沉穩。"},li:{identity:"獵戶弓手",intro:"冷靜銳利，弓術精準。"},teng:{identity:"陳翔弟弟",intro:"活潑熱血，衝勁十足。"}};
  const heroCodexBox=troopView==="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu heroMenu" onClick={e=>e.stopPropagation()}>
    <h2>角色圖鑑</h2>
-   <p className="troopIntro">{troopFrom==="tutorial"?"員山村眾人集結在糧倉前。先看角色圖鑑；雙路線不用現在決定，英雄未設定路線時以基本兵種出戰，之後由你自己到角色圖鑑選一次並鎖定。":"點我方英雄可看屬性、類型、路線、技能與兵種。未鎖定者可選一次並確認鎖定，鎖定後只能查看、不能更改。"}</p>
-   <div className="heroGrid">{heroEntries.map(h=><button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>{setHeroSel(h.id);setPendingRoute(null)}} aria-label={h.name}>
-    <span className="heroPortrait"><img src={h.img} alt={h.name+"對話立繪"}/></span>
-    <b>{h.name}</b><small>{HERO_ROUTES[h.id].type}</small></button>)}</div>
-   {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=routeOf(heroEntry.id)!;const t=formationTroop(heroEntry.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;return <div className="codexDetail heroDetail">
-    <b>{heroEntry.name}</b>
-    <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
-    <span>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]?r.name+"（已鎖定，只能查看）":"尚未設定"}</span>
-    <span>出戰兵種：{t.name}（{t.type}・{t.line}{TIER_LABEL[t.tier-1]}）{heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]?"":"・基本兵種"}</span>
-    <span>兵種階級：目前{TIER_LABEL[t.tier-1]}，在戰前準備佈陣的兵種編制選兵種（只能選符合英雄路線・達標階級）</span>
-    <span>普攻：{st.normal}（無CD）・武器：{st.weapon}</span>
-    <span>主動：{r.active}（CD3回合）・被動：{r.passive}・{r.third}（CD5回合）</span><span>{heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]?"路線加成":"基本招式"}：{r.bonusLabel}。{r.desc}</span>
-    {heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]
-     ?<span>{heroEntry.name}的{hr.type}路線已鎖定為{r.name}，之後只能查看，不能改選另一條路線。</span>
-     :<span>由你決定何時選擇{heroEntry.name}的{hr.type}路線：先點一條，再按確認鎖定；只決定一次，鎖定後不能更改。未決定前以基本兵種出戰。</span>}
-    <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const locked=heroRouteLocked[heroEntry.id as keyof HeroRouteLocked];const chosen=locked?(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i:pendingRoute?.id===heroEntry.id&&pendingRoute.index===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} disabled={locked} onClick={()=>setPendingRoute({id:heroEntry.id,index:i})}>{rr.name}<small>出戰兵種：{rt.name}（{rt.type}・{rt.line}一階）</small>{locked&&chosen?"・已鎖定":""}<small>{rr.active}（CD3）／{rr.passive}／{rr.third}（CD5）・{rr.bonusLabel}</small></button>})}</div>
-    {!heroRouteLocked[heroEntry.id as keyof HeroRouteLocked]&&pendingRoute?.id===heroEntry.id&&<div className="routeLockConfirm"><span>確定讓{heroEntry.name}走{hr.routes[pendingRoute.index].name}？確認後鎖定，不能再改。</span><button onClick={()=>{const idx=pendingRoute.index;const rr=hr.routes[idx];const rt=ROUTE_TROOPS[heroEntry.id][idx];setHeroRoutes(v=>({...v,[heroEntry.id]:idx}));setHeroRouteLocked(v=>({...v,[heroEntry.id]:true}));setHeroTroopTier(v=>({...v,[heroEntry.id]:1}));setPendingRoute(null);setMsg(`${heroEntry.name}路線已鎖定：${rr.name}，出戰兵種${rt.name}（${rt.type}・${rt.line}一階），${rr.active}／${rr.passive}／${rr.third}`)}}>確認鎖定此路線</button><button onClick={()=>setPendingRoute(null)}>先不決定</button></div>}
-    <span>特性：{st.personality}</span>
+   {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=routeOf(heroEntry.id)!;const t=formationTroop(heroEntry.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const info=HERO_INFO[heroEntry.id];const locked=heroRouteLocked[heroEntry.id as keyof HeroRouteLocked];return <div className="heroCodexLayout">
+    <div className="heroCodexList">{heroEntries.map(h=><button key={h.id} className={"heroCodexItem"+(heroSel===h.id?" codexSel":"")} onClick={()=>{setHeroSel(h.id);setPendingRoute(null)}} aria-label={h.name} aria-pressed={heroSel===h.id}>
+     <span className="heroCodexThumb"><img src={h.img} alt={h.name+"對話立繪"}/></span><span><b>{h.name}</b><small>{HERO_ROUTES[h.id].type}</small></span></button>)}</div>
+    <div className="codexDetail heroDetail heroCodexDetail">
+     <div className="heroCodexTop">
+      <span className="heroCodexBig"><img src={heroEntry.img} alt={heroEntry.name+"對話立繪"}/></span>
+      <div className="heroCodexInfo">
+       <b>{heroEntry.name}・{hr.type}</b>
+       <span>{st.age}歲・{info.identity}</span>
+       <span>性格：{st.personality}・武器：{st.weapon}</span>
+       <span>{info.intro}</span>
+       <span className="heroTroopLine"><img src={imgs?.[t.imgKey]} alt={t.name}/>兵種：{t.name}（{t.type}・{TIER_LABEL[t.tier-1]}）</span>
+      </div>
+     </div>
+     <div className="heroStatGrid">{[["生命",st.hp],["攻擊",st.atk],["防禦",st.def],["速度",st.spd],["統率",st.lead],["智力",st.int],["魅力",st.charm]].map(([k,v])=><span key={k as string}><small>{k}</small><b>{v}</b></span>)}</div>
+     <span>普攻：{st.normal}（無CD）</span>
+     <span>主動：{r.active}（CD3）・被動：{r.passive}</span>
+     <span>第三招：{r.third}（CD5）</span>
+     <span>路線：{locked?r.name+"（已鎖定）":"未選"}</span>
+     <div className="routeBtns heroRouteBtns">{hr.routes.map((rr,i)=>{const rt=ROUTE_TROOPS[heroEntry.id][i];const chosen=locked?(heroRoutes[heroEntry.id as keyof HeroRoutes]||0)===i:pendingRoute?.id===heroEntry.id&&pendingRoute.index===i;return <button key={rr.name} className={chosen?"routeOn":""} aria-pressed={chosen} disabled={locked} onClick={()=>setPendingRoute({id:heroEntry.id,index:i})}>{rr.name}<small>{rt.name}・{rr.active}／{rr.passive}／{rr.third}</small>{locked&&chosen?"・已鎖定":""}</button>})}</div>
+     {!locked&&pendingRoute?.id===heroEntry.id&&<div className="routeLockConfirm"><span>確定走{hr.routes[pendingRoute.index].name}？鎖定後不能改。</span><button onClick={()=>{const idx=pendingRoute.index;const rr=hr.routes[idx];const rt=ROUTE_TROOPS[heroEntry.id][idx];setHeroRoutes(v=>({...v,[heroEntry.id]:idx}));setHeroRouteLocked(v=>({...v,[heroEntry.id]:true}));setHeroTroopTier(v=>({...v,[heroEntry.id]:1}));setPendingRoute(null);setMsg(`${heroEntry.name}路線已鎖定：${rr.name}，出戰兵種${rt.name}`)}}>確認鎖定</button><button onClick={()=>setPendingRoute(null)}>先不選</button></div>}
+    </div>
    </div>})()}
    <div className="troopBtns">
     {troopFrom==="tutorial"
-     ?<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>結束角色圖鑑教學，看兵種圖鑑</button>
-     :<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setTroopView(null)}}>關閉角色圖鑑</button>}
+     ?<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>看兵種圖鑑</button>
+     :<button className="troopPrimary" onClick={()=>{setPendingRoute(null);setTroopView(null)}}>關閉</button>}
    </div>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
