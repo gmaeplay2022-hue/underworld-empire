@@ -193,23 +193,23 @@ function counterMul(a:UnitType,d:UnitType){
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 // 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
 const GENERAL_STATS:Record<string,Stats>={
- chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"振奮軍心（全隊下次攻擊+10）",passive:"天下興亡，匹夫有責（生命低於50%攻擊、防禦+3）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"領袖型"},
- li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（智力強化技能傷害）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利",heroType:"智將型"},
+ chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"振奮軍心（全隊下次攻擊+10）",passive:"天下興亡，匹夫有責（生命低於50%攻擊、防禦+3）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"主將型"},
+ li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"弓箭齊射（智力強化技能傷害）",passive:"百步穿楊（高攻擊）",normal:"射箭",personality:"冷靜銳利",heroType:"主將型"},
  teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍（右手）",active:"衝鋒（智力強化技能傷害）",passive:"守門（高防禦）",normal:"木棍揮打",personality:"活潑熱血",heroType:"猛將型"},
- wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小",heroType:"進攻型"},
+ wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（危機事件）",passive:"貪生怕死（低生命求饒）",normal:"彎刀砍",personality:"貪婪膽小",heroType:"猛將型"},
 };
 const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;passive:string;third:string;desc:string;bonus:Partial<Record<"hp"|"atk"|"def"|"spd"|"lead"|"int"|"charm",number>>;bonusLabel:string}[]}>={
- chen:{type:"領袖型",routes:[
+ chen:{type:"主將型",routes:[
   {name:"仁君路線",active:"振奮軍心",passive:"天下興亡，匹夫有責",third:"萬民歸心",desc:"普攻揮刀斬（無CD）；振奮軍心（CD3回合）全隊下次攻擊+10；天下興亡，匹夫有責被動生命低於50%攻擊、防禦+3；萬民歸心（CD5回合）全隊回復生命25",bonus:{hp:5,def:2,lead:5,charm:5},bonusLabel:"生命125、攻擊18、防禦12、速度12、統率75、智力65、魅力85"},
   {name:"霸主路線",active:"威震四方",passive:"君威壓陣",third:"君王一刀",desc:"普攻揮刀斬（無CD）；威震四方（CD3回合）攻擊技能，攻擊+12並使敵人下次攻擊-5；君威壓陣被動閃避+10%；君王一刀（CD5回合）攻擊+25",bonus:{atk:4,spd:3,int:-5,charm:-5},bonusLabel:"生命120、攻擊22、防禦10、速度15、統率70、智力60、魅力75"}]},
  teng:{type:"猛將型",routes:[
   {name:"衝鋒路線",active:"衝鋒",passive:"越戰越勇",third:"破陣一棍",desc:"普攻木棍揮打（無CD）；衝鋒（CD3回合）主動傷害+9；越戰越勇被動生命低於一半攻擊+5；破陣一棍（CD5回合）傷害+26",bonus:{atk:4,spd:3},bonusLabel:"攻擊+4、速度+3"},
   {name:"守護路線",active:"守門",passive:"護主心切",third:"鐵壁護衛",desc:"普攻木棍揮打（無CD）；守門（CD3回合）結陣減傷並回復自身10；護主心切被動陳翔受傷-25%；鐵壁護衛（CD5回合）全隊回復20並結陣",bonus:{hp:15,def:4},bonusLabel:"生命+15、防禦+4"}]},
- li:{type:"智將型",routes:[
+ li:{type:"主將型",routes:[
   {name:"冷箭路線",active:"弓箭齊射",passive:"百步穿楊",third:"一箭封喉",desc:"普攻射箭（無CD）；弓箭齊射（CD3回合）主動傷害+9；百步穿楊被動攻擊頭目+5；一箭封喉（CD5回合）傷害+28且必中",bonus:{atk:4,spd:2},bonusLabel:"攻擊+4、速度+2"},
   {name:"謀略路線",active:"看破弱點",passive:"料敵先機",third:"天羅地網",desc:"普攻射箭（無CD）；看破弱點（CD3回合）傷害+6並使敵人下次攻擊-5；料敵先機被動閃避+10%；天羅地網（CD5回合）傷害+20並使敵人下次攻擊-8",bonus:{def:2,spd:2,int:10},bonusLabel:"防禦+2、速度+2、智力+10"}]},
 };
-const HERO_TYPE_NOTE="英雄類型：領袖型、猛將型、智將型、突襲型、守將型、醫者型、進攻型。英雄路線與兵種階級是兩條不同路線，不混在一起。";
+const HERO_TYPE_NOTE="英雄類型六大類：主將型、猛將型、軍師型、輕騎型、守將型、醫者型。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
 type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";shadow?:boolean;next:string};
 const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
@@ -239,22 +239,22 @@ const formationTroop=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked,tiers?
 const routeStats=(id:string,routes:HeroRoutes):Stats=>{const base=GENERAL_STATS[id];const r=HERO_ROUTES[id]?.routes[routes[id as keyof HeroRoutes]===1?1:0];if(!base||!r)return base;const b=r.bonus;return{...base,hp:base.hp+(b.hp||0),atk:base.atk+(b.atk||0),def:base.def+(b.def||0),spd:base.spd+(b.spd||0),lead:base.lead+(b.lead||0),int:base.int+(b.int||0),charm:base.charm+(b.charm||0)}};
 const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
  wang:{
-  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"},
-  b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬"}},
+  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"},
+  b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"}},
  neighbor:{
-  chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"突襲型"},
-  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
-  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"}},
+  chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"輕騎型"},
+  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"}},
  fort:{
-  chief:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"進攻型"},
-  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
-  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"進攻型"},
-  support:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"山河縣縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"智將型"}},
+  chief:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"猛將型"},
+  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  support:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"山河縣縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"主將型"}},
  county:{
-  chief:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"智將型"},
-  daoA:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙衙役",weapon:"水火棍",active:"圍捕（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"水火棍打",personality:"仗勢欺人",heroType:"進攻型"},
-  daoB:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"進攻型"},
-  support:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"進攻型"}},
+  chief:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"縣令",weapon:"佩劍",active:"官威壓人（技能傷害+10）",passive:"貪生怕死（低生命求饒）",normal:"佩劍刺",personality:"貪婪陰險",heroType:"主將型"},
+  daoA:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙衙役",weapon:"水火棍",active:"圍捕（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"水火棍打",personality:"仗勢欺人",heroType:"猛將型"},
+  daoB:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"猛將型"},
+  support:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"大刀",active:"黑風斬（技能傷害+14）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"大刀砍",personality:"兇悍貪婪",heroType:"猛將型"}},
 };
 const statsFor=(u:{id:string},ctx:BattleCtx,routes?:HeroRoutes):Stats=>(routes&&HERO_ROUTES[u.id]?routeStats(u.id,routes):GENERAL_STATS[u.id])||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
 const enemyTroopLabel=(u:{id:string;name:string},ctx:BattleCtx)=>u.name==="趙德海"||u.name==="衙役"||u.name==="捕快"?"縣衙衙役":"黑風寨手下";
