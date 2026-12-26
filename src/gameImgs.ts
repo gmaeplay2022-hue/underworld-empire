@@ -20,4 +20,6 @@ export {cavalryImg} from "./cavalry";
 export {maBattleImg} from "./maBattle";
 export {maTalkImg} from "./maTalk";
 export {qingheBgImg} from "./qingheBg";
+export {fortBgImg} from "./fortBg";
+export {countyBgImg} from "./countyBg";
 export {xiangyongImg,yiyongImg,tiebiImg,tiexueImg} from "./infantryTiers";

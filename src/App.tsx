@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -345,7 +345,7 @@ export default function App(){
   finally{setLoading(null)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",
-  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",tengImg=imgs?.chentengImg||"";
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",fortBgImg=imgs?.fortBgImg||imgs?.storyBgImg||"",countyBgImg=imgs?.countyBgImg||imgs?.storyBgImg||"",tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [worldBright,setWorldBright]=useState(false);const [worldFast,setWorldFast]=useState(false);const worldTimersRef=useRef<number[]>([]);
  const [identity,setIdentity]=useState("村民");
@@ -905,6 +905,13 @@ export default function App(){
 
  const quest=phase==="map"?"搶佔地盤，壯大勢力為王":phase==="srpg"||phase==="lost"?"擊敗敵方頭目":phase==="story"?(talkKind==="qinghe"?"救援青河村，守住石橋":talkKind==="qingheVictory"?"青河村得救，老村長醒來":talkKind==="fort"?"主動攻黑風寨，斷縣令爪牙":talkKind==="fortVictory"?"搜出密信帳冊":talkKind==="county"?"進山河縣討公道":talkKind==="countyVictory"?"開倉放糧，身份不變":"村民推舉陳翔暫代守村"):phase==="world"?"世界觀":phase==="talk"?"守住糧倉，迎戰王三":"守住糧倉，前往村口";
  const talkLines=imgs?talkLinesFor(talkKind,imgs,owned):[];
+ const fortShift=owned.includes("county")?3:0;
+ const storySceneBg=(talkKind==="qinghe"&&talk>=11)||talkKind==="qingheVictory"?qingheBgImg
+  :talkKind==="fortVictory"?fortBgImg
+  :talkKind==="fort"?(talk<4+fortShift||talk>=11+fortShift?fortBgImg:storyBgImg)
+  :talkKind==="countyVictory"?countyBgImg
+  :talkKind==="county"?(talk<3||talk>=9?countyBgImg:storyBgImg)
+  :storyBgImg;
  const curTalk=talkLines.length?talkLines[Math.min(Math.max(0,talk),talkLines.length-1)]:null;
  const isNarration=curTalk?.name==="旁白";
  const totalTroop=generals.chen+generals.li+generals.teng;
@@ -936,7 +943,7 @@ export default function App(){
      </div>
      <button className="skipWorld" onClick={e=>{e.stopPropagation();skipWorld()}}>跳過 ≫</button>
     </div>}
-   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${((talkKind==="qinghe"&&talk>=11)||talkKind==="qingheVictory")?qingheBgImg:storyBgImg})`}}>
+   {(phase==="talk"||phase==="story")&&<div className="storyScene" style={{backgroundImage:`url(${storySceneBg})`}}>
      <div className="storyShade"/>
 
     </div>}
