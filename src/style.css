@@ -1023,3 +1023,6 @@ body{caret-color:transparent}
 .deployPos4{left:52%;top:1%}.deployPos5{left:68%;top:29%}.deployPos6{left:calc(100% - 134px);top:57%}
 .deployDetail{margin-top:10px}
 @media(max-width:640px){.deployBoard{height:370px}.deploySlot{width:88px;min-height:126px;padding:6px 3px}.deploySlot b{font-size:15px}.deployHero{width:66px;height:66px}.deployPos1{left:0;top:1%}.deployPos2{left:17%;top:30%}.deployPos3{left:34%;top:57%}.deployPos4{left:51%;top:1%}.deployPos5{left:68%;top:30%}.deployPos6{left:calc(100% - 90px);top:57%}}
+
+.formationTabs button{flex:1;font-size:16px;min-height:48px}
+.troopHeroGrid{margin-top:6px}
