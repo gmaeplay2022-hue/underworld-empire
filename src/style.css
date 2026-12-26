@@ -1244,3 +1244,15 @@ body{caret-color:transparent}
  .cineField.manyAllies .allySide .cineUnit.slot0,.cineField.manyAllies .allySide .cineUnit.slot1,.cineField.manyAllies .allySide .cineUnit.slot2{left:24%}
  .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:0}
 }
+
+/* 敵方位置大小鏡像我方（2026-12-26使用者確認）：前排3後排3雙方同尺寸 */
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:23%}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:23%}
+.cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:7%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:7%}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:24%}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:24%}
+ .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:0}
+ .cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:0}
+}
