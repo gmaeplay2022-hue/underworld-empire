@@ -21,10 +21,10 @@ type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
 const nodes=[
- {id:"yuanshan",name:"員山村",icon:"house",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",info:"陳翔的家鄉，糧倉所在。已佔領，徵收糧稅時糧+30、金+10。"},
- {id:"neighbor",name:"青河村",icon:"waves",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。黑風寨小頭目馬四堵住石橋逼糧，村民日夜不安。出征先進求援劇情；勝利青河村成為受保護領地，糧食+60、金錢+40，災民投靠、民兵增加；之後徵收糧稅糧+30、金+10，可招農民兵。"},
- {id:"fort",name:"黑風寨",icon:"flag",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。三連戰：夜襲糧倉盜賊甲乙、山道王三馬四與手下、寨門羅煞與盜賊甲乙；若先打山河縣，第三戰趙德海支援變四敵。勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與山河縣分開兩條路線可選擇。"},
- {id:"county",name:"山河縣",icon:"wall",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；若先打黑風寨，羅煞逃來山河縣支援，變成四敵。勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
+ {id:"yuanshan",name:"員山村",icon:"house",x:18,y:56,desc:"陳翔的家鄉・糧倉",income:"糧+30 金+10",enemy:"無（我方領地）",reward:"徵收糧+30・金+10",info:"陳翔的家鄉，糧倉所在。已佔領，徵收糧稅時糧+30、金+10。"},
+ {id:"neighbor",name:"青河村",icon:"waves",x:42,y:38,desc:"靠河產糧・被山賊威脅",income:"糧+30 金+10",enemy:"馬四＋盜賊甲乙",reward:"糧+60・金+40・災民投靠",info:"員山村東邊，青河邊靠河產糧：稻田、水車、石橋，糧食產量高。黑風寨小頭目馬四堵住石橋逼糧，村民日夜不安。出征先進求援劇情；勝利青河村成為受保護領地，糧食+60、金錢+40，災民投靠、民兵增加；之後徵收糧稅糧+30、金+10，可招農民兵。"},
+ {id:"fort",name:"黑風寨",icon:"flag",x:62,y:56,desc:"寨主羅煞・官匪勾結",income:"糧+20 金+30",enemy:"三連戰：盜賊甲乙／王三馬四／羅煞",reward:"糧+60・金+80・密信帳冊",info:"黑風寨巢穴，寨主羅煞坐鎮，王三、馬四的老巢。三連戰：夜襲糧倉盜賊甲乙、山道王三馬四與手下、寨門羅煞與盜賊甲乙；若先打山河縣，第三戰趙德海支援變四敵。勝利搜出縣令密信帳冊，糧食+60、金錢+80，災民投靠。與山河縣分開兩條路線可選擇。"},
+ {id:"county",name:"山河縣",icon:"wall",x:80,y:29,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",enemy:"趙德海＋衙役＋捕快",reward:"糧+40・金+60・開倉放糧",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；若先打黑風寨，羅煞逃來山河縣支援，變成四敵。勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
 ];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
@@ -1056,9 +1056,10 @@ export default function App(){
        const isOwned=owned.includes(n.id);
        const routeLocked=(n.id==="fort"||n.id==="county")&&!isOwned&&!owned.includes("neighbor");
        const state=isOwned?"已佔領":routeLocked?"路線鎖定，先救青河村":"敵方佔領，可出征";
-       return <button key={n.id} className={"mapNode"+(isOwned?" owned":"")+(routeLocked?" locked":"")+(mapSel===n.id?" nodeSel":"")}
+       const sceneImg=n.id==="yuanshan"?storyBgImg:n.id==="neighbor"?qingheBgImg:n.id==="fort"?fortBgImg:countyBgImg;
+       return <button key={n.id} className={"mapNode mapCard"+(isOwned?" owned":"")+(routeLocked?" locked":"")+(mapSel===n.id?" nodeSel":"")}
         style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id} aria-label={n.name+"，"+state}>
-        <span className="mapNodeIcon" aria-hidden="true"><MapNodeIcon icon={n.icon}/></span><b>{n.name}</b>
+        <span className="mapCardImg" aria-hidden="true">{sceneImg&&<img src={sceneImg} alt=""/>}{routeLocked&&<i className="mapLock">🔒</i>}<i className="mapCardState">{isOwned?"已佔領":routeLocked?"未解鎖":"可出征"}</i></span><b>{n.name}</b>
        </button>;
       })}
      </div>
@@ -1068,7 +1069,7 @@ export default function App(){
       return <aside className="mapInfo" aria-label={n.name+"資訊"}>
        <button className="mapInfoClose" onClick={()=>setMapSel(null)} aria-label="關閉資訊">×</button>
        <b>{n.name}</b><span className="mapInfoState">{isOwned?"我方已佔領":routeLocked?"路線鎖定・先救青河村":"敵方佔領・可出征"}</span>
-       <p>{routeLocked?"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。":n.info}</p><small>{n.desc}・收入 {n.income}</small>
+       <p>{routeLocked?"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。":n.info}</p><small>敵人：{n.enemy}</small><small>獎勵：{n.reward}</small><small>{n.desc}・收入 {n.income}</small>
        {!isOwned&&!routeLocked&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
       </aside>})()}
      <p className="mapMsg">{msg}</p>

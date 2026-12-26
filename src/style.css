@@ -1304,3 +1304,24 @@ body{caret-color:transparent}
  .allySide .cineUnit.slot3,.allySide .cineUnit.slot4,.allySide .cineUnit.slot5{left:2%!important}
  .enemySide .cineUnit.slot3,.enemySide .cineUnit.slot4,.enemySide .cineUnit.slot5{right:2%!important}
 }
+
+/* 天下地圖方格卡片（2026-12-26使用者確認）：每關方格場景圖、地名格下，已佔綠/可攻紅/未解鎖灰鎖，點格開資訊，路線虛線，下方五按鈕不變 */
+.mapNode.mapCard{gap:5px;padding:0;min-width:0;min-height:0;background:transparent}
+.mapCardImg{position:relative;display:block;width:132px;height:132px;border-radius:12px;overflow:hidden;border:3px solid #c94a3d;background:#2b1a0c;box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,233,184,.35)}
+.mapCardImg img{width:100%;height:100%;object-fit:cover;display:block}
+.mapNode.mapCard.owned .mapCardImg{border-color:#3d9b6d}
+.mapNode.mapCard.locked .mapCardImg{border-color:#777;filter:grayscale(.85) brightness(.75)}
+.mapLock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;text-shadow:0 2px 8px #000}
+.mapCardState{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:rgba(140,35,25,.92);border:1px solid #f0b09f;border-radius:6px;padding:2px 7px}
+.mapNode.mapCard.owned .mapCardState{background:rgba(23,76,52,.92);border-color:#c9e8b8}
+.mapNode.mapCard.locked .mapCardState{background:rgba(45,45,55,.92);border-color:#aaa}
+.mapNode.mapCard b{font-size:17px;padding:3px 14px}
+.mapNode.mapCard:hover .mapCardImg,.mapNode.mapCard:focus-visible .mapCardImg{filter:brightness(1.12)}
+.mapNode.mapCard.locked:hover .mapCardImg{filter:grayscale(.85) brightness(.85)}
+.mapNode.mapCard.nodeSel .mapCardImg{outline:3px solid #ffe27a;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,226,122,.3),0 10px 24px rgba(0,0,0,.55)}
+@media(max-width:760px){
+ .mapCardImg{width:82px;height:82px;border-width:2.5px;border-radius:9px}
+ .mapNode.mapCard b{font-size:13px;padding:2px 8px}
+ .mapCardState{font-size:10px;padding:1px 5px;left:4px;top:4px}
+ .mapLock{font-size:24px}
+}
