@@ -1055,3 +1055,7 @@ body{caret-color:transparent}
  .mapActs button span{font-size:8.5px}
 }
 @media(max-width:760px){.mapMsg{width:calc(100vw - 20px)}}
+/* 技能回合CD制：可用金色、CD灰色剩餘回合；角色面板屬性按鍵 */
+.srpgShade .battleCenter .battleActs .skillCd:disabled{opacity:.55;filter:grayscale(.8);border-color:#6b6257;color:#b8b0a2;background:linear-gradient(#3a352e,#211d18);box-shadow:none;cursor:not-allowed}
+.panelAttrBtn{align-self:flex-start;margin-top:4px;padding:4px 14px;font-size:14px;background:linear-gradient(#4a3220,#2b1c10);border:1.5px solid #c9a45c;border-radius:8px;color:#ffe9b8;cursor:pointer}
+.panelAttrBtn:hover{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,205,80,.7)}
