@@ -1256,3 +1256,11 @@ body{caret-color:transparent}
  .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:0}
  .cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:0}
 }
+
+/* 敵方前排位置跟我方一致（2026-12-26使用者同意修正） */
+.enemySide .cineUnit.slot0{top:4%}
+.enemySide .cineUnit.slot1{top:37%}
+.enemySide .cineUnit.slot2{top:70%}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:4%}
+.cineField.fourEnemies .enemySide .cineUnit.slot1{top:37%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:70%}
