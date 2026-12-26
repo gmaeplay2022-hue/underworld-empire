@@ -1264,3 +1264,6 @@ body{caret-color:transparent}
 .cineField.fourEnemies .enemySide .cineUnit.slot0{top:4%}
 .cineField.fourEnemies .enemySide .cineUnit.slot1{top:37%}
 .cineField.fourEnemies .enemySide .cineUnit.slot2{top:70%}
+
+/* 馬四上下置中修復（2026-12-26）：非主將時oldEnemy舊margin-top推下騎馬圖，取消偏移與我方中間一致 */
+.enemySide .cineUnit.oldEnemy img.mainBattleImg{margin-top:0!important}
