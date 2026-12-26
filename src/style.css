@@ -1030,3 +1030,28 @@ body{caret-color:transparent}
 
 .formationTabs button{flex:1;font-size:16px;min-height:48px}
 .troopHeroGrid{margin-top:6px}
+
+/* 天下地圖重整優化 2026-12-26 */
+.mapHead{top:70px;left:14px;gap:8px}
+.mapShade h2{font-size:clamp(17px,1.8vw,22px);padding:4px 10px}
+.resBar span{font-size:13px;padding:4px 8px}
+.mapRoads .roadOpen{stroke-width:3.5}
+.mapRoads .roadOwned{stroke-width:5}
+.mapNodeIcon{width:52px;height:52px}
+.mapNode b{font-size:16px}
+.mapMsg{bottom:78px;width:min(620px,calc(100vw - 420px))}
+.mapActs{gap:7px}
+.mapActs button{min-width:118px;min-height:52px;padding:6px 12px;font-size:16px}
+.mapActs button:disabled{opacity:.55;filter:grayscale(.35);cursor:not-allowed}
+@media(max-width:760px){
+ .mapHead{top:100px;left:8px;right:8px;gap:5px}
+ .mapShade h2{font-size:16px;padding:3px 8px}
+ .resBar span{font-size:11px;padding:3px 6px}
+ .mapNodeIcon{width:44px;height:44px}
+ .mapNode b{font-size:13px}
+ .mapMsg{bottom:72px}
+ .mapActs{gap:4px}
+ .mapActs button{min-width:0;min-height:50px;padding:5px 2px;font-size:13px}
+ .mapActs button span{font-size:8.5px}
+}
+@media(max-width:760px){.mapMsg{width:calc(100vw - 20px)}}
