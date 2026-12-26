@@ -1077,3 +1077,6 @@ body{caret-color:transparent}
 .battleActs .skillBtn small{font-size:11px;font-weight:700;opacity:.85}
 .battleActs .skillCdNum{font-size:22px;font-weight:900;line-height:1;color:#ffd76a;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 @media(max-width:760px){.battleActs .skillBtn{min-height:48px}.battleActs .skillBtn b{font-size:13px}.battleActs .skillBtn small{font-size:9px}.battleActs .skillCdNum{font-size:18px}}
+
+/* 羅煞戰鬥立繪母圖已朝左，取消敵方統一鏡像（2026-12-26） */
+.cineUnit img.mainBattleImg.luoshaBattleImg{transform:none!important}
