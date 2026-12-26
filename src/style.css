@@ -1101,3 +1101,51 @@ body{caret-color:transparent}
 }
 .cineField.fourEnemies{margin-top:104px}
 @media(max-width:760px){.cineField.fourEnemies{margin-top:150px}}
+
+/* 戰鬥往中間＋放大（2026-12-26確認）：直列同排上下等距，桌面主180兵90、手機主約110兵55，四敵略縮不重疊 */
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:23%}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2,.enemySide .cineUnit.leaderUnit{right:23%}
+.cineField.fourEnemies .enemySide .cineUnit.slot0,.cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit,.cineField.fourEnemies .enemySide .cineUnit.slot2,.cineField.fourEnemies .enemySide .cineUnit.slot3{right:23%}
+.cineUnit{width:300px}
+.cineUnit img.mainBattleImg{height:clamp(150px,20vh,180px)!important;max-width:250px}
+.cineUnit .shadowFigure{height:clamp(150px,20vh,180px);width:112px}
+.militiaStrip{left:calc(50% + 62px);bottom:16px;height:clamp(75px,10vh,90px)}
+.enemyTroopStrip{left:auto;right:calc(50% + 62px)}
+.enemyUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 82px)}
+.cineUnit.cineSel::before{width:320px;height:34px;bottom:0}
+.allySide .cineUnit.cineSel::before{left:34px}
+.enemySide .cineUnit.cineSel::before{left:-54px}
+.cineHp{width:140px}
+.cineUnit::after{width:280px}
+.cineField.fourEnemies .cineUnit img.mainBattleImg{height:clamp(120px,15.5vh,140px)!important}
+.cineField.fourEnemies .cineUnit .shadowFigure{height:clamp(120px,15.5vh,140px)}
+.cineField.fourEnemies .militiaStrip{height:clamp(60px,7.75vh,70px)}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:6%}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2,.enemySide .cineUnit.leaderUnit{right:6%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot0,.cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.leaderUnit,.cineField.fourEnemies .enemySide .cineUnit.slot2,.cineField.fourEnemies .enemySide .cineUnit.slot3{right:6%}
+ .cineUnit{width:150px}
+ .cineUnit img.mainBattleImg{height:clamp(92px,13vh,112px)!important;max-width:140px}
+ .cineUnit .shadowFigure{height:clamp(92px,13vh,112px);width:70px}
+ .militiaStrip{left:calc(50% + 38px);bottom:14px;height:clamp(46px,6.5vh,56px)}
+ .enemyTroopStrip{left:auto;right:calc(50% + 38px)}
+ .enemyUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 48px)}
+ .cineUnit.cineSel::before{width:172px;height:22px}
+ .allySide .cineUnit.cineSel::before{left:10px}
+ .enemySide .cineUnit.cineSel::before{left:-32px}
+ .cineHp{width:88px}
+ .cineUnit::after{width:150px}
+ .cineField.fourEnemies .cineUnit img.mainBattleImg{height:clamp(76px,10vh,86px)!important}
+ .cineField.fourEnemies .cineUnit .shadowFigure{height:clamp(76px,10vh,86px)}
+ .cineField.fourEnemies .militiaStrip{height:clamp(38px,5vh,43px)}
+}
+
+/* 選取光圈縮小（2026-12-26確認）：收在主將+兵種組寬度內，不要太寬 */
+.cineUnit.cineSel::before{width:260px;height:28px}
+.allySide .cineUnit.cineSel::before{left:61px}
+.enemySide .cineUnit.cineSel::before{left:-21px}
+@media(max-width:760px){
+ .cineUnit.cineSel::before{width:140px;height:19px}
+ .allySide .cineUnit.cineSel::before{left:26px}
+ .enemySide .cineUnit.cineSel::before{left:-16px}
+}
