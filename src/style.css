@@ -1221,3 +1221,26 @@ body{caret-color:transparent}
  .cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:80px!important}
  .cineField.manyAllies .allySide .militiaStrip{height:40px}
 }
+
+/* 前排3後排3＋雙方尺寸一致（2026-12-26規則修正）：主將雙方同尺寸，不擅自縮小 */
+.cineUnit img.mainBattleImg{height:150px!important}
+.cineUnit .shadowFigure{height:150px}
+.militiaStrip{height:75px}
+.cineField.fourEnemies .enemySide .cineUnit.slot0{top:2%;right:17%}
+.cineField.fourEnemies .enemySide .cineUnit.slot1{top:35%;right:17%}
+.cineField.fourEnemies .enemySide .cineUnit.slot2{top:68%;right:17%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3{top:18%;right:33%}
+.cineField.fourEnemies .enemySide .cineUnit.slot4{top:51%;right:33%}
+.cineField.fourEnemies .enemySide .cineUnit.slot5{top:84%;right:33%}
+.cineField.manyAllies .allySide .cineUnit.slot3{top:18%;left:7%}
+.cineField.manyAllies .allySide .cineUnit.slot4{top:51%;left:7%}
+.cineField.manyAllies .allySide .cineUnit.slot5{top:84%;left:7%}
+@media(max-width:760px){
+ .cineUnit img.mainBattleImg{height:94px!important}
+ .cineUnit .shadowFigure{height:94px}
+ .militiaStrip{height:47px}
+ .cineField.fourEnemies .enemySide .cineUnit.slot0,.cineField.fourEnemies .enemySide .cineUnit.slot1,.cineField.fourEnemies .enemySide .cineUnit.slot2{right:2%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:26%}
+ .cineField.manyAllies .allySide .cineUnit.slot0,.cineField.manyAllies .allySide .cineUnit.slot1,.cineField.manyAllies .allySide .cineUnit.slot2{left:24%}
+ .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:0}
+}
