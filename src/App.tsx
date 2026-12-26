@@ -539,7 +539,7 @@ export default function App(){
  async function advanceBattle(next:Unit[],ctx:BattleCtx=battleCtx,turnNo:number=turn,guardActive:boolean=guard,crisisAlready:boolean=crisisDone){
   const foesLeft=next.filter(u=>u.side==="enemy"&&u.troop>0);
   if(next.some(u=>u.side==="enemy")&&foesLeft.length===0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
-  if((next.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
+  if(!next.some(u=>u.side==="ally"&&u.troop>0)){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：我方全員倒下了，可重打。");setBusy(false);return}
   const pending=pendingAlly(next);
   if(pending){setSelected(pending.id);setTargetId(t=>next.find(u=>u.id===t&&u.side==="enemy"&&u.troop>0)?t:(next.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||next.find(u=>u.side==="enemy"&&u.troop>0)?.id||null));setBusy(false);return}
   // 敵方回合
@@ -548,7 +548,7 @@ export default function App(){
   for(const foe of next.filter(u=>u.side==="enemy"&&u.troop>0&&!u.acted)){
    const actor=cur.find(u=>u.id===foe.id);
    if(!actor||actor.troop<=0)continue;
-   if((cur.find(u=>u.id==="chen")?.troop||0)<=0)break;
+   if(!cur.some(u=>u.side==="ally"&&u.troop>0))break;
    await sleep(500);
    const targets=cur.filter(u=>u.side==="ally"&&u.troop>0);
    if(!targets.length)break;
@@ -571,7 +571,7 @@ export default function App(){
    setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${foeSkill?foeSkillName:"反擊"}！`:foeSkill?`${foeSkillName}！${r.aName}${statsFor(actor,ctx).normal}${r.dName}，造成${r.dmg}傷害（技能+${foeBonus}，${r.label}）${guardActive?"（結陣減傷）":""}`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害（${r.label}）${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
-  if((cur.find(u=>u.id==="chen")?.troop||0)<=0){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：陳翔倒下了，可重打。");setBusy(false);return}
+  if(!cur.some(u=>u.side==="ally"&&u.troop>0)){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：我方全員倒下了，可重打。");setBusy(false);return}
   let medicNote="";
   const healed=cur.map(u=>({...u}));
   for(const medic of healed.filter(u=>u.troop>0&&statsFor(u,ctx,heroRoutes,heroRouteLocked).heroType==="醫者型")){
