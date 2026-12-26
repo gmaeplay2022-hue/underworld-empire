@@ -1267,3 +1267,15 @@ body{caret-color:transparent}
 
 /* 馬四上下置中修復（2026-12-26）：非主將時oldEnemy舊margin-top推下騎馬圖，取消偏移與我方中間一致 */
 .enemySide .cineUnit.oldEnemy img.mainBattleImg{margin-top:0!important}
+
+/* 雙方間距再拉近＋衙役捕快兵種用自己立繪（2026-12-26使用者同意調整）：前排3後排3同尺寸，趙德海維持縣衙親兵 */
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:27%}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:27%}
+.cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:11%}
+.cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:11%}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:26%}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:26%}
+ .cineField.manyAllies .allySide .cineUnit.slot3,.cineField.manyAllies .allySide .cineUnit.slot4,.cineField.manyAllies .allySide .cineUnit.slot5{left:2%}
+ .cineField.fourEnemies .enemySide .cineUnit.slot3,.cineField.fourEnemies .enemySide .cineUnit.slot4,.cineField.fourEnemies .enemySide .cineUnit.slot5{right:2%}
+}
