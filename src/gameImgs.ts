@@ -23,6 +23,7 @@ export {qingheBgImg} from "./qingheBg";
 export {fortBgImg} from "./fortBg";
 export {countyBgImg} from "./countyBg";
 export {xiangyongImg,yiyongImg,tiebiImg,tiexueImg} from "./infantryTiers";
+export {xySpearImg,changqiangImg,pozhenImg,pozhenweiImg} from "./spearTiers";
 export {luoshaTalkImg} from "./luoshaTalk";
 export {luoshaBattleImg} from "./luoshaBattle";
 export {zhaodehaiTalkImg} from "./zhaodehaiTalk";

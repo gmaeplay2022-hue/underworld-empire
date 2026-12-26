@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string;yamenTalkImg:string;yamenBattleImg:string;bukuaBattleImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;xySpearImg:string;changqiangImg:string;pozhenImg:string;pozhenweiImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string;yamenTalkImg:string;yamenBattleImg:string;bukuaBattleImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -220,7 +220,7 @@ const BASIC_ROUTES:Record<string,any>={chen:{name:"基本招式",active:"守村�
 const CHEN_BASIC={name:"基本招式",active:"守村一刀",passive:"村民守護",third:"柴刀破敵",desc:"普攻揮刀斬（無CD）；守村一刀（CD3回合）攻擊+8；村民守護被動生命低於50%防禦+3；柴刀破敵（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性：生命120、攻擊18、防禦10、速度12、統率70、智力65、魅力80"};
 const HERO_TYPE_NOTE="英雄類型戰鬥效果：主將型全隊攻擊+3、猛將型傷害+15%、軍師型技能傷害+6並使敵人下次攻擊-3、輕騎型傷害+10%且閃避+10%、守將型自身受傷-25%並使全隊受傷-10%、醫者型每新回合為生命最低隊友回復8。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
-type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";shadow?:boolean;next:string};
+type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg"|"xySpearImg"|"changqiangImg"|"pozhenImg"|"pozhenweiImg";shadow?:boolean;next:string};
 const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
  chen:[{name:"農民兵",type:"步兵",line:"步兵線",tier:1,weapon:"鋤頭、粗布衣",imgKey:"militiaImg",next:"下一階：鄉勇兵"},{name:"鄉勇騎手",type:"騎兵",line:"騎兵線",tier:1,weapon:"農馬、短刀、布衣",imgKey:"cavalryImg",next:"下一階：輕騎兵"}],
  teng:[{name:"竹槍民兵",type:"槍兵",line:"槍兵線",tier:1,weapon:"竹槍、粗布衣",imgKey:"spearImg",next:"下一階：鄉勇槍兵"},{name:"竹槍民兵",type:"槍兵",line:"槍兵線",tier:1,weapon:"竹槍、粗布衣",imgKey:"spearImg",next:"下一階：鄉勇槍兵"}],
@@ -290,7 +290,7 @@ const troopCap=(lead:number)=>lead;
 const charmRecruitBonus=(charm:number)=>Math.floor(charm/40);
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種五線五階段（2026-12-25確認）：英雄共用、慢慢進化；已編制一階顯示母圖，未開發黑色影子
-type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";hp:number;atk:number;def:number;spd:number;heal?:number};
+type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg"|"xySpearImg"|"changqiangImg"|"pozhenImg"|"pozhenweiImg";hp:number;atk:number;def:number;spd:number;heal?:number};
 type TroopRoute={id:string;label:string;intro:string;cards:TroopCard[]};
 const TROOP_ROUTES:TroopRoute[]=[
  {id:"infantry",label:"步兵線",intro:"剋槍兵・被弓兵剋",cards:[
@@ -301,10 +301,10 @@ const TROOP_ROUTES:TroopRoute[]=[
   {name:"鐵血衛隊",weapon:"重甲、長刀大盾",leader:"英雄共用",cond:evolveLabel(5),unlocked:true,imgKey:"tiexueImg",hp:68,atk:18,def:20,spd:9}]},
  {id:"spear",label:"槍兵線",intro:"剋騎兵・被步兵剋",cards:[
   {name:"竹槍民兵",weapon:"竹槍、粗布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"spearImg",hp:28,atk:8,def:4,spd:9},
-  {name:"鄉勇槍兵",weapon:"木柄鐵槍頭、布甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"spearImg",hp:36,atk:11,def:6,spd:10},
-  {name:"長槍兵",weapon:"長槍、皮甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:false,imgKey:"spearImg",hp:44,atk:14,def:9,spd:10},
-  {name:"破陣槍兵",weapon:"鋼槍、鐵甲",leader:"英雄共用",cond:evolveLabel(4),unlocked:false,imgKey:"spearImg",hp:52,atk:18,def:12,spd:11},
-  {name:"破陣槍衛",weapon:"重甲、長槍",leader:"英雄共用",cond:evolveLabel(5),unlocked:false,imgKey:"spearImg",hp:62,atk:23,def:16,spd:12}]},
+  {name:"鄉勇槍兵",weapon:"木柄鐵槍頭、布甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:true,imgKey:"xySpearImg",hp:36,atk:11,def:6,spd:10},
+  {name:"長槍兵",weapon:"長槍、皮甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:true,imgKey:"changqiangImg",hp:44,atk:14,def:9,spd:10},
+  {name:"破陣槍兵",weapon:"鋼槍、鐵甲",leader:"英雄共用",cond:evolveLabel(4),unlocked:true,imgKey:"pozhenImg",hp:52,atk:18,def:12,spd:11},
+  {name:"破陣槍衛",weapon:"重甲、長槍",leader:"英雄共用",cond:evolveLabel(5),unlocked:true,imgKey:"pozhenweiImg",hp:62,atk:23,def:16,spd:12}]},
  {id:"archer",label:"弓兵線",intro:"剋步兵・被騎兵剋",cards:[
   {name:"獵戶弓手",weapon:"獵弓、獸皮衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"archerImg",hp:24,atk:10,def:3,spd:11},
   {name:"鄉勇弓手",weapon:"木弓、布甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"archerImg",hp:30,atk:13,def:5,spd:11},
