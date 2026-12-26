@@ -293,31 +293,31 @@ const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg";hp:number;atk:number;def:number;spd:number;heal?:number};
 type TroopRoute={id:string;label:string;intro:string;cards:TroopCard[]};
 const TROOP_ROUTES:TroopRoute[]=[
- {id:"infantry",label:"步兵線",intro:"防守型：生命防禦高。步兵剋槍兵（+30%），被弓兵剋（-20%）。",cards:[
+ {id:"infantry",label:"步兵線",intro:"剋槍兵・被弓兵剋",cards:[
   {name:"農民兵",weapon:"鋤頭、粗布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"militiaImg",hp:30,atk:6,def:5,spd:8},
   {name:"鄉勇兵",weapon:"短刀、木盾",leader:"英雄共用",cond:evolveLabel(2),unlocked:true,imgKey:"xiangyongImg",hp:38,atk:8,def:8,spd:8},
   {name:"義勇軍",weapon:"長刀、皮甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:true,imgKey:"yiyongImg",hp:46,atk:11,def:11,spd:9},
   {name:"鐵壁步兵",weapon:"鋼刀、大盾鐵甲",leader:"英雄共用",cond:evolveLabel(4),unlocked:true,imgKey:"tiebiImg",hp:56,atk:14,def:15,spd:8},
   {name:"鐵血衛隊",weapon:"重甲、長刀大盾",leader:"英雄共用",cond:evolveLabel(5),unlocked:true,imgKey:"tiexueImg",hp:68,atk:18,def:20,spd:9}]},
- {id:"spear",label:"槍兵線",intro:"破陣型：槍兵剋騎兵（+30%），被步兵剋（-20%）。",cards:[
+ {id:"spear",label:"槍兵線",intro:"剋騎兵・被步兵剋",cards:[
   {name:"竹槍民兵",weapon:"竹槍、粗布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"spearImg",hp:28,atk:8,def:4,spd:9},
   {name:"鄉勇槍兵",weapon:"木柄鐵槍頭、布甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"spearImg",hp:36,atk:11,def:6,spd:10},
   {name:"長槍兵",weapon:"長槍、皮甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:false,imgKey:"spearImg",hp:44,atk:14,def:9,spd:10},
   {name:"破陣槍兵",weapon:"鋼槍、鐵甲",leader:"英雄共用",cond:evolveLabel(4),unlocked:false,imgKey:"spearImg",hp:52,atk:18,def:12,spd:11},
   {name:"破陣槍衛",weapon:"重甲、長槍",leader:"英雄共用",cond:evolveLabel(5),unlocked:false,imgKey:"spearImg",hp:62,atk:23,def:16,spd:12}]},
- {id:"archer",label:"弓兵線",intro:"遠攻型：攻擊高、防禦低。弓兵剋步兵（+30%），被騎兵剋（-20%）。",cards:[
+ {id:"archer",label:"弓兵線",intro:"剋步兵・被騎兵剋",cards:[
   {name:"獵戶弓手",weapon:"獵弓、獸皮衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"archerImg",hp:24,atk:10,def:3,spd:11},
   {name:"鄉勇弓手",weapon:"木弓、布甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"archerImg",hp:30,atk:13,def:5,spd:11},
   {name:"長弓兵",weapon:"長弓、皮甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:false,imgKey:"archerImg",hp:36,atk:17,def:7,spd:12},
   {name:"神射手",weapon:"強弓、輕鐵甲",leader:"英雄共用",cond:evolveLabel(4),unlocked:false,imgKey:"archerImg",hp:42,atk:22,def:9,spd:13},
   {name:"神弓衛",weapon:"精鋼強弓、輕重甲",leader:"英雄共用",cond:evolveLabel(5),unlocked:false,imgKey:"archerImg",hp:50,atk:28,def:12,spd:14}]},
- {id:"cavalry",label:"騎兵線",intro:"衝鋒型：速度最高。騎兵剋弓兵（+30%），被槍兵剋（-20%）。兵種階級獨立進化。",cards:[
+ {id:"cavalry",label:"騎兵線",intro:"剋弓兵・被槍兵剋",cards:[
   {name:"鄉勇騎手",weapon:"農馬、短刀、布衣",leader:"英雄共用",cond:"已編制",unlocked:true,imgKey:"cavalryImg",hp:32,atk:9,def:4,spd:14},
   {name:"輕騎兵",weapon:"戰馬、長刀、皮甲",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"cavalryImg",hp:40,atk:13,def:6,spd:16},
   {name:"騎兵",weapon:"長槍、長刀、輕鐵甲",leader:"英雄共用",cond:evolveLabel(3),unlocked:false,imgKey:"cavalryImg",hp:48,atk:17,def:9,spd:17},
   {name:"精銳騎兵",weapon:"鋼槍、鐵甲戰馬",leader:"英雄共用",cond:evolveLabel(4),unlocked:false,imgKey:"cavalryImg",hp:58,atk:22,def:13,spd:18},
   {name:"鐵血鐵騎",weapon:"重甲、騎槍、披甲戰馬",leader:"英雄共用",cond:evolveLabel(5),unlocked:false,imgKey:"cavalryImg",hp:70,atk:28,def:18,spd:19}]},
- {id:"medic",label:"醫療兵線",intro:"回血輔助：搭配英雄回血，階級越高回越多，可解毒、救重傷；攻擊弱，不剋任何兵種，被騎兵／弓兵攻擊更痛，需要保護；回血不受相剋影響。尚未編制。",cards:[
+ {id:"medic",label:"醫療兵線",intro:"回血・不剋兵種・被騎弓剋",cards:[
   {name:"救護民",weapon:"布條、草藥",leader:"英雄共用",cond:"未編制",unlocked:false,imgKey:"archerImg",hp:26,atk:3,def:4,spd:9,heal:6},
   {name:"醫護民兵",weapon:"藥袋",leader:"英雄共用",cond:evolveLabel(2),unlocked:false,imgKey:"archerImg",hp:32,atk:4,def:6,spd:10,heal:10},
   {name:"軍中醫護",weapon:"藥箱",leader:"英雄共用",cond:evolveLabel(3),unlocked:false,imgKey:"archerImg",hp:38,atk:5,def:8,spd:10,heal:15},
@@ -876,18 +876,17 @@ export default function App(){
     </div></>}
    {troopView==="codex"&&<>
     <h2>兵種圖鑑</h2>
-    <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label}</button>)}</div>
+    <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} role="tab" aria-selected={codexRoute===r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label.replace("兵線","兵").replace("醫療兵","醫療")}</button>)}</div>
     <p className="troopIntro">{(TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0]).intro}</p>
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];return <>
-     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);return <button key={c.name} className={"codexCard"+(i===codexSel?" codexSel":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} onClick={()=>setCodexSel(i)}>
-      <span className="troopCrop"><img className={c.unlocked&&!c.shadow?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.shadow?c.name+"影子":c.unlocked?c.name:"未開發兵種影子"}/></span>
-      <b>{c.name}</b><small>{TIER_LABEL[i]}{i===0?(c.unlocked?"・已編制":"・未編制"):ok?"・可進化":"・鎖定"}</small></button>})}</div>
+     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
+      <span className="troopCrop"><img className={c.unlocked&&!c.shadow?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked?c.name:"未開發兵種影子"}/></span>
+      <b>{c.unlocked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":"・可進化"}</small></button>})}</div>
      <div className="codexDetail">
-      <b>{card.name}</b>
-      <span>兵種線：{route.label}・兵種階級：{TIER_LABEL[selTier-1]}・帶領：{card.leader}</span>
-      <span>裝備：{card.weapon}</span>
-      <span>屬性：生命{card.hp}／攻擊{card.atk}／防禦{card.def}／速度{card.spd}{card.heal?`／回血${card.heal}`:""}</span>
-      <span>{selTier===1?card.cond:"進化："+card.cond+(troopSelectable(card,selTier,grain,gold)?"・可進化":"・鎖定")}</span>
+      <b>{card.unlocked?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
+      <span>生命{card.hp}・攻{card.atk}・防{card.def}・速{card.spd}{card.heal?`・回血${card.heal}`:""}</span>
+      <span>剋制：{route.intro}</span>
+      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopSelectable(card,selTier,grain,gold)?"・可進化":"・🔒鎖定")}</span>
      </div></>})()}
     <div className="troopBtns">
      {troopFrom==="tutorial"

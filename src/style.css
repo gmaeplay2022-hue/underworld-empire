@@ -1342,3 +1342,8 @@ body{caret-color:transparent}
 .heroStatGrid span{display:flex;flex-direction:column;align-items:center;background:rgba(255,233,184,.08);border:1px solid rgba(201,164,92,.5);border-radius:10px;padding:5px 2px}
 .heroStatGrid b{font-size:17px}
 @media(max-width:640px){.heroCodexLayout{grid-template-columns:92px 1fr;gap:8px}.heroCodexItem{flex-direction:column;gap:3px}.heroCodexItem span:last-child{align-items:center}.heroCodexBig{width:104px;height:104px;flex-basis:104px}.heroCodexTop{gap:9px}.heroStatGrid{grid-template-columns:repeat(4,1fr)}}
+/* 兵種圖鑑優化 2026-12-26：五線分頁五階方格、鎖定灰階、簡化文字 */
+.codexCard{aspect-ratio:1/1.15;justify-content:center}
+.codexCard.evolveLocked{filter:grayscale(.7);opacity:.75}
+.codexCard.evolveLocked.codexSel{filter:grayscale(.4);opacity:.9}
+.troopTabs button{flex:1}
