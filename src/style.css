@@ -1586,3 +1586,39 @@ body{caret-color:transparent}
  .allySide .cineUnit.cineSel::before{left:26px!important}
  .enemySide .cineUnit.cineSel::before{left:4px!important}
 }
+
+/* 立繪全部一致固定設計2026-12-27：全關卡敵我通用。主將人物實際高度一律=--mainH的98.9%、兵種人物實際高度一律=--troopH的92%、腳底同基準線；寬度依體型姿勢自然不同不拉伸。
+   以後新增角色固定照此：先量測立繪透明圖人物實際高度與腳底留白，算出--ms/--mfoot（主將）或--ts/--tfoot（兵種）加入下表，未量測不得直接上線；或製圖時人物高佔畫布98.9%（主將）/92%（兵種）且腳底貼畫布底，則倍率=1。其他不改 */
+.cineUnit img.mainBattleImg{height:calc(var(--mainH)*var(--ms,1))!important;width:calc(250px*var(--ms,1))!important;max-width:calc(250px*var(--ms,1))!important;bottom:calc(22px - var(--mainH)*var(--mfoot,0))!important}
+.cineUnit img.main-chen{--ms:1.011;--mfoot:.011}
+.cineUnit img.main-li{--ms:.989;--mfoot:0}
+.cineUnit img.main-teng{--ms:.995;--mfoot:.0022}
+.cineUnit img.wangBattleImg{--ms:.989;--mfoot:0}
+.cineUnit img.maBattleImg{--ms:1.002;--mfoot:.0065}
+.cineUnit img.luoshaBattleImg{--ms:.998;--mfoot:.0043}
+.cineUnit img.zhaodehaiBattleImg{--ms:.998;--mfoot:.0043}
+.cineUnit img.yamenBattleImg{--ms:.993;--mfoot:.0022}
+.cineUnit img.bukuaBattleImg{--ms:.993;--mfoot:.0022}
+.cineUnit img.jiaBattleImg{--ms:.989;--mfoot:0}
+.cineUnit img.countyGuardBattleImg{--ms:.989;--mfoot:0}
+.cineUnit img.banditBattleImg{--ms:1.076;--mfoot:.0269}
+.militiaOne img{transform:translateY(calc(var(--troopH)*var(--tfoot,0))) scale(var(--ts,1))!important;transform-origin:center bottom!important}
+.militiaOne img.troopImg-militiaImg{--ts:.999;--tfoot:.025}
+.militiaOne img.troopImg-archerImg{--ts:1.001;--tfoot:.025}
+.militiaOne img.troopImg-spearImg{--ts:1.001;--tfoot:.025}
+.militiaOne img.troopImg-cavalryImg{--ts:1.011;--tfoot:.0253}
+.militiaOne img.troopImg-xiangyongImg{--ts:1.054;--tfoot:.0263}
+.militiaOne img.troopImg-yiyongImg{--ts:1.001;--tfoot:.025}
+.militiaOne img.troopImg-tiebiImg{--ts:.999;--tfoot:.025}
+.militiaOne img.troopImg-tiexueImg{--ts:1.015;--tfoot:.0254}
+.militiaOne img.troopImg-xySpearImg{--ts:.926;--tfoot:.0019}
+.militiaOne img.troopImg-changqiangImg{--ts:.928;--tfoot:.0019}
+.militiaOne img.troopImg-pozhenImg{--ts:1.444;--tfoot:.0039}
+.militiaOne img.troopImg-pozhenweiImg{--ts:1.703;--tfoot:.0039}
+.militiaOne img.troopImg-banditImg{--ts:1.001;--tfoot:.025}
+.militiaOne img.troopImg-countyGuardImg{--ts:.948;--tfoot:0}
+.militiaOne img.troopImg-yamenBattleImg{--ts:1.122;--tfoot:.002}
+.militiaOne img.troopImg-bukuaBattleImg{--ts:1.122;--tfoot:.002}
+@media(max-width:760px){
+ .cineUnit img.mainBattleImg{width:calc(140px*var(--ms,1))!important;max-width:calc(140px*var(--ms,1))!important}
+}
