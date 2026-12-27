@@ -206,24 +206,24 @@ function counterMul(a:UnitType,d:UnitType){
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 // 四武將屬性（2026-12-25確認，設計總綱）：生命/攻擊/防禦/速度/統率/智力/魅力
 const GENERAL_STATS:Record<string,Stats>={
- chen:{hp:120,atk:18,def:10,spd:12,lead:70,int:65,charm:80,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"守村一刀（攻擊+8）",passive:"村民守護（生命低於50%防禦+3）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"主將型"},
- li:{hp:90,atk:22,def:7,spd:18,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"寒鋒齊射（攻擊+8）",passive:"百步穿楊（攻擊+3）",normal:"獵戶一箭",personality:"冷靜銳利",heroType:"輕騎型"},
- teng:{hp:110,atk:16,def:12,spd:14,lead:50,int:55,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍（右手）",active:"衝鋒（攻擊+8）",passive:"越戰越勇（生命低於50%攻擊+3）",normal:"木棍揮打",personality:"活潑熱血",heroType:"猛將型"},
- wang:{hp:100,atk:15,def:8,spd:10,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（攻擊+8）",passive:"貪生怕死（生命低於50%閃避+10%）",normal:"彎刀砍",personality:"貪婪膽小",heroType:"猛將型"},
+ chen:{hp:85,atk:70,def:60,spd:55,lead:80,int:65,charm:85,age:18,title:"員山村村民・字子浚",weapon:"柴刀",active:"守村一刀（攻擊+8）",passive:"村民守護（生命低於50%防禦+3）",normal:"揮刀斬",personality:"仁義沉穩",heroType:"主將型"},
+ li:{hp:65,atk:80,def:45,spd:85,lead:55,int:70,charm:60,age:18,title:"獵戶弓手・字子銳",weapon:"長弓（左手持弓）",active:"寒鋒齊射（攻擊+8）",passive:"百步穿楊（攻擊+3）",normal:"獵戶一箭",personality:"冷靜銳利",heroType:"輕騎型"},
+ teng:{hp:80,atk:75,def:60,spd:60,lead:50,int:50,charm:70,age:16,title:"陳翔弟弟・字子騰",weapon:"木棍（右手）",active:"衝鋒（攻擊+8）",passive:"越戰越勇（生命低於50%攻擊+3）",normal:"木棍揮打",personality:"活潑熱血",heroType:"猛將型"},
+ wang:{hp:70,atk:65,def:50,spd:50,lead:40,int:45,charm:30,age:35,title:"黑風寨小頭目",weapon:"長彎刀",active:"放火燒村（攻擊+8）",passive:"貪生怕死（生命低於50%閃避+10%）",normal:"彎刀砍",personality:"貪婪膽小",heroType:"猛將型"},
 };
 const HERO_ROUTES:Record<string,{type:string;routes:{name:string;active:string;passive:string;third:string;desc:string;bonus:Partial<Record<"hp"|"atk"|"def"|"spd"|"lead"|"int"|"charm",number>>;bonusLabel:string}[]}>={
  chen:{type:"主將型",routes:[
-  {name:"仁君路線",active:"振奮軍心",passive:"天下興亡，匹夫有責",third:"萬民歸心",desc:"普攻揮刀斬（無CD）；振奮軍心（CD3回合）全隊下次攻擊+10；天下興亡，匹夫有責被動生命低於50%攻擊、防禦+5；萬民歸心（CD5回合）全隊回復生命15、淨化解狀態",bonus:{hp:5,def:2,lead:5,charm:5},bonusLabel:"生命125、攻擊18、防禦12、速度12、統率75、智力65、魅力85"},
-  {name:"霸主路線",active:"威震四方",passive:"君威壓陣",third:"君王一刀",desc:"普攻揮刀斬（無CD）；威震四方（CD3回合）攻擊+12、50%恐懼攻-5；君威壓陣被動閃避+10%；君王一刀（CD5回合）攻擊+25",bonus:{atk:4,spd:3,int:-5,charm:-5},bonusLabel:"生命120、攻擊22、防禦10、速度15、統率70、智力60、魅力75"}]},
+  {name:"仁君路線",active:"振奮軍心",passive:"天下興亡，匹夫有責",third:"萬民歸心",desc:"普攻揮刀斬（無CD）；振奮軍心（CD3回合）全隊下次攻擊+10；天下興亡，匹夫有責被動生命低於50%攻擊、防禦+5；萬民歸心（CD5回合）全隊回復生命15、淨化解狀態",bonus:{hp:5,def:2,lead:5,charm:5},bonusLabel:"生命90、攻擊70、防禦62、速度55、統率85、智力65、魅力90"},
+  {name:"霸主路線",active:"威震四方",passive:"君威壓陣",third:"君王一刀",desc:"普攻揮刀斬（無CD）；威震四方（CD3回合）攻擊+12、50%恐懼攻-5；君威壓陣被動閃避+10%；君王一刀（CD5回合）攻擊+25",bonus:{atk:4,spd:3,int:-5,charm:-5},bonusLabel:"生命85、攻擊74、防禦60、速度58、統率80、智力60、魅力80"}]},
  teng:{type:"猛將型",routes:[
   {name:"虎將路線",active:"虎將衝鋒",passive:"虎威",third:"虎嘯破陣",desc:"普攻木棍揮打（無CD）；虎將衝鋒（CD3回合）攻擊+12；虎威被動攻擊+5；虎嘯破陣（CD5回合）攻擊+25",bonus:{atk:4,spd:3},bonusLabel:"攻擊+4、速度+3"},
-  {name:"狂戰路線",active:"狂棍亂舞",passive:"狂戰",third:"狂戰破天",desc:"普攻木棍揮打（無CD）；狂棍亂舞（CD3回合）攻擊+10；狂戰被動生命低於50%攻擊+8；狂戰破天（CD5回合）攻擊+28",bonus:{hp:15,def:4},bonusLabel:"生命+15、防禦+4"}]},
+  {name:"狂戰路線",active:"狂棍亂舞",passive:"狂戰",third:"狂戰破天",desc:"普攻木棍揮打（無CD）；狂棍亂舞（CD3回合）攻擊+10；狂戰被動生命低於50%攻擊+8；狂戰破天（CD5回合）攻擊+28",bonus:{hp:5,def:4},bonusLabel:"生命+5、防禦+4"}]},
  li:{type:"輕騎型",routes:[
   {name:"神射路線",active:"弓箭齊射",passive:"神射",third:"一箭封喉",desc:"普攻獵戶一箭（無CD）；弓箭齊射（CD3回合）攻擊+12；神射被動攻擊+5；一箭封喉（CD5回合）攻擊+25",bonus:{atk:4,spd:2},bonusLabel:"攻擊+4、速度+2"},
   {name:"疾風路線",active:"看破弱點",passive:"疾風",third:"天羅地網",desc:"普攻獵戶一箭（無CD）；看破弱點（CD3回合）攻擊+10；疾風被動閃避+10%；天羅地網（CD5回合）攻擊+22",bonus:{def:2,spd:2,int:10},bonusLabel:"防禦+2、速度+2、智力+10"}]},
 };
 const BASIC_ROUTES:Record<string,any>={chen:{name:"基本招式",active:"守村一刀",passive:"村民守護",third:"柴刀破敵",desc:"普攻揮刀斬（無CD）；守村一刀（CD3回合）攻擊+8；村民守護被動生命低於50%防禦+3；柴刀破敵（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性"},teng:{name:"基本招式",active:"衝鋒",passive:"越戰越勇",third:"破陣一棍",desc:"普攻木棍揮打（無CD）；衝鋒（CD3回合）攻擊+8；越戰越勇被動生命低於50%攻擊+3；破陣一棍（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性"},li:{name:"基本招式",active:"寒鋒齊射",passive:"百步穿楊",third:"一箭破敵",desc:"普攻獵戶一箭（無CD）；寒鋒齊射（CD3回合）攻擊+8；百步穿楊被動攻擊+3；一箭破敵（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性"}};
-const CHEN_BASIC={name:"基本招式",active:"守村一刀",passive:"村民守護",third:"柴刀破敵",desc:"普攻揮刀斬（無CD）；守村一刀（CD3回合）攻擊+8；村民守護被動生命低於50%防禦+3；柴刀破敵（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性：生命120、攻擊18、防禦10、速度12、統率70、智力65、魅力80"};
+const CHEN_BASIC={name:"基本招式",active:"守村一刀",passive:"村民守護",third:"柴刀破敵",desc:"普攻揮刀斬（無CD）；守村一刀（CD3回合）攻擊+8；村民守護被動生命低於50%防禦+3；柴刀破敵（CD5回合）攻擊+18",bonus:{},bonusLabel:"基本屬性：生命85、攻擊70、防禦60、速度55、統率80、智力65、魅力85"};
 const HERO_TYPE_NOTE="英雄類型戰鬥效果：主將型全隊攻擊+3、猛將型傷害+15%、軍師型技能傷害+6並使敵人下次攻擊-3、輕騎型傷害+10%且閃避+10%、守將型自身受傷-25%並使全隊受傷-10%、醫者型每新回合為生命最低隊友回復8。英雄路線與兵種階級是兩條不同路線，不混在一起。";
 // 出戰編制以英雄路線為主；未設定路線用基本兵種。兵種階級獨立進化，不與英雄路線混在一起。
 type RouteTroop={name:string;type:UnitType;line:string;tier:number;weapon:string;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg"|"xySpearImg"|"changqiangImg"|"pozhenImg"|"pozhenweiImg";shadow?:boolean;next:string};
@@ -251,26 +251,26 @@ const formationTroop=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked,tiers?
  const card=cards[idx];
  return card?{...base,name:card.name,weapon:card.weapon,imgKey:card.imgKey,tier:idx+1,shadow:!card.unlocked,next:idx<4?`下一階：${cards[idx+1].name}`:"已最高階"}:base;
 };
-const routeStats=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked):Stats=>{const base=GENERAL_STATS[id];if(locked&&!locked[id as keyof HeroRouteLocked])return base;const r=HERO_ROUTES[id]?.routes[routes[id as keyof HeroRoutes]===1?1:0];if(!base||!r)return base;const b=r.bonus;return{...base,active:r.active,passive:r.passive,hp:base.hp+(b.hp||0),atk:base.atk+(b.atk||0),def:base.def+(b.def||0),spd:base.spd+(b.spd||0),lead:base.lead+(b.lead||0),int:base.int+(b.int||0),charm:base.charm+(b.charm||0)}};
+const routeStats=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked):Stats=>{const base=GENERAL_STATS[id];if(locked&&!locked[id as keyof HeroRouteLocked])return base;const r=HERO_ROUTES[id]?.routes[routes[id as keyof HeroRoutes]===1?1:0];if(!base||!r)return base;const b=r.bonus;return{...base,active:r.active,passive:r.passive,hp:Math.min(100,base.hp+(b.hp||0)),atk:Math.min(100,base.atk+(b.atk||0)),def:Math.min(100,base.def+(b.def||0)),spd:Math.min(100,base.spd+(b.spd||0)),lead:Math.min(100,base.lead+(b.lead||0)),int:Math.min(100,base.int+(b.int||0)),charm:Math.min(100,base.charm+(b.charm||0))}};
 const ENEMY_STATS:Record<BattleCtx,Record<string,Stats>>={
  wang:{
-  b1:{hp:45,atk:12,def:6,spd:9,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"},
-  b2:{hp:45,atk:12,def:6,spd:8,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"}},
+  b1:{hp:50,atk:55,def:45,spd:45,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"},
+  b2:{hp:50,atk:55,def:45,spd:45,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短刀",active:"—",passive:"—",normal:"砍擊",personality:"欺軟怕硬",heroType:"猛將型"}},
  neighbor:{
-  chief:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"輕騎型"},
-  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
-  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"}},
+  chief:{hp:75,atk:65,def:55,spd:75,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"輕騎型"},
+  daoA:{hp:50,atk:55,def:45,spd:50,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  daoB:{hp:50,atk:55,def:45,spd:50,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"}},
  fort:{
-  chief:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"黑風刀",active:"黑風斬（攻擊+12）",passive:"寨主威壓（攻擊+5）",normal:"黑風刀",personality:"兇悍貪婪",heroType:"猛將型"},
-  daoA:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
-  daoB:{hp:70,atk:12,def:6,spd:11,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
-  ma:{hp:110,atk:17,def:9,spd:13,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"輕騎型"},
-  support:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"山河縣縣令",weapon:"官刀",active:"官威壓人（攻擊+10、敵攻-5）",passive:"縣令威嚴（防禦+5）",normal:"官刀",personality:"貪婪陰險",heroType:"主將型"}},
+  chief:{hp:95,atk:85,def:65,spd:55,lead:60,int:55,charm:40,title:"黑風寨寨主",weapon:"黑風刀",active:"黑風斬（攻擊+12）",passive:"寨主威壓（攻擊+5）",normal:"黑風刀",personality:"兇悍貪婪",heroType:"猛將型"},
+  daoA:{hp:50,atk:55,def:45,spd:50,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  daoB:{hp:50,atk:55,def:45,spd:50,lead:30,int:35,charm:20,title:"黑風寨盜賊",weapon:"短彎刀",active:"搶糧突襲（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"短彎刀砍",personality:"欺軟怕硬",heroType:"猛將型"},
+  ma:{hp:75,atk:65,def:55,spd:75,lead:45,int:50,charm:35,age:32,title:"黑風寨小頭目",weapon:"長槍",active:"黑風突襲（技能傷害+12）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%；被槍兵剋）",normal:"長槍衝鋒",personality:"陰狠貪糧",heroType:"輕騎型"},
+  support:{hp:85,atk:60,def:60,spd:45,lead:65,int:70,charm:40,title:"山河縣縣令",weapon:"官刀",active:"官威壓人（攻擊+10、敵攻-5）",passive:"縣令威嚴（防禦+5）",normal:"官刀",personality:"貪婪陰險",heroType:"主將型"}},
  county:{
-  chief:{hp:120,atk:16,def:10,spd:11,lead:65,int:70,charm:40,title:"縣令",weapon:"官刀",active:"官威壓人（攻擊+10、敵攻-5）",passive:"縣令威嚴（防禦+5）",normal:"官刀",personality:"貪婪陰險",heroType:"主將型"},
-  daoA:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙衙役",weapon:"水火棍",active:"圍捕（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"水火棍打",personality:"仗勢欺人",heroType:"猛將型"},
-  daoB:{hp:75,atk:14,def:8,spd:12,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"猛將型"},
-  support:{hp:140,atk:20,def:11,spd:12,lead:60,int:55,charm:30,title:"黑風寨寨主",weapon:"黑風刀",active:"黑風斬（攻擊+12）",passive:"寨主威壓（攻擊+5）",normal:"黑風刀",personality:"兇悍貪婪",heroType:"猛將型"}},
+  chief:{hp:85,atk:60,def:60,spd:45,lead:65,int:70,charm:40,title:"縣令",weapon:"官刀",active:"官威壓人（攻擊+10、敵攻-5）",passive:"縣令威嚴（防禦+5）",normal:"官刀",personality:"貪婪陰險",heroType:"主將型"},
+  daoA:{hp:55,atk:60,def:50,spd:55,lead:35,int:40,charm:25,title:"縣衙衙役",weapon:"水火棍",active:"圍捕（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"水火棍打",personality:"仗勢欺人",heroType:"猛將型"},
+  daoB:{hp:55,atk:60,def:50,spd:55,lead:35,int:40,charm:25,title:"縣衙捕快",weapon:"鐵尺",active:"鎖拿（技能傷害+8）",passive:"欺軟怕硬（攻擊弓兵／醫療兵傷害+20%）",normal:"鐵尺打",personality:"仗勢欺人",heroType:"猛將型"},
+  support:{hp:95,atk:85,def:65,spd:55,lead:60,int:55,charm:40,title:"黑風寨寨主",weapon:"黑風刀",active:"黑風斬（攻擊+12）",passive:"寨主威壓（攻擊+5）",normal:"黑風刀",personality:"兇悍貪婪",heroType:"猛將型"}},
 };
 const statsFor=(u:{id:string},ctx:BattleCtx,routes?:HeroRoutes,locked?:HeroRouteLocked):Stats=>(routes&&HERO_ROUTES[u.id]?routeStats(u.id,routes,locked):GENERAL_STATS[u.id])||ENEMY_STATS[ctx][u.id]||ENEMY_STATS.wang.b1;
 const enemyTroopLabel=(u:{id:string;name:string},ctx:BattleCtx)=>u.name==="趙德海"?"縣衙親兵":u.name==="衙役"?"衙役":u.name==="捕快"?"捕快":"黑風寨手下";
@@ -284,16 +284,16 @@ const troopAtkBonus=(id:string,g:{chen:number;li:number;teng:number})=>{
 function normalizeUnit(u:Unit,ctx:BattleCtx,g={chen:50,li:30,teng:35},routes:HeroRoutes={chen:0,li:0,teng:0},locked:HeroRouteLocked={chen:false,li:false,teng:false},tiers:HeroTroopTier={chen:1,li:1,teng:1}):Unit{
  const st=statsFor(u,ctx,routes,locked);const bonus=troopAtkBonus(u.id,g);
  const ratio=u.max>0?Math.min(1,Math.max(0,u.troop/u.max)):1;
- const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*ratio));
- return{...u,name:ctx==="neighbor"&&u.id==="chief"?"馬四":ctx==="fort"&&u.id==="chief"?"羅煞":ctx==="county"&&u.id==="chief"?"趙德海":ctx==="county"&&u.id==="daoA"?"衙役":ctx==="county"&&u.id==="daoB"?"捕快":ctx==="fort"&&u.id==="support"?"趙德海":ctx==="county"&&u.id==="support"?"羅煞":ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:formationTroop(u.id,routes,locked,tiers)?.type||(u.id==="chen"?"步兵":u.id==="li"?"弓兵":u.id==="teng"?"槍兵":u.id==="b2"?"弓兵":u.id==="chief"&&ctx==="neighbor"?"騎兵":u.id==="wang"||u.id==="chief"?"步兵":u.type),skillCd:Math.min(3,Math.max(0,Math.floor(Number.isFinite(u.skillCd)?u.skillCd!:0))),thirdCd:Math.min(5,Math.max(0,Math.floor(Number.isFinite(u.thirdCd)?u.thirdCd!:0))),status:Array.isArray(u.status)?u.status.filter(x=>x&&STATUS_INFO[x.kind as StatusKind]&&x.turns>0).slice(0,6):[],troop:hp,max:st.hp,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
+ const hp=u.troop<=0?0:Math.max(1,Math.round(st.hp*2*ratio));
+ return{...u,name:ctx==="neighbor"&&u.id==="chief"?"馬四":ctx==="fort"&&u.id==="chief"?"羅煞":ctx==="county"&&u.id==="chief"?"趙德海":ctx==="county"&&u.id==="daoA"?"衙役":ctx==="county"&&u.id==="daoB"?"捕快":ctx==="fort"&&u.id==="support"?"趙德海":ctx==="county"&&u.id==="support"?"羅煞":ctx==="wang"&&u.id==="b1"?"盜賊":ctx==="wang"&&u.id==="b2"?"盜賊弓手":u.name,type:formationTroop(u.id,routes,locked,tiers)?.type||(u.id==="chen"?"步兵":u.id==="li"?"弓兵":u.id==="teng"?"槍兵":u.id==="b2"?"弓兵":u.id==="chief"&&ctx==="neighbor"?"騎兵":u.id==="wang"||u.id==="chief"?"步兵":u.type),skillCd:Math.min(3,Math.max(0,Math.floor(Number.isFinite(u.skillCd)?u.skillCd!:0))),thirdCd:Math.min(5,Math.max(0,Math.floor(Number.isFinite(u.thirdCd)?u.thirdCd!:0))),status:Array.isArray(u.status)?u.status.filter(x=>x&&STATUS_INFO[x.kind as StatusKind]&&x.turns>0).slice(0,6):[],troop:hp,max:st.hp*2,atk:st.atk,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm};
 }
 // 任意攻擊任意敵人；主將倒下勝利。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合-1
 const skillCdOf=(u:Unit)=>Math.min(3,Math.max(0,Math.floor(u.skillCd||0)));
 const thirdCdOf=(u:Unit)=>Math.min(5,Math.max(0,Math.floor(u.thirdCd||0)));
-const skillBonus=(u:Unit)=>u.id==="chen"?10+Math.floor(Math.max(0,(u.int||50)-50)/15):8+Math.floor(Math.max(0,(u.int||50)-50)/20);
-const dodgeChance=(a:Unit,d:Unit)=>Math.min(15,Math.max(0,(((d.spd||0)-(hasStatus(d,"slow")?3:0))-((a.spd||0)-(hasStatus(a,"slow")?3:0)))*1.5));
+const skillBonus=(u:Unit)=>8+Math.floor((u.int||0)/20);
+const dodgeChance=(a:Unit,d:Unit)=>Math.min(15,Math.max(0,(((d.spd||0)-(hasStatus(d,"slow")?15:0))-((a.spd||0)-(hasStatus(a,"slow")?15:0)))/2));
 const troopCap=(lead:number)=>lead;
-const charmRecruitBonus=(charm:number)=>Math.floor(charm/40);
+const charmRecruitBonus=(charm:number)=>Math.floor(charm/20);
 const militiaCount=(u:Unit)=>u.troop<=0?0:u.troop/u.max>0.5?2:1;
 // 兵種五線五階段（2026-12-25確認）：英雄共用、慢慢進化；已編制一階顯示母圖，未開發黑色影子
 type TroopCard={name:string;weapon:string;leader:string;cond:string;unlocked:boolean;shadow?:boolean;imgKey:"militiaImg"|"archerImg"|"spearImg"|"cavalryImg"|"xiangyongImg"|"yiyongImg"|"tiebiImg"|"tiexueImg"|"xySpearImg"|"changqiangImg"|"pozhenImg"|"pozhenweiImg";hp:number;atk:number;def:number;spd:number;heal?:number};
@@ -433,7 +433,7 @@ export default function App(){
  function makeUnits(ctx:BattleCtx,g=generals,stage=fortStage):Unit[]{
   const mk=(id:string,name:string,side:"ally"|"enemy",type:UnitType,x:number,y:number,img:string|undefined,leader=false):Unit=>{
    const st=statsFor({id},ctx,heroRoutes,heroRouteLocked);const bonus=side==="ally"?troopAtkBonus(id,g):0;
-   return{id,name,side,type,troop:st.hp,max:st.hp,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk+bonus,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,skillCd:0,thirdCd:0};
+   return{id,name,side,type,troop:st.hp*2,max:st.hp*2,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,skillCd:0,thirdCd:0};
   };
   const ally:Unit[]=[
    mk("chen","陳翔","ally",formationTroop("chen",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"步兵",1,2,imgs?.heroBattleImg||heroImg,true),
@@ -509,7 +509,8 @@ export default function App(){
   const defBonus=(d.id==="chen"&&d.troop<d.max/2?(!heroRouteLocked.chen?3:heroRoutes.chen===0?5:0):0)+(d.name==="趙德海"?5:0);if(defBonus)passiveLabel+=d.name==="趙德海"?"，縣令威嚴防禦+5":heroRouteLocked.chen?"，天下興亡防禦+5":"，村民守護防禦+3";
   const typeMul=(aType==="猛將型"?1.15:1)*(aType==="輕騎型"?1.1:1);
   const fearPen=hasStatus(a,"fear")?5:0;if(fearPen)passiveLabel+="，恐懼攻擊-5";const breakPen=hasStatus(d,"break")?5:0;if(breakPen)passiveLabel+="，破甲防禦-5";const shieldBonus=hasStatus(d,"shield")?3:0;if(shieldBonus)passiveLabel+="，護盾防禦+3";
-  let dmg=dodged?0:Math.max(1,Math.round((a.atk-fearPen+bonus+passiveBonus+mainAura+strategistBonus+a.buff-Math.floor(Math.max(0,(d.def||0)+defBonus+shieldBonus-breakPen)/2))*c.mul*passiveMul*typeMul));
+  const intBonus=skill?Math.floor((a.int||0)/20):0;if(intBonus)passiveLabel+=`，智力技能+${intBonus}`;
+  let dmg=dodged?0:Math.max(1,Math.round((a.atk/4+(a.atkBonus||0)-fearPen+bonus+intBonus+passiveBonus+mainAura+strategistBonus+a.buff-((d.def||0)/10+defBonus+shieldBonus-breakPen))*c.mul*passiveMul*typeMul));
   if(dmg>0&&dType==="守將型"){dmg=Math.max(1,Math.ceil(dmg*0.75));passiveLabel+="，守將減傷-25%"}
   else if(dmg>0&&list.some(u=>u.side===d.side&&u.id!==d.id&&u.troop>0&&typeOf(u)==="守將型")){dmg=Math.max(1,Math.ceil(dmg*0.9));passiveLabel+="，守將護隊減傷-10%"}
   const nextMark=(mark||0)-(strategistBonus?3:0);
@@ -712,13 +713,13 @@ export default function App(){
   setGenerals(s.generals);setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setHeroTroopTier(loadedTiers);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
   let loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes,loadedLocked,loadedTiers));
   if(s.battleCtx==="neighbor"&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)){
-   const mkDao=(id:string,name:string,y:number):Unit=>{const st=ENEMY_STATS.neighbor[id];return{id,name,side:"enemy",type:"步兵",troop:st.hp,max:st.hp,x:7,y,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:im.banditImg,acted:false,moved:false,buff:0,leader:false,skillCd:0,thirdCd:0}};
+   const mkDao=(id:string,name:string,y:number):Unit=>{const st=ENEMY_STATS.neighbor[id];return{id,name,side:"enemy",type:"步兵",troop:st.hp*2,max:st.hp*2,x:7,y,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:im.banditImg,acted:false,moved:false,buff:0,leader:false,skillCd:0,thirdCd:0}};
    if(!loadedUnits.some(u=>u.id==="daoA"))loadedUnits=[...loadedUnits.slice(0,3),mkDao("daoA","黑風寨盜賊甲",0),...loadedUnits.slice(3)];
    if(!loadedUnits.some(u=>u.id==="daoB"))loadedUnits=[...loadedUnits,mkDao("daoB","黑風寨盜賊乙",4)];
   }
   if(((s.battleCtx==="fort"&&(s.fortStage||3)===3)||s.battleCtx==="county")&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)&&!loadedUnits.some(u=>u.id==="support")){
    const other=s.battleCtx==="fort"?"county":"fort";
-   if(s.owned.includes(other)){const st=ENEMY_STATS[s.battleCtx].support;const sup:Unit={id:"support",name:s.battleCtx==="fort"?"趙德海":"羅煞",side:"enemy",type:"步兵",troop:st.hp,max:st.hp,x:7,y:3,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:s.battleCtx==="county"?im.luoshaBattleImg:im.zhaodehaiBattleImg,acted:false,moved:false,buff:0,leader:false,skillCd:0,thirdCd:0};const idx=loadedUnits.findIndex(u=>u.id==="daoB");loadedUnits=idx>=0?[...loadedUnits.slice(0,idx),sup,...loadedUnits.slice(idx)]:[...loadedUnits,sup]}
+   if(s.owned.includes(other)){const st=ENEMY_STATS[s.battleCtx].support;const sup:Unit={id:"support",name:s.battleCtx==="fort"?"趙德海":"羅煞",side:"enemy",type:"步兵",troop:st.hp*2,max:st.hp*2,x:7,y:3,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:s.battleCtx==="county"?im.luoshaBattleImg:im.zhaodehaiBattleImg,acted:false,moved:false,buff:0,leader:false,skillCd:0,thirdCd:0};const idx=loadedUnits.findIndex(u=>u.id==="daoB");loadedUnits=idx>=0?[...loadedUnits.slice(0,idx),sup,...loadedUnits.slice(idx)]:[...loadedUnits,sup]}
   }
   preBattle.current={...s.generals};
   setUnits(loadedUnits);setBattleCtx(s.battleCtx);setFortStage(s.fortStage||(s.battleCtx==="fort"?3:1));setTurn(s.turn);setDay(s.day||1);setTaxUsed(!!s.taxUsed);
@@ -789,7 +790,7 @@ export default function App(){
    <div className="attrHead"><b>{attrUnit.name}</b></div>
    <div className="attrGrid">
     <span>生命<b>{attrUnit.troop} / {attrStats.hp}</b></span>
-    <span>攻擊<b>{attrUnit.atk}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
+    <span>攻擊<b>{attrUnit.atk+(attrUnit.atkBonus||0)}{(attrUnit.atkBonus||0)>0?`（基礎${attrStats.atk}+民兵${attrUnit.atkBonus}）`:""}</b></span>
     <span>防禦<b>{attrUnit.def??attrStats.def}</b></span>
     <span>速度<b>{attrUnit.spd??attrStats.spd}</b></span>
     <span>統率<b>{attrUnit.lead??attrStats.lead}</b></span>
@@ -798,7 +799,7 @@ export default function App(){
     <span>技能CD<b>{attrUnit.side==="ally"?`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}・第三招${thirdCdOf(attrUnit)>0?"剩餘"+thirdCdOf(attrUnit)+"回合":"可用"}`:`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}・第三招${thirdCdOf(attrUnit)>0?"剩餘"+thirdCdOf(attrUnit)+"回合":"可用"}`}</b></span>
    </div>
    {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=routeOf(attrUnit.id)!;return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.line}{TIER_LABEL[(formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.tier||1)-1]}）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}（CD3回合）<br/>被動：{r.passive}<br/>{r.third}（CD5回合）<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}（無CD）<br/>主動：{attrStats.active}（CD3回合）<br/>被動：{attrStats.passive}{attrUnit.name==="王三"?<><br/>火燒連營（CD5回合）攻擊+18</>:attrUnit.name==="馬四"?<><br/>黑風騎襲（CD5回合）攻擊+22</>:attrUnit.name==="羅煞"?<><br/>黑風滅門（CD5回合）攻擊+25</>:attrUnit.name==="趙德海"?<><br/>滅口令（CD5回合）攻擊+22</>:""}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{enemyTroopLabel(attrUnit,battleCtx)}</>:""}</p>}
-   <p className="attrNote">屬性作用：攻擊造成傷害、防禦減傷、速度提高閃避、統率決定帶兵上限、智力強化技能、魅力提高招募與投靠。英雄類型：主將全隊攻擊+3、猛將傷害+15%、軍師技能+6敵攻-3、輕騎傷害+10%閃避+10%、守將減傷護隊、醫者每回合回血8。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合冷卻-1，冷卻到0即可使用。</p>
+   <p className="attrNote">屬性0~100：血量＝生命×2、傷害＝攻擊÷4＋技能＋智力÷20－防禦÷10、閃避＝速度差÷2%、統率決定帶兵上限、魅力÷20提高招募。英雄類型：主將全隊攻擊+3、猛將傷害+15%、軍師技能+6敵攻-3、輕騎傷害+10%閃避+10%、守將減傷護隊、醫者每回合回血8。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合冷卻-1，冷卻到0即可使用。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
 
