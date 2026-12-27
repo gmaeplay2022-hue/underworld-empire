@@ -1083,7 +1083,7 @@ export default function App(){
        </button>)}
       </div>
      </div>
-     {phase==="lost"&&<div className="defeatDeclare" role="status" aria-label={"敗北宣言："+defeatLine}><b>敗北</b><p>{defeatLine}</p></div>}
+     {phase==="lost"&&<div className="defeatGroup"><div className="defeatDeclare" role="status" aria-label={"敗北宣言："+defeatLine}><b>敗北</b><p>{defeatLine}</p></div><div className="overBox"><button onClick={retry}>再戰一回</button><button onClick={retreatToMap}>撤回天下地圖</button></div></div>}
      <div className="battleBottom">
       <div className="charPanel allyPanel singlePanel panelSel" aria-label="我方角色面板">
        {panelAlly&&<div className="singlePanelInner">
@@ -1108,7 +1108,7 @@ export default function App(){
           <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":" skillCd")} disabled={!sel||busy||crisis||!thirdReady(sel)||hasStatus(sel,"paralyze")||hasStatus(sel,"seal")} onClick={useThird}>{sel?<><b>{routeOf(sel.id)?.third}</b>{thirdCdOf(sel)>0?<span className="skillCdNum">{thirdCdOf(sel)}</span>:<small>{skillEffect(sel,"third")}</small>}</>:"—"}</button>
           <button className="skillBtn" disabled={!sel||busy||crisis} onClick={waitUnit}><b>待機</b><small>本回合休息</small></button>
          </div>
-        :<div className="overBox"><button onClick={retry}>再戰一回</button><button onClick={retreatToMap}>撤回天下地圖</button></div>}
+        :null}
       </div>
       <div className="charPanel enemyPanel singlePanel panelSel" aria-label="敵方角色面板">
        {panelEnemy&&<div className="singlePanelInner">

@@ -1390,3 +1390,10 @@ body{caret-color:transparent}
 .srpgShade .battleCenter .overBox{gap:12px;padding:14px 18px}
 .srpgShade .battleCenter .overBox button{font-size:19px;font-weight:900;padding:12px 22px}
 @media(max-width:760px){.defeatDeclare{top:40%;padding:12px 20px}.defeatDeclare b{font-size:38px}.defeatDeclare p{font-size:17px}.srpgShade .battleCenter .overBox button{font-size:16px;padding:11px 16px}}
+
+/* 敗北間距2026-12-27：宣言與視窗緊貼16px不重疊、整組置中 */
+.defeatGroup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:16px;width:max-content;max-width:94vw}
+.defeatGroup .defeatDeclare{position:static;transform:none}
+.srpgShade .defeatGroup .overBox{position:static;transform:none;bottom:auto;gap:12px;padding:14px 18px}
+.srpgShade .defeatGroup .overBox button{font-size:19px;font-weight:900;padding:12px 22px}
+@media(max-width:760px){.defeatGroup .defeatDeclare{padding:12px 20px}.srpgShade .defeatGroup .overBox button{font-size:16px;padding:11px 16px}}
