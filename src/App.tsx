@@ -33,6 +33,7 @@ const nodes=[
  {id:"city",name:"山河城",icon:"wall",x:84,y:50,desc:"太守賈萬金・太守府",income:"糧+40 金+40",enemy:"三連戰：府衛衙役捕快／守衛羅煞趙德海／賈萬金羅煞趙德海",reward:"糧+80・金+100・暫管山河城",info:"第一章節最後關卡。黑風寨與山河縣兩條路線都打敗後，羅煞趙德海逃入山河城投靠太守賈萬金，誣告陳翔造反。太守派府衛圍員山村，陳翔被迫起義：第一戰員山村外、第二戰山河城城門、第三戰太守府。勝利暫管山河城，仍是員山村村長。太守立繪製作中，先以剪影佔位。"},
  {id:"county",name:"山河縣",icon:"wall",x:55,y:70,desc:"縣令趙德海・官匪勾結",income:"糧+20 金+20",enemy:"趙德海＋衙役＋捕快",reward:"糧+40・金+60・開倉放糧",info:"縣令趙德海坐鎮，與黑風寨勾結。出征先進抓人與縣衙對峙劇情，決戰趙德海與衙役捕快；若先打黑風寨，羅煞逃來山河縣支援，變成四敵。勝利開倉放糧，糧食+40、金錢+60，陳翔身份不變，仍是員山村村長。與黑風寨分開兩條路線可選擇。"},
 ];
+const DEFEAT_LINES=["義軍暫退，回去吃飽再來！","這次沒帶夠糧，下次加倍！","地板好涼，先躺為敬。"];
 const WORLD_LINES=["大曜王朝，立國三百年。", "開國先祖馬上得天下，百姓安居，萬邦來朝。", "三百年後，江山搖搖欲墜。", "末代皇帝昏庸無道，沉迷酒色，不理朝政。", "宦官專權，忠臣被殺，朝堂只剩阿諛奉承之徒。", "賦稅一年比一年沉重，百姓賣兒賣女，餓殍遍野。", "旱災三年，赤地千里，井水乾涸，田地龜裂。", "蝗蟲過境，遮天蔽日，寸草不生。", "朝廷不管百姓死活，縣令搜刮民脂民膏，肥了自己，苦了百姓。", "地方豪強擁兵自重，互相攻伐，戰火連年。", "盜賊四起，流民成群，易子而食，人間煉獄。", "天下大亂，民不聊生。", "亂世之中，誰能救百姓於水火？", "誰，又能結束這場亂世——", "故事，就從這一夜開始。"];
 const WORLD_LINE_MS=2500;const WORLD_MS=(WORLD_LINES.length-1)*WORLD_LINE_MS+5000; // 每行2.5秒,最後一行停留4秒+漸暗1秒,全部跑完約40秒才進劇情
 const introTalk=(im:GameImgs)=>[
@@ -436,6 +437,7 @@ export default function App(){
  const [formationTab,setFormationTab]=useState<"deploy"|"troop">("deploy");
  const [mapSel,setMapSel]=useState<string|null>(null);
  const [busy,setBusy]=useState(false);
+ const [defeatLine,setDefeatLine]=useState(DEFEAT_LINES[0]);
  const [msg,setMsg]=useState("旱災三年，糧倉是全村活命糧。點地面移動，前往村口。");
  const [slots,setSlots]=useState<Slot[]>(readSlots);
  const [saveMenu,setSaveMenu]=useState(false);
@@ -603,11 +605,12 @@ export default function App(){
   }
   setSelected(null);setPendingSkill(false);setBusy(false);
  }
+ const loseBattle=(extra="")=>{const line=DEFEAT_LINES[Math.floor(Math.random()*DEFEAT_LINES.length)];setDefeatLine(line);playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg(`敗北：${line}${extra}`);setBusy(false)};
  // 我方回合任意順序：3武將各行動一次，全員行動完才敵方依序反擊（不分速度先後）
  async function advanceBattle(next:Unit[],ctx:BattleCtx=battleCtx,turnNo:number=turn,guardActive:boolean=guard,crisisAlready:boolean=crisisDone){
   const foesLeft=next.filter(u=>u.side==="enemy"&&u.troop>0);
   if(next.some(u=>u.side==="enemy")&&foesLeft.length===0){setBusy(true);setTimeout(()=>finishBattle(next,ctx),700);return}
-  if(!next.some(u=>u.side==="ally"&&u.troop>0)){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：我方全員倒下了，可重打。");setBusy(false);return}
+  if(!next.some(u=>u.side==="ally"&&u.troop>0)){loseBattle();return}
   const stunnedAlly=next.find(u=>u.side==="ally"&&u.troop>0&&!u.acted&&hasStatus(u,"stun"));
   if(stunnedAlly){const skipped=next.map(u=>u.id===stunnedAlly.id?{...tickStatus(u),acted:true}:u);setUnits(skipped);setMsg(`${stunnedAlly.name}💫眩暈，跳過行動。`);setBusy(true);await sleep(700);await advanceBattle(skipped,ctx,turnNo,guardActive,crisisAlready);return}
   const pending=pendingAlly(next);
@@ -643,7 +646,7 @@ export default function App(){
    setMsg(r.dodged?`${r.dName}速度閃避，避開${r.aName}的${foeSkill?foeSkillName:"反擊"}！`:foeSkill?`${foeSkillName}！${r.aName}${statsFor(actor,ctx).normal}${r.dName}，造成${r.dmg}傷害（技能+${foeBonus}，${r.label}）${guardActive?"（結陣減傷）":""}`:`${r.aName}反擊${r.dName}，造成${r.dmg}傷害（${r.label}）${guardActive?"（結陣減傷）":""}`);
    await sleep(800);setAnim(null);
   }
-  if(!cur.some(u=>u.side==="ally"&&u.troop>0)){playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：我方全員倒下了，可重打。");setBusy(false);return}
+  if(!cur.some(u=>u.side==="ally"&&u.troop>0)){loseBattle();return}
   let medicNote="";
   const healed=cur.map(u=>({...u}));
   for(const medic of healed.filter(u=>u.troop>0&&statsFor(u,ctx,heroRoutes,heroRouteLocked).heroType==="醫者型")){
@@ -651,7 +654,7 @@ export default function App(){
    if(allies.length){const t=allies[0];const amt=Math.min(8,t.max-t.troop);t.troop+=amt;medicNote+=` ${medic.name}醫者回血，${t.name}回復${amt}。`;}
   }
   let burnNote="";for(const bu of healed.filter(u=>u.side==="ally"&&u.troop>0&&hasStatus(u,"burn"))){bu.troop=Math.max(0,bu.troop-6);burnNote+=` ${bu.name}🔥燃燒扣血6。`}
-  if(!healed.some(u=>u.side==="ally"&&u.troop>0)){setUnits(healed);playSfx("defeat");setPhase("lost");setAttrUnitId(null);setMsg("敗北：我方全員倒下了，可重打。"+burnNote);setBusy(false);return}
+  if(!healed.some(u=>u.side==="ally"&&u.troop>0)){setUnits(healed);loseBattle(burnNote);return}
   const reset=healed.map(u=>({...u,acted:false,moved:false,skillCd:Math.max(0,skillCdOf(u)-1),thirdCd:Math.max(0,thirdCdOf(u)-1)}));
   const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null);setBusy(false);
   setMsg(`第${nt}回合，我方行動中，任意順序行動。點場上武將切換面板，任意攻擊敵人。${medicNote}${burnNote}`);
@@ -720,6 +723,7 @@ export default function App(){
   await advanceBattle(next);
  };
  const retry=()=>{setGenerals(preBattle.current);startBattle(battleCtx,preBattle.current,battleCtx==="city"?cityStage:fortStage)};
+ const retreatToMap=()=>{setGenerals(preBattle.current);setUnits([]);setSelected(null);setTargetId(null);setAttrUnitId(null);setBusy(false);setMapSel(null);setPhase("map");setMsg(!defeatedWang?"撤回天下地圖，整軍再戰。點員山村可再出征守村。":"撤回天下地圖，整軍再戰。")};
 
  // SLG map actions
  const recruit=()=>{
@@ -739,6 +743,8 @@ export default function App(){
  };
  const selectNode=(id:string)=>setMapSel(id);
  const expedition=(id:string)=>{
+  if(id==="yuanshan"&&!defeatedWang){setMapSel(null);startBattle("wang");return}
+  if(id==="neighbor"&&!defeatedWang){setMsg("路線鎖定：先守員山村，打敗王三後才能救青河村。");return}
   if(owned.includes(id)){setMsg("此地已佔領。");return}
   if(grain<30){setMsg("出征需要糧食30，糧食不足。先徵收糧稅或招募前保留兵糧。");return}
   if((id==="fort"||id==="county")&&!owned.includes("neighbor")){setMsg("路線鎖定：青河村必打第一關不能跳，先救青河村；之後黑風寨與山河縣分開兩條路線可選擇。");return}
@@ -764,7 +770,7 @@ export default function App(){
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=talkLinesFor(loadedKind,im,s.owned);
-  setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
+  setDefeatLine(DEFEAT_LINES.find(l=>(s.msg||"").includes(l))||DEFEAT_LINES[0]);setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   const loadedRoutes:HeroRoutes={chen:s.heroRoutes?.chen===1?1:0,li:s.heroRoutes?.li===1?1:0,teng:s.heroRoutes?.teng===1?1:0};
   const loadedLocked:HeroRouteLocked=s.heroRouteLocked?{chen:!!s.heroRouteLocked.chen,li:!!s.heroRouteLocked.li,teng:!!s.heroRouteLocked.teng}:{chen:loadedRoutes.chen===1,li:loadedRoutes.li===1,teng:loadedRoutes.teng===1};
   const loadedTiers:HeroTroopTier={chen:formationTroop("chen",loadedRoutes,loadedLocked,{chen:s.heroTroopTier?.chen||1,li:1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,li:formationTroop("li",loadedRoutes,loadedLocked,{chen:1,li:s.heroTroopTier?.li||1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,teng:formationTroop("teng",loadedRoutes,loadedLocked,{chen:1,li:1,teng:s.heroTroopTier?.teng||1},{grain:s.grain,gold:s.gold})?.tier||1};
@@ -1077,6 +1083,7 @@ export default function App(){
        </button>)}
       </div>
      </div>
+     {phase==="lost"&&<div className="defeatDeclare" role="status" aria-label={"敗北宣言："+defeatLine}><b>敗北</b><p>{defeatLine}</p></div>}
      <div className="battleBottom">
       <div className="charPanel allyPanel singlePanel panelSel" aria-label="我方角色面板">
        {panelAlly&&<div className="singlePanelInner">
@@ -1093,7 +1100,7 @@ export default function App(){
        </div>}
       </div>
       <div className="battleCenter">
-       <p className="battleMsg">{msg}</p>
+       {phase==="srpg"&&<p className="battleMsg">{msg}</p>}
        {phase==="srpg"
         ?<div className="acts battleActs">
           <button className="skillBtn skillReady" disabled={!sel||busy||crisis} onClick={mainAttack}><b>{sel?GENERAL_STATS[sel.id]?.normal||"攻擊":"攻擊"}</b><small>攻擊傷害</small></button>
@@ -1101,9 +1108,7 @@ export default function App(){
           <button className={"skillBtn"+(sel&&thirdReady(sel)?" skillReady":" skillCd")} disabled={!sel||busy||crisis||!thirdReady(sel)||hasStatus(sel,"paralyze")||hasStatus(sel,"seal")} onClick={useThird}>{sel?<><b>{routeOf(sel.id)?.third}</b>{thirdCdOf(sel)>0?<span className="skillCdNum">{thirdCdOf(sel)}</span>:<small>{skillEffect(sel,"third")}</small>}</>:"—"}</button>
           <button className="skillBtn" disabled={!sel||busy||crisis} onClick={waitUnit}><b>待機</b><small>本回合休息</small></button>
          </div>
-        :<div className="overBox">敗北<button onClick={retry}>重打</button>
-          <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
-          <button onClick={askNewGame}>重新開始</button></div>}
+        :<div className="overBox"><button onClick={retry}>再戰一回</button><button onClick={retreatToMap}>撤回天下地圖</button></div>}
       </div>
       <div className="charPanel enemyPanel singlePanel panelSel" aria-label="敵方角色面板">
        {panelEnemy&&<div className="singlePanelInner">
@@ -1135,9 +1140,9 @@ export default function App(){
        })}
       </svg>
       {nodes.map(n=>{
-       const isOwned=owned.includes(n.id);
-       const routeLocked=!isOwned&&(((n.id==="fort"||n.id==="county")&&!owned.includes("neighbor"))||(n.id==="city"&&!(owned.includes("fort")&&owned.includes("county"))));
-       const state=isOwned?"已佔領":routeLocked?(n.id==="city"?"路線未出現，先打敗黑風寨與山河縣":"路線鎖定，先救青河村"):"敵方佔領，可出征";
+       const isOwned=owned.includes(n.id)&&!(n.id==="yuanshan"&&!defeatedWang);
+       const routeLocked=!isOwned&&((n.id==="neighbor"&&!defeatedWang)||((n.id==="fort"||n.id==="county")&&!owned.includes("neighbor"))||(n.id==="city"&&!(owned.includes("fort")&&owned.includes("county"))));
+       const state=isOwned?"已佔領":routeLocked?(n.id==="city"?"路線未出現，先打敗黑風寨與山河縣":n.id==="neighbor"?"路線鎖定，先守員山村":"路線鎖定，先救青河村"):"敵方佔領，可出征";
        const sceneImg=n.id==="yuanshan"?storyBgImg:n.id==="neighbor"?qingheBgImg:n.id==="fort"?fortBgImg:countyBgImg;
        return <button key={n.id} className={"mapNode mapCard"+(isOwned?" owned":"")+(routeLocked?" locked":"")+(mapSel===n.id?" nodeSel":"")}
         style={{left:n.x+"%",top:n.y+"%"}} onClick={()=>selectNode(n.id)} aria-pressed={mapSel===n.id} aria-label={n.name+"，"+state}>
@@ -1146,12 +1151,12 @@ export default function App(){
       })}
      </div>
      {(()=>{const n=nodes.find(v=>v.id===mapSel);if(!n)return null;
-      const isOwned=owned.includes(n.id);
-      const routeLocked=!isOwned&&(((n.id==="fort"||n.id==="county")&&!owned.includes("neighbor"))||(n.id==="city"&&!(owned.includes("fort")&&owned.includes("county"))));
+      const isOwned=owned.includes(n.id)&&!(n.id==="yuanshan"&&!defeatedWang);
+      const routeLocked=!isOwned&&((n.id==="neighbor"&&!defeatedWang)||((n.id==="fort"||n.id==="county")&&!owned.includes("neighbor"))||(n.id==="city"&&!(owned.includes("fort")&&owned.includes("county"))));
       return <aside className="mapInfo" aria-label={n.name+"資訊"}>
        <button className="mapInfoClose" onClick={()=>setMapSel(null)} aria-label="關閉資訊">×</button>
-       <b>{n.name}</b><span className="mapInfoState">{isOwned?"我方已佔領":routeLocked?(n.id==="city"?"路線未出現・先打敗黑風寨與山河縣":"路線鎖定・先救青河村"):"敵方佔領・可出征"}</span>
-       <p>{routeLocked?(n.id==="city"?"路線：員山村→青河村→黑風寨／山河縣兩條路線，兩條都打敗後出現山河城路線。太守賈萬金住山河城太守府，立繪製作中先以剪影佔位。":"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。"):n.info}</p><small>敵人：{n.enemy}</small><small>獎勵：{n.reward}</small><small>{n.desc}・收入 {n.income}</small>
+       <b>{n.name}</b><span className="mapInfoState">{isOwned?"我方已佔領":routeLocked?(n.id==="city"?"路線未出現・先打敗黑風寨與山河縣":n.id==="neighbor"?"路線鎖定・先守員山村":"路線鎖定・先救青河村"):"敵方佔領・可出征"}</span>
+       <p>{routeLocked?(n.id==="neighbor"?"路線鎖定：先守員山村，打敗王三後才能救青河村。":n.id==="city"?"路線：員山村→青河村→黑風寨／山河縣兩條路線，兩條都打敗後出現山河城路線。太守賈萬金住山河城太守府，立繪製作中先以剪影佔位。":"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。"):n.info}</p><small>敵人：{n.enemy}</small><small>獎勵：{n.reward}</small><small>{n.desc}・收入 {n.income}</small>
        {!isOwned&&!routeLocked&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
       </aside>})()}
      <p className="mapMsg">{msg}</p>
