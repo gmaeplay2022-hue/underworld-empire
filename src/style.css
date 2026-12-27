@@ -1079,7 +1079,7 @@ body{caret-color:transparent}
 @media(max-width:760px){.battleActs .skillBtn{min-height:48px}.battleActs .skillBtn b{font-size:13px}.battleActs .skillBtn small{font-size:9px}.battleActs .skillCdNum{font-size:18px}}
 
 /* 羅煞趙德海戰鬥立繪母圖已朝左，取消敵方統一鏡像（2026-12-26） */
-.cineUnit img.mainBattleImg.luoshaBattleImg,.cineUnit img.mainBattleImg.zhaodehaiBattleImg,.cineUnit img.mainBattleImg.yamenBattleImg,.cineUnit img.mainBattleImg.bukuaBattleImg{transform:none!important}
+.cineUnit img.mainBattleImg.luoshaBattleImg,.cineUnit img.mainBattleImg.zhaodehaiBattleImg,.cineUnit img.mainBattleImg.yamenBattleImg,.cineUnit img.mainBattleImg.bukuaBattleImg,.cineUnit img.mainBattleImg.jiaBattleImg{transform:none!important}
 
 /* 戰鬥站位直列等距（2026-12-26確認）：不要斜角，雙方各同排直列，上下間距分明等距，主將+兵種成一組 */
 .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:18%}
