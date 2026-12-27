@@ -1622,3 +1622,34 @@ body{caret-color:transparent}
 @media(max-width:760px){
  .cineUnit img.mainBattleImg{width:calc(140px*var(--ms,1))!important;max-width:calc(140px*var(--ms,1))!important}
 }
+
+/* 雙方上下左右一致2026-12-27：立繪尺寸已全部一致後，全部兵種+英雄雙方對應固定。前排上中下/後排後上後中後下同高直列（取消斜角錯位），我方左距=敵方右距完全鏡像；整組內英雄置中、兩小兵前方斜排偏移鏡像、血條置中、光圈鏡像，全關卡通用，其他不改 */
+.cineUnit.slot0,.cineUnit.slot3{top:0!important}
+.cineUnit.slot1,.cineUnit.slot4{top:35%!important}
+.cineUnit.slot2,.cineUnit.slot5{top:70%!important}
+.allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:24%!important;right:auto!important}
+.enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:24%!important;left:auto!important}
+.allySide .cineUnit.slot3,.allySide .cineUnit.slot4,.allySide .cineUnit.slot5{left:8%!important;right:auto!important}
+.enemySide .cineUnit.slot3,.enemySide .cineUnit.slot4,.enemySide .cineUnit.slot5{right:8%!important;left:auto!important}
+.allySide .cineUnit .militiaStrip{left:calc(50% + 36px)!important;right:auto!important;bottom:22px!important}
+.enemySide .cineUnit .militiaStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip,.enemySide .cineUnit.banditUnit .daoTroopStrip,.enemySide .cineUnit.oldEnemy .enemyTroopStrip{right:calc(50% + 36px)!important;left:auto!important;bottom:22px!important}
+.allySide .militiaOne:first-child{transform:translateY(-14px)!important;margin-left:0!important}
+.allySide .militiaOne:nth-child(2){transform:translateY(2px)!important;margin-left:-22px!important}
+.enemySide .militiaOne:first-child{transform:translateY(2px)!important;margin-left:0!important}
+.enemySide .militiaOne:nth-child(2){transform:translateY(-14px)!important;margin-left:-22px!important}
+.allySide .cineUnit.cineSel::before{left:52px!important}
+.enemySide .cineUnit.cineSel::before{left:38px!important}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0,.allySide .cineUnit.slot1,.allySide .cineUnit.slot2{left:21%!important}
+ .enemySide .cineUnit.slot0,.enemySide .cineUnit.slot1,.enemySide .cineUnit.slot2{right:21%!important}
+ .allySide .cineUnit.slot3,.allySide .cineUnit.slot4,.allySide .cineUnit.slot5{left:2%!important}
+ .enemySide .cineUnit.slot3,.enemySide .cineUnit.slot4,.enemySide .cineUnit.slot5{right:2%!important}
+ .allySide .cineUnit .militiaStrip{left:calc(50% + 22px)!important}
+ .enemySide .cineUnit .militiaStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip,.enemySide .cineUnit.banditUnit .daoTroopStrip,.enemySide .cineUnit.oldEnemy .enemyTroopStrip{right:calc(50% + 22px)!important}
+ .allySide .militiaOne:first-child{transform:translateY(-9px)!important}
+ .allySide .militiaOne:nth-child(2){transform:translateY(1px)!important;margin-left:-14px!important}
+ .enemySide .militiaOne:first-child{transform:translateY(1px)!important}
+ .enemySide .militiaOne:nth-child(2){transform:translateY(-9px)!important;margin-left:-14px!important}
+ .allySide .cineUnit.cineSel::before{left:26px!important}
+ .enemySide .cineUnit.cineSel::before{left:4px!important}
+}
