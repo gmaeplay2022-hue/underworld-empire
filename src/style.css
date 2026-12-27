@@ -1450,3 +1450,35 @@ body{caret-color:transparent}
  .cineHp{width:76px;height:11px}
  .cineHp em{font-size:8px}
 }
+
+/* 前三後三位置血條不被擋2026-12-27：前排上中下/後排後上後中後下同高，列距拉開0/35/70，斜角錯位避開上一列血條，上列層級高於下列，雙方鏡像同尺寸，其他不改 */
+.cineUnit.slot0,.cineUnit.slot3{top:0!important}
+.cineUnit.slot1,.cineUnit.slot4{top:35%!important}
+.cineUnit.slot2,.cineUnit.slot5{top:70%!important}
+.allySide .cineUnit.slot0{left:20%!important}.allySide .cineUnit.slot1{left:24%!important}.allySide .cineUnit.slot2{left:28%!important}
+.allySide .cineUnit.slot3{left:4%!important}.allySide .cineUnit.slot4{left:8%!important}.allySide .cineUnit.slot5{left:12%!important}
+.enemySide .cineUnit.slot0{right:20%!important}.enemySide .cineUnit.slot1{right:24%!important}.enemySide .cineUnit.slot2{right:28%!important}
+.enemySide .cineUnit.slot3{right:4%!important}.enemySide .cineUnit.slot4{right:8%!important}.enemySide .cineUnit.slot5{right:12%!important}
+.cineUnit.slot0{z-index:8}.cineUnit.slot1{z-index:7}.cineUnit.slot2{z-index:6}
+.cineUnit.slot3{z-index:5}.cineUnit.slot4{z-index:4}.cineUnit.slot5{z-index:3}
+.cineUnit .cineHp{position:relative;z-index:9}
+@media(max-width:760px){
+ .allySide .cineUnit.slot0{left:17%!important}.allySide .cineUnit.slot1{left:21%!important}.allySide .cineUnit.slot2{left:25%!important}
+ .allySide .cineUnit.slot3{left:0!important}.allySide .cineUnit.slot4{left:2%!important}.allySide .cineUnit.slot5{left:4%!important}
+ .enemySide .cineUnit.slot0{right:17%!important}.enemySide .cineUnit.slot1{right:21%!important}.enemySide .cineUnit.slot2{right:25%!important}
+ .enemySide .cineUnit.slot3{right:0!important}.enemySide .cineUnit.slot4{right:2%!important}.enemySide .cineUnit.slot5{right:4%!important}
+}
+
+/* 小兵斜排不擋英雄光圈貼合2026-12-27：小兵再往前方移不壓英雄腳武器，斜排保留，光圈貼合整組，其他不改 */
+.allySide .militiaStrip{left:calc(50% + 36px);bottom:4px}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 36px);bottom:4px}
+.cineUnit.cineSel::before{width:210px;height:24px;bottom:0}
+.allySide .cineUnit.cineSel::before{left:52px}
+.enemySide .cineUnit.cineSel::before{left:18px}
+@media(max-width:760px){
+ .allySide .militiaStrip{left:calc(50% + 22px);bottom:3px}
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 22px);bottom:3px}
+ .cineUnit.cineSel::before{width:120px;height:16px}
+ .allySide .cineUnit.cineSel::before{left:30px}
+ .enemySide .cineUnit.cineSel::before{left:10px}
+}
