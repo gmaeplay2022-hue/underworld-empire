@@ -1420,3 +1420,33 @@ body{caret-color:transparent}
  .allySide .cineUnit.cineSel::before{left:28px}
  .enemySide .cineUnit.cineSel::before{left:2px}
 }
+
+/* 小兵斜排光圈縮小血條優化2026-12-27：前後斜排緊靠、光圈貼合、血條縮短變色數字 */
+.militiaStrip{display:flex;align-items:flex-end}
+.allySide .militiaStrip{left:calc(50% + 18px);bottom:8px}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 18px);bottom:8px}
+.allySide .militiaOne:first-child{transform:translateY(-14px);z-index:1}
+.allySide .militiaOne:nth-child(2){margin-left:-22px;transform:translateY(2px);z-index:2}
+.enemySide .militiaOne:first-child{transform:translateY(2px);z-index:2}
+.enemySide .militiaOne:nth-child(2){margin-left:-22px;transform:translateY(-14px);z-index:1}
+.cineUnit.cineSel::before{width:196px;height:24px;bottom:0}
+.allySide .cineUnit.cineSel::before{left:58px}
+.enemySide .cineUnit.cineSel::before{left:28px}
+.cineHp{width:112px;height:13px;position:relative;overflow:hidden}
+.cineHp i{background:linear-gradient(90deg,#3fbf5a,#8fe36a)}
+.cineHp.hpMid i{background:linear-gradient(90deg,#d9a521,#ffd76a)}
+.cineHp.hpLow i{background:linear-gradient(90deg,#c92f24,#ff6a4e)}
+.cineHp em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+@media(max-width:760px){
+ .allySide .militiaStrip{left:calc(50% + 10px);bottom:6px}
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 10px);bottom:6px}
+ .allySide .militiaOne:first-child{transform:translateY(-9px)}
+ .allySide .militiaOne:nth-child(2){margin-left:-14px;transform:translateY(1px)}
+ .enemySide .militiaOne:first-child{transform:translateY(1px)}
+ .enemySide .militiaOne:nth-child(2){margin-left:-14px;transform:translateY(-9px)}
+ .cineUnit.cineSel::before{width:112px;height:16px}
+ .allySide .cineUnit.cineSel::before{left:34px}
+ .enemySide .cineUnit.cineSel::before{left:14px}
+ .cineHp{width:76px;height:11px}
+ .cineHp em{font-size:8px}
+}
