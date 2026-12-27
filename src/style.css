@@ -1546,3 +1546,43 @@ body{caret-color:transparent}
  .cineField.fourEnemies .allySide .cineUnit img.mainBattleImg,.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg,.cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:clamp(76px,10vh,86px)!important}
  .cineField.fourEnemies .allySide .militiaStrip,.cineField.fourEnemies .enemySide .enemyTroopStrip,.cineField.manyAllies .allySide .militiaStrip{height:clamp(38px,5vh,43px)}
 }
+
+/* 監督修復2026-12-27：敵我整組固定舞台，根除舊規則疊加。雙方同寬同高同基準線：英雄置中後方、兩小兵前方斜排、血條光圈同底線；敵方僅左右鏡像，全關卡通用，其他不改 */
+.cineField{--mainH:clamp(150px,20vh,180px);--troopH:clamp(75px,10vh,90px)}
+.cineField.fourEnemies,.cineField.manyAllies{--mainH:clamp(120px,15.5vh,140px);--troopH:clamp(60px,7.75vh,70px)}
+.cineUnit{width:300px!important;height:calc(var(--mainH) + 22px)!important;padding:0!important;gap:0!important}
+.cineUnit img.mainBattleImg,.cineUnit .shadowFigure{position:absolute!important;left:50%!important;bottom:22px!important;margin:0!important;width:250px!important;max-width:250px!important;height:var(--mainH)!important;object-fit:contain!important;object-position:center bottom!important;transform:translateX(-50%)}
+.enemySide .cineUnit img.mainBattleImg{transform:translateX(-50%) scaleX(-1)}
+.enemySide .cineUnit img.mainBattleImg.maBattleImg,.enemySide .cineUnit img.mainBattleImg.luoshaBattleImg,.enemySide .cineUnit img.mainBattleImg.zhaodehaiBattleImg,.enemySide .cineUnit img.mainBattleImg.yamenBattleImg,.enemySide .cineUnit img.mainBattleImg.bukuaBattleImg,.enemySide .cineUnit img.mainBattleImg.jiaBattleImg,.enemySide .cineUnit img.mainBattleImg.countyGuardBattleImg,.enemySide .cineUnit img.mainBattleImg.banditBattleImg{transform:translateX(-50%)!important}
+.cineUnit .militiaStrip{position:absolute!important;bottom:22px!important;height:var(--troopH)!important;width:auto!important;margin:0!important}
+.allySide .cineUnit .militiaStrip{left:calc(50% + 36px)!important;right:auto!important}
+.enemySide .cineUnit .militiaStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip,.enemySide .cineUnit.banditUnit .daoTroopStrip,.enemySide .cineUnit.oldEnemy .enemyTroopStrip{right:calc(50% + 36px)!important;left:auto!important}
+.militiaOne{flex:0 0 auto!important;aspect-ratio:262/480!important;height:100%!important;overflow:visible!important}
+.militiaOne img{width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center bottom!important;transform:none!important}
+.allySide .militiaOne:first-child{transform:translateY(-14px)!important;margin-left:0!important}
+.allySide .militiaOne:nth-child(2){transform:translateY(2px)!important;margin-left:-22px!important}
+.enemySide .militiaOne:first-child{transform:translateY(2px)!important;margin-left:0!important}
+.enemySide .militiaOne:nth-child(2){transform:translateY(-14px)!important;margin-left:-22px!important}
+.cineUnit .cineHp{position:absolute!important;left:50%!important;bottom:2px!important;margin:0 0 0 -56px!important;width:112px!important;height:13px!important;z-index:9}
+.cineUnit::after{left:50%!important;bottom:12px!important;width:240px!important;height:24px!important;transform:translateX(-50%)!important}
+.cineUnit.cineSel::before{width:210px!important;height:24px!important;bottom:6px!important}
+.allySide .cineUnit.cineSel::before{left:52px!important}
+.enemySide .cineUnit.cineSel::before{left:38px!important}
+.cineUnit small{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:6}
+@media(max-width:760px){
+ .cineField{--mainH:clamp(92px,13vh,112px);--troopH:clamp(46px,6.5vh,56px)}
+ .cineField.fourEnemies,.cineField.manyAllies{--mainH:clamp(76px,10vh,86px);--troopH:clamp(38px,5vh,43px)}
+ .cineUnit{width:150px!important}
+ .cineUnit img.mainBattleImg,.cineUnit .shadowFigure{width:140px!important;max-width:140px!important}
+ .allySide .cineUnit .militiaStrip{left:calc(50% + 22px)!important}
+ .enemySide .cineUnit .militiaStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip,.enemySide .cineUnit.banditUnit .daoTroopStrip,.enemySide .cineUnit.oldEnemy .enemyTroopStrip{right:calc(50% + 22px)!important}
+ .allySide .militiaOne:first-child{transform:translateY(-9px)!important}
+ .allySide .militiaOne:nth-child(2){transform:translateY(1px)!important;margin-left:-14px!important}
+ .enemySide .militiaOne:first-child{transform:translateY(1px)!important}
+ .enemySide .militiaOne:nth-child(2){transform:translateY(-9px)!important;margin-left:-14px!important}
+ .cineUnit .cineHp{width:76px!important;height:11px!important;margin-left:-38px!important}
+ .cineUnit::after{width:120px!important;height:16px!important;bottom:9px!important}
+ .cineUnit.cineSel::before{width:120px!important;height:16px!important;bottom:4px!important}
+ .allySide .cineUnit.cineSel::before{left:26px!important}
+ .enemySide .cineUnit.cineSel::before{left:4px!important}
+}
