@@ -1660,3 +1660,5 @@ body{caret-color:transparent}
 .chapterEnd p{margin:10px 0 18px;color:#fff;font-weight:700}
 .chapterEnd button{font-size:19px;font-weight:900;padding:12px 30px}
 @media(max-width:700px){.chapterEnd{width:calc(100vw - 36px);padding:20px 14px}}
+
+.codexUnlockBtn{align-self:flex-start;background:linear-gradient(#8a5a1e,#5a3a10);border:2px solid #c9a45c;color:#ffe9b8;padding:10px 18px;font-weight:800;border-radius:8px;margin-top:6px}.codexUnlockBtn:disabled{opacity:.45;cursor:not-allowed}
