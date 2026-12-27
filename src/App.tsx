@@ -661,7 +661,7 @@ export default function App(){
   let burnNote="";for(const bu of healed.filter(u=>u.side==="ally"&&u.troop>0&&hasStatus(u,"burn"))){bu.troop=Math.max(0,bu.troop-6);burnNote+=` ${bu.name}🔥燃燒扣血6。`}
   if(!healed.some(u=>u.side==="ally"&&u.troop>0)){setUnits(healed);loseBattle(burnNote);return}
   const reset=healed.map(u=>({...u,acted:false,moved:false,skillCd:Math.max(0,skillCdOf(u)-1),thirdCd:Math.max(0,thirdCdOf(u)-1)}));
-  const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null);setBusy(false);
+  const nt=turnNo+1;setUnits(reset);setGuard(false);setTurn(nt);setSelected(pendingAlly(reset)?.id||null);setTargetId(t=>reset.find(u=>u.id===t&&u.side==="enemy"&&u.troop>0)?t:(reset.find(u=>u.side==="enemy"&&u.leader&&u.troop>0)?.id||reset.find(u=>u.side==="enemy"&&u.troop>0)?.id||null));setBusy(false);
   setMsg(`第${nt}回合，我方行動中，任意順序行動。點場上武將切換面板，任意攻擊敵人。${medicNote}${burnNote}`);
  }
  const attackEnemy=async(enemyId:string,bonus=0,skillName="攻擊",skill=false,cdKind:"none"|"skill"|"third"="none",noDodge=false,mark=0)=>{
