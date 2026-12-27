@@ -1374,3 +1374,11 @@ body{caret-color:transparent}
 .mapActs button{min-height:46px;min-width:104px;font-size:15px}
 .resBar span{font-size:13px;padding:3px 8px}
 @media(max-width:700px){.mapField{inset:92px 0 118px}.mapCardImg{width:58px;height:58px}.mapMsg{bottom:112px;font-size:12px}.mapActs button{min-width:0;font-size:12px;min-height:44px}}
+
+/* 戰前佈陣優化2026-12-27：六位置對齊、卡片同尺寸不重疊、前排右後排左 */
+.deployBoard{display:grid;grid-template-columns:repeat(2,150px);grid-template-rows:repeat(3,150px);justify-content:center;gap:12px 72px;height:auto;padding:16px 12px}
+.deploySlot{position:relative;width:150px;height:150px;min-height:150px;left:auto;top:auto}
+.deployPos1{grid-column:2;grid-row:1}.deployPos2{grid-column:2;grid-row:2}.deployPos3{grid-column:2;grid-row:3}
+.deployPos4{grid-column:1;grid-row:1}.deployPos5{grid-column:1;grid-row:2}.deployPos6{grid-column:1;grid-row:3}
+.deployDetail{gap:4px}
+@media(max-width:640px){.deployBoard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,132px);gap:10px 18px;padding:12px 10px}.deploySlot{width:auto;height:132px;min-height:132px}.deployHero{width:62px;height:62px}}

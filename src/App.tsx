@@ -902,7 +902,7 @@ export default function App(){
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
  const formationBoard=<>
-  <div className="deployBoard" aria-label="戰前佈陣六個斜角位置">
+  <div className="deployBoard" aria-label="戰前佈陣六位置，前排右、後排左">
    {[...FORMATION,null,null,null].map((f,i)=>{
     if(!f)return <div key={"empty"+i} className={"deploySlot deployEmpty deployPos"+(i+1)}><span className="deployNum">{i+1}</span><b>待招募</b><small>空位置</small></div>;
     const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const entry=heroEntries.find(h=>h.id===f.id)!;
@@ -914,11 +914,9 @@ export default function App(){
   </div>
   {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const st=routeStats(f.id,heroRoutes,heroRouteLocked);return <div className="codexDetail deployDetail">
    <b>{f.hero}・{hr.type}</b>
-   <span>英雄路線：{heroRouteLocked[f.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定（基本兵種出戰）"}</span>
-   <span>普攻：{st.normal}（無CD）・主動：{r.active}（CD3回合）・被動：{r.passive}・{r.third}（CD5回合）</span>
-   <span>出戰兵種：{t.name}（{t.type}）・兵種階級：{t.line}{TIER_LABEL[t.tier-1]}・{t.next}{t.tier<5?"・進化："+evolveLabel(t.tier+1):""}</span>
-   <span>屬性：生命{st.hp}／攻擊{st.atk}／防禦{st.def}／速度{st.spd}／統率{st.lead}／智力{st.int}／魅力{st.charm}</span>
-   <span>兵種編制在上方分頁獨立設定。</span>
+   <span>技能：{st.normal}・{r.active} CD3・{r.passive}・{r.third} CD5</span>
+   <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
+   <span>生命{st.hp} 攻{st.atk} 防{st.def} 速{st.spd} 統{st.lead} 智{st.int} 魅{st.charm}</span>
   </div>})()}
  </>;
  const troopBoard=<>
@@ -927,9 +925,7 @@ export default function App(){
    <b>{h.name}</b><small>{t.name}・{TIER_LABEL[t.tier-1]}</small></button>})}</div>
   {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;return <div className="codexDetail deployDetail">
    <b>{f.hero}・兵種編制</b>
-   <span>英雄路線：{heroRouteLocked[f.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定（基本兵種線）"}</span>
-   <span>目前出戰兵種：{t.name}（{t.type}・{t.line}{TIER_LABEL[t.tier-1]}）・{t.next}</span>
-   <span>選兵種階級（{t.line}・達標可進化）：</span>
+   <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
    <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);return <button key={c.name} className={(t.tier===i+1?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===i+1} disabled={!ok} onClick={()=>{setHeroTroopTier(v=>({...v,[f.id]:i+1}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":ok?"・可進化":"・鎖定"}{i>0?<><br/>{evolveLabel(i+1)}</>:""}</small></button>})}</div>
    <span>第{CHAPTER_LABEL[CURRENT_CHAPTER]}章節・糧{grain}・金{gold}</span>
   </div>})()}
@@ -942,15 +938,13 @@ export default function App(){
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {(troopView==="formation"||troopView==="tutorial")&&<>
     <h2>戰前準備佈陣</h2>
-    <p className="troopIntro">{troopFrom==="tutorial"?"教學最後一步：上陣佈陣與兵種編制是兩個獨立分頁。先看六個斜角上陣位置，再切到兵種編制選符合英雄路線的兵種階級；未設定路線以基本兵種線出戰。":"上陣佈陣與兵種編制是兩個獨立分頁：六個斜角位置，以後最多出戰六位角色；兵種只能選符合英雄路線・達標階級，未設定以基本兵種線出戰。"}</p>
+    <p className="troopIntro">前排右・後排左</p>
     {formationTabs}
     {formationTab==="deploy"?formationBoard:troopBoard}
     <div className="troopBtns">
      {troopFrom==="tutorial"
       ?<button className="troopPrimary" onClick={()=>{setTroopView(null);startBattle("wang")}}>結束佈陣教學，開始守村戰鬥</button>
-      :<><button onClick={()=>{setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
-        <button onClick={()=>{setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
-        <button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉佈陣</button></>}
+      :<button className="troopPrimary" onClick={()=>setTroopView(null)}>關閉佈陣</button>}
     </div></>}
    {troopView==="codex"&&<>
     <h2>兵種圖鑑</h2>
