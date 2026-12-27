@@ -23,7 +23,7 @@ type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;ch
 type HeroRoutes={chen:number;li:number;teng:number};
 type HeroRouteLocked={chen:boolean;li:boolean;teng:boolean};
 type HeroTroopTier={chen:number;li:number;teng:number};
-type Save={resumeTroopView?:string|null;resumeHeroSel?:string;resumeFormationTab?:string;resumeMapSel?:string|null;taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
+type Save={formationOrder?:(string|null)[];resumeTroopView?:string|null;resumeHeroSel?:string;resumeFormationTab?:string;resumeMapSel?:string|null;taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
@@ -383,6 +383,9 @@ const FORMATION=[
  {id:"li",hero:"李寒鋒"},
  {id:"teng",hero:"陳騰"},
 ];
+// 出戰編隊六位置（2026-12-27確認拖曳換位置）：前排1-3、後排4-6，null=待招募空位；戰鬥站位照此位置
+const DEFAULT_FORMATION:(string|null)[]=["chen","li","teng",null,null,null];
+const normalizeFormation=(v:any):(string|null)[]=>{const ids=FORMATION.map(f=>f.id);const out:(string|null)[]=[null,null,null,null,null,null];if(Array.isArray(v))v.slice(0,6).forEach((x,i)=>{if(typeof x==="string"&&ids.includes(x)&&!out.includes(x))out[i]=x});ids.forEach(id=>{if(!out.includes(id)){const e=out.indexOf(null);if(e>=0)out[e]=id}});return out};
 const autoTarget=(list:Unit[],atk:Unit)=>{const foes=list.filter(u=>u.side!==atk.side&&u.troop>0);return foes.find(u=>u.leader)||foes[0]};
 const pendingAlly=(list:Unit[])=>list.find(u=>u.side==="ally"&&u.troop>0&&!u.acted);
 
@@ -436,6 +439,10 @@ export default function App(){
  const [codexRoute,setCodexRoute]=useState("infantry");
  const [codexSel,setCodexSel]=useState(0);
  const [formationTab,setFormationTab]=useState<"deploy"|"troop">("deploy");
+ const [formationOrder,setFormationOrder]=useState<(string|null)[]>(DEFAULT_FORMATION);
+ const [dragInfo,setDragInfo]=useState<{id:string;from:number;dx:number;dy:number;over:number|null}|null>(null);
+ const deployDragRef=useRef<{id:string;from:number;x:number;y:number;moved:boolean}|null>(null);
+ const deploySuppressRef=useRef(0);
  const [mapSel,setMapSel]=useState<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [defeatLine,setDefeatLine]=useState(DEFEAT_LINES[0]);
@@ -484,11 +491,8 @@ export default function App(){
    const st=statsFor({id},ctx,heroRoutes,heroRouteLocked);const bonus=side==="ally"?troopAtkBonus(id,g):0;
    return{id,name,side,type,troop:st.hp*2,max:st.hp*2,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,skillCd:0,thirdCd:0};
   };
-  const ally:Unit[]=[
-   mk("chen","陳翔","ally",formationTroop("chen",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"步兵",1,2,imgs?.heroBattleImg||heroImg,true),
-   mk("li","李寒鋒","ally",formationTroop("li",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"弓兵",0,1,liImg),
-   mk("teng","陳騰","ally",formationTroop("teng",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"槍兵",1,4,tengImg),
-  ];
+  const allyDef:Record<string,()=>Unit>={chen:()=>mk("chen","陳翔","ally",formationTroop("chen",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"步兵",1,2,imgs?.heroBattleImg||heroImg,true),li:()=>mk("li","李寒鋒","ally",formationTroop("li",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"弓兵",0,1,liImg),teng:()=>mk("teng","陳騰","ally",formationTroop("teng",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"槍兵",1,4,tengImg)};
+  const ally:Unit[]=formationOrder.flatMap((id,idx)=>id&&allyDef[id]?[{...allyDef[id](),row:idx}]:[]);
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
    neighbor:[mk("daoA","黑風寨盜賊甲","enemy","步兵",7,0,imgs?.banditImg),mk("chief","馬四","enemy","騎兵",7,2,maBattleImg,true),mk("daoB","黑風寨盜賊乙","enemy","步兵",7,4,imgs?.banditImg)],
@@ -760,7 +764,7 @@ export default function App(){
  const resetGame=async()=>{await loadImgs("new");
   setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setHeroRoutes({chen:0,li:0,teng:0});setHeroRouteLocked({chen:false,li:false,teng:false});setHeroTroopTier({chen:1,li:1,teng:1});setPendingRoute(null);setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
-  setDefeatedWang(false);setTaxUsed(false);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
+  setDefeatedWang(false);setTaxUsed(false);setFormationOrder(DEFAULT_FORMATION);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
   setMsg("世界觀敘述中");
  };
@@ -775,7 +779,7 @@ export default function App(){
   const loadedRoutes:HeroRoutes={chen:s.heroRoutes?.chen===1?1:0,li:s.heroRoutes?.li===1?1:0,teng:s.heroRoutes?.teng===1?1:0};
   const loadedLocked:HeroRouteLocked=s.heroRouteLocked?{chen:!!s.heroRouteLocked.chen,li:!!s.heroRouteLocked.li,teng:!!s.heroRouteLocked.teng}:{chen:loadedRoutes.chen===1,li:loadedRoutes.li===1,teng:loadedRoutes.teng===1};
   const loadedTiers:HeroTroopTier={chen:formationTroop("chen",loadedRoutes,loadedLocked,{chen:s.heroTroopTier?.chen||1,li:1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,li:formationTroop("li",loadedRoutes,loadedLocked,{chen:1,li:s.heroTroopTier?.li||1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,teng:formationTroop("teng",loadedRoutes,loadedLocked,{chen:1,li:1,teng:s.heroTroopTier?.teng||1},{grain:s.grain,gold:s.gold})?.tier||1};
-  setGenerals(s.generals);setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setHeroTroopTier(loadedTiers);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
+  setGenerals(s.generals);setFormationOrder(normalizeFormation(s.formationOrder));setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setHeroTroopTier(loadedTiers);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
   let loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes,loadedLocked,loadedTiers));
   if(s.battleCtx==="neighbor"&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)){
    const mkDao=(id:string,name:string,y:number):Unit=>{const st=ENEMY_STATS.neighbor[id];return{id,name,side:"enemy",type:"步兵",troop:st.hp*2,max:st.hp*2,x:7,y,move:3,minRange:1,maxRange:1,atk:st.atk,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img:im.banditImg,acted:false,moved:false,buff:0,leader:false,skillCd:0,thirdCd:0}};
@@ -798,9 +802,9 @@ export default function App(){
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
  const resumeTriedRef=useRef(false);
  useEffect(()=>{if(resumeTriedRef.current)return;resumeTriedRef.current=true;try{const r=localStorage.getItem(RESUME_KEY);if(!r)return;const s=JSON.parse(r);if(validSave(s))applySave(s,null,true)}catch{}},[]);
- useEffect(()=>{if(screen!=="game")return;try{const save:Save={resumeTroopView:troopView,resumeHeroSel:heroSel,resumeFormationTab:formationTab,resumeMapSel:mapSel,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};localStorage.setItem(RESUME_KEY,JSON.stringify(save))}catch{}},[screen,phase,identity,grain,gold,owned,generals,heroRoutes,heroRouteLocked,heroTroopTier,pos,talk,talkKind,defeatedWang,units,battleCtx,fortStage,cityStage,turn,day,taxUsed,msg,troopView,heroSel,formationTab,mapSel]);
+ useEffect(()=>{if(screen!=="game")return;try{const save:Save={formationOrder,resumeTroopView:troopView,resumeHeroSel:heroSel,resumeFormationTab:formationTab,resumeMapSel:mapSel,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};localStorage.setItem(RESUME_KEY,JSON.stringify(save))}catch{}},[screen,phase,identity,grain,gold,owned,generals,heroRoutes,heroRouteLocked,heroTroopTier,pos,talk,talkKind,defeatedWang,units,battleCtx,fortStage,cityStage,turn,day,taxUsed,msg,troopView,heroSel,formationTab,mapSel,formationOrder]);
  const doSave=(i:number)=>{
-  const save:Save={taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};
+  const save:Save={formationOrder,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};
   try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setMsg(`已儲存到存檔${i+1}`)}
   catch{setMsg("儲存失敗：瀏覽器儲存空間不可用")}
  };
@@ -912,14 +916,20 @@ export default function App(){
    </div>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
+ const deployPosAt=(x:number,y:number):number|null=>{let hit:number|null=null;document.querySelectorAll("[data-deploy-pos]").forEach(el=>{const r=el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)hit=Number(el.getAttribute("data-deploy-pos"))});return hit};
+ const deployPointerDown=(e:any,id:string,from:number)=>{deployDragRef.current={id,from,x:e.clientX,y:e.clientY,moved:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}};
+ const deployPointerMove=(e:any)=>{const d=deployDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;setDragInfo({id:d.id,from:d.from,dx,dy,over:deployPosAt(e.clientX,e.clientY)})};
+ const deployPointerUp=(e:any)=>{const d=deployDragRef.current;deployDragRef.current=null;setDragInfo(null);if(!d||!d.moved)return;deploySuppressRef.current=Date.now()+250;const to=deployPosAt(e.clientX,e.clientY);if(to===null||to===d.from)return;setFormationOrder(prev=>{const next=[...prev];const tmp=next[to];next[to]=next[d.from];next[d.from]=tmp;return next});setHeroSel(d.id);const hero=FORMATION.find(f=>f.id===d.id)?.hero||"";setMsg(hero+"已換到位置"+(to+1)+(to<3?"（前排）":"（後排）"))};
  const formationBoard=<>
-  <div className="deployBoard" aria-label="戰前佈陣六位置，前排右、後排左">
-   {[...FORMATION,null,null,null].map((f,i)=>{
-    if(!f)return <div key={"empty"+i} className={"deploySlot deployEmpty deployPos"+(i+1)}><span className="deployNum">{i+1}</span><b>待招募</b><small>空位置</small></div>;
+  <div className="deployBoard" aria-label="出戰編隊六位置，前排右、後排左，拖曳換位置">
+   {formationOrder.map((id,i)=>{
+    const f=id?FORMATION.find(v=>v.id===id):null;
+    if(!f)return <div key={"empty"+i} data-deploy-pos={i} className={"deploySlot deployEmpty deployPos"+(i+1)+(dragInfo&&dragInfo.over===i?" deployDropOver":"")}><span className="deployNum">{i+1}</span><b>待招募</b><small>空位置</small></div>;
     const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const entry=heroEntries.find(h=>h.id===f.id)!;
-    return <button key={f.id} className={"deploySlot deployPos"+(i+1)+(heroSel===f.id?" deploySel":"")} onClick={()=>setHeroSel(f.id)} aria-pressed={heroSel===f.id} aria-label={"佈陣位置"+(i+1)+" "+f.hero}>
+    const dragging=dragInfo?.id===f.id;
+    return <button key={f.id} data-deploy-pos={i} className={"deploySlot deployHeroSlot deployPos"+(i+1)+(heroSel===f.id?" deploySel":"")+(dragging?" deployDragging":"")+(dragInfo&&dragInfo.over===i&&!dragging?" deployDropOver":"")} style={dragging?{transform:`translate(${dragInfo.dx}px,${dragInfo.dy}px)`,zIndex:5}:undefined} onPointerDown={e=>deployPointerDown(e,f.id,i)} onPointerMove={deployPointerMove} onPointerUp={deployPointerUp} onPointerCancel={()=>{deployDragRef.current=null;setDragInfo(null)}} onClick={()=>{if(Date.now()<deploySuppressRef.current)return;setHeroSel(f.id)}} aria-pressed={heroSel===f.id} aria-label={"出戰編隊位置"+(i+1)+" "+f.hero+"，可拖曳換位置"}>
      <span className="deployNum">{i+1}</span>
-     <span className="deployHero"><img src={entry.img} alt={f.hero+"對話立繪"}/></span>
+     <span className="deployHero"><img src={entry.img} alt={f.hero+"對話立繪"} draggable={false}/></span>
      <b>{f.hero}</b><small>{t.name}・{TIER_LABEL[t.tier-1]}</small>
     </button>})}
   </div>
@@ -942,14 +952,14 @@ export default function App(){
   </div>})()}
  </>;
  const formationTabs=<div className="attrTabs formationTabs" role="tablist" aria-label="戰前準備佈陣分頁">
-  <button role="tab" aria-selected={formationTab==="deploy"} className={formationTab==="deploy"?"attrTabOn":""} onClick={()=>setFormationTab("deploy")}>上陣佈陣</button>
+  <button role="tab" aria-selected={formationTab==="deploy"} className={formationTab==="deploy"?"attrTabOn":""} onClick={()=>setFormationTab("deploy")}>出戰編隊</button>
   <button role="tab" aria-selected={formationTab==="troop"} className={formationTab==="troop"?"attrTabOn":""} onClick={()=>setFormationTab("troop")}>兵種編制</button>
  </div>;
  const troopBox=troopView&&troopView!=="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
    {(troopView==="formation"||troopView==="tutorial")&&<>
     <h2>戰前準備佈陣</h2>
-    <p className="troopIntro">前排右・後排左</p>
+    <p className="troopIntro">前排右・後排左・拖曳換位置</p>
     {formationTabs}
     {formationTab==="deploy"?formationBoard:troopBoard}
     <div className="troopBtns">
@@ -1066,7 +1076,7 @@ export default function App(){
      <div className={"cineField"+(units.filter(u=>u.side==="enemy").length>=4?" fourEnemies":"")+(units.filter(u=>u.side==="ally").length>=4?" manyAllies":"")+(anim?" shaking":"")}>
       <div className="cineSide allySide">
        {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
-        className={"cineUnit slot"+i+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
+        className={"cineUnit slot"+(u.row??i)+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <span className="cineHp"><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/></span>
         {(()=>{const t=formationTroop(u.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold});if(!t||!imgs||militiaCount(u)<=0)return null;const strip=t.type==="弓兵"?" archerStrip":t.type==="槍兵"?" spearStrip":"";return <span className={"militiaStrip"+strip} aria-label={`${t.name}${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img className={t.shadow?"troopShadow":""} src={imgs[t.imgKey]} alt=""/></span>)}</span>})()}
         {u.img?<img className="mainBattleImg" src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}

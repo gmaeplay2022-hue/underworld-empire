@@ -1397,3 +1397,10 @@ body{caret-color:transparent}
 .srpgShade .defeatGroup .overBox{position:static;transform:none;bottom:auto;gap:12px;padding:14px 18px}
 .srpgShade .defeatGroup .overBox button{font-size:19px;font-weight:900;padding:12px 22px}
 @media(max-width:760px){.defeatGroup .defeatDeclare{padding:12px 20px}.srpgShade .defeatGroup .overBox button{font-size:16px;padding:11px 16px}}
+
+/* 出戰編隊拖曳換位置2026-12-27：手指/滑鼠拖英雄卡到空位或交換，前後排互換 */
+.deployHeroSlot{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.deployHeroSlot:active{cursor:grabbing}
+.deployHeroSlot img{pointer-events:none}
+.deployDragging{opacity:.92;box-shadow:0 16px 36px rgba(0,0,0,.65);position:relative}
+.deployDropOver{outline:3px solid #ffd76a;outline-offset:-3px;filter:brightness(1.25)}
