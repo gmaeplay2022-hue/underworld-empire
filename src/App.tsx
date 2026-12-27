@@ -7,6 +7,7 @@ type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:stri
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
 const SETTINGS_KEY="luanshi-settings";
+const RESUME_KEY="luanshi-resume"; // 重新整理記住目前畫面（2026-12-27使用者要求），與手動存檔槽分開
 const slotKey=(i:number)=>`luanshi-manual-slot-${i+1}`;
 type Phase="world"|"explore"|"talk"|"srpg"|"story"|"map"|"lost";
 type BattleCtx="wang"|"neighbor"|"fort"|"county"|"city";
@@ -22,7 +23,7 @@ type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;ch
 type HeroRoutes={chen:number;li:number;teng:number};
 type HeroRouteLocked={chen:boolean;li:boolean;teng:boolean};
 type HeroTroopTier={chen:number;li:number;teng:number};
-type Save={taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
+type Save={resumeTroopView?:string|null;resumeHeroSel?:string;resumeFormationTab?:string;resumeMapSel?:string|null;taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
@@ -451,7 +452,7 @@ export default function App(){
  const pinchRef=useRef<any>(null);const suppressRef=useRef(false);
  const unitsRef=useRef<Unit[]>([]);unitsRef.current=units;
  const preBattle=useRef({chen:50,li:30,teng:35});
- useEffect(()=>{},[]); // 無自動存檔：不寫入任何存檔
+ // 手動存檔槽不自動存檔；RESUME_KEY只記住目前畫面供重新整理還原（2026-12-27）
  useEffect(()=>{if(screen!=="game"||phase!=="world")return;setWorldBright(false);setWorldFast(false);const goTalk=()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")};worldTimersRef.current=[window.setTimeout(()=>setWorldBright(true),WORLD_MS),window.setTimeout(goTalk,WORLD_MS+3200)];return()=>{worldTimersRef.current.forEach(clearTimeout);worldTimersRef.current=[]}},[screen,phase]);
  const skipWorld=()=>{worldTimersRef.current.forEach(clearTimeout);setWorldFast(true);setWorldBright(true);worldTimersRef.current=[window.setTimeout(()=>{setPhase("talk");setMsg("劇情：王三夜襲員山村，守住糧倉！點畫面繼續對話。")},1100)]};
  const updateAudio=(patch:Partial<{musicOn:boolean;sfxOn:boolean;volume:number}>)=>{unlockAudio();setAudioCfg(prev=>{const next={...prev,...patch};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({music:next.musicOn,sfx:next.sfxOn,volume:next.volume}))}catch{}return next})};
@@ -764,7 +765,7 @@ export default function App(){
   setMsg("世界觀敘述中");
  };
  const askNewGame=()=>resetGame();
- const applySave=async(s:Save,action:"continue"|null=null)=>{
+ const applySave=async(s:Save,action:"continue"|null=null,resume=false)=>{
   const im=await loadImgs(action);
   const unitImg=(u:Unit)=>u.id==="chen"?im.heroBattleImg:u.id==="li"?im.liImg:u.id==="teng"?im.chentengImg:u.name==="馬四"?im.maBattleImg:u.name==="王三"?im.wangBattleImg:u.name==="羅煞"?im.luoshaBattleImg:u.name==="趙德海"?im.zhaodehaiBattleImg:u.name==="衙役"?im.yamenBattleImg:u.name==="捕快"?im.bukuaBattleImg:u.name==="賈萬金"?undefined:u.name==="府衛"||u.name==="守衛"?im.countyGuardImg:s.battleCtx==="fort"&&u.id==="chief"?undefined:(u.id==="daoA"||u.id==="daoB")?im.banditImg:u.side==="enemy"?im.wangBattleImg:undefined;
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
@@ -791,9 +792,13 @@ export default function App(){
   const resumeAlly=loadedPhase==="srpg"?pendingAlly(loadedUnits):undefined;
   setSelected(resumeAlly?.id||loadedUnits.find(u=>u.side==="ally")?.id||null);setTargetId(loadedUnits.find(u=>u.side==="enemy"&&u.leader)?.id||loadedUnits.find(u=>u.side==="enemy")?.id||null);setBusy(loadedPhase==="srpg"&&!resumeAlly);
   if(loadedPhase==="srpg"&&!resumeAlly)setTimeout(()=>advanceBattle(loadedUnits,s.battleCtx,s.turn,false,s.turn>2),50);
-  setSaveMenu(false);setScreen("game");setMsg("讀檔完成："+(s.msg||phaseLabel(s.phase)));
+  setTroopView((s.resumeTroopView as any)||null);if(s.resumeHeroSel)setHeroSel(s.resumeHeroSel);if(s.resumeFormationTab)setFormationTab(s.resumeFormationTab as any);setMapSel(s.resumeMapSel||null);
+  setSaveMenu(false);setScreen("game");setMsg(resume?(s.msg||phaseLabel(s.phase)):"讀檔完成："+(s.msg||phaseLabel(s.phase)));
  };
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
+ const resumeTriedRef=useRef(false);
+ useEffect(()=>{if(resumeTriedRef.current)return;resumeTriedRef.current=true;try{const r=localStorage.getItem(RESUME_KEY);if(!r)return;const s=JSON.parse(r);if(validSave(s))applySave(s,null,true)}catch{}},[]);
+ useEffect(()=>{if(screen!=="game")return;try{const save:Save={resumeTroopView:troopView,resumeHeroSel:heroSel,resumeFormationTab:formationTab,resumeMapSel:mapSel,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};localStorage.setItem(RESUME_KEY,JSON.stringify(save))}catch{}},[screen,phase,identity,grain,gold,owned,generals,heroRoutes,heroRouteLocked,heroTroopTier,pos,talk,talkKind,defeatedWang,units,battleCtx,fortStage,cityStage,turn,day,taxUsed,msg,troopView,heroSel,formationTab,mapSel]);
  const doSave=(i:number)=>{
   const save:Save={taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};
   try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setMsg(`已儲存到存檔${i+1}`)}
@@ -1023,7 +1028,7 @@ export default function App(){
    <nav className="topBtns">
     <button onClick={()=>{setSlots(readSlots());setSaveNotice("");setSaveMenu(true)}}>儲存</button>
     <button onClick={fullscreen}>全螢幕</button>
-    <button onClick={()=>{setScreen("home")}}>首頁</button>
+    <button onClick={()=>{try{localStorage.removeItem(RESUME_KEY)}catch{}setScreen("home")}}>首頁</button>
    </nav>
   </header>
 
