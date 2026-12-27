@@ -2,7 +2,7 @@ import {useState,useRef,useEffect} from "react";
 import {homeBgImg} from "./homeBg";
 import {setAudioConfig,setMusicMode,unlockAudio,playSfx} from "./audio";
 // 其餘圖片進遊戲時才 dynamic import（見 loadImgs），首頁載入不下載。
-type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;xySpearImg:string;changqiangImg:string;pozhenImg:string;pozhenweiImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string;yamenTalkImg:string;yamenBattleImg:string;bukuaBattleImg:string};
+type GameImgs={heroImg:string;heroBattleImg:string;liImg:string;wangFullImg:string;wangTalkImg:string;bgInImg:string;heroTalkInkImg:string;battleBgImg:string;storyBgImg:string;qingheBgImg:string;fortBgImg:string;countyBgImg:string;mapBgImg:string;chentengImg:string;chentengTalkImg:string;lihanfengTalkImg:string;wangBattleImg:string;militiaImg:string;archerImg:string;spearImg:string;banditImg:string;cavalryImg:string;xiangyongImg:string;yiyongImg:string;tiebiImg:string;tiexueImg:string;xySpearImg:string;changqiangImg:string;pozhenImg:string;pozhenweiImg:string;maBattleImg:string;maTalkImg:string;luoshaTalkImg:string;luoshaBattleImg:string;zhaodehaiTalkImg:string;zhaodehaiBattleImg:string;countyGuardImg:string;yamenTalkImg:string;yamenBattleImg:string;bukuaBattleImg:string};
 
 const SAVE_VERSION=3;
 const GAME_VERSION="v1.0";
@@ -403,7 +403,7 @@ export default function App(){
   finally{setLoading(null)}
  };
  const heroImg=imgs?.heroImg||"",liImg=imgs?.liImg||"",wangFullImg=imgs?.wangFullImg||"",wangBattleImg=imgs?.wangBattleImg||"",maBattleImg=imgs?.maBattleImg||"",luoshaBattleImg=imgs?.luoshaBattleImg||"",zhaodehaiBattleImg=imgs?.zhaodehaiBattleImg||"",
-  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",fortBgImg=imgs?.fortBgImg||imgs?.storyBgImg||"",countyBgImg=imgs?.countyBgImg||imgs?.storyBgImg||"",tengImg=imgs?.chentengImg||"";
+  bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",fortBgImg=imgs?.fortBgImg||imgs?.storyBgImg||"",countyBgImg=imgs?.countyBgImg||imgs?.storyBgImg||"",mapBgImg=imgs?.mapBgImg||homeBgImg,tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [worldBright,setWorldBright]=useState(false);const [worldFast,setWorldFast]=useState(false);const worldTimersRef=useRef<number[]>([]);
  const [identity,setIdentity]=useState("村民");
@@ -735,7 +735,7 @@ export default function App(){
   const g=owned.reduce((s,id)=>s+(id==="city"?40:id==="fort"||id==="county"?20:30),0),m=owned.reduce((s,id)=>s+(id==="city"?40:id==="fort"?30:id==="county"?20:10),0);
   const upkeep=Math.ceil((generals.chen+generals.li+generals.teng)/10);
   playSfx("coin");setTaxUsed(true);setGrain(v=>Math.max(0,v+g-upkeep));setGold(v=>v+m);setDay(d=>d+1);
-  setMsg(`徵收糧稅：佔領${owned.length}地，糧食+${g}、金錢+${m}，兵糧消耗糧食-${upkeep}，推進+1。本輪不能重複徵收。`);
+  setMsg(`徵收：糧+${g} 金+${m} 兵糧-${upkeep}`);
  };
  const selectNode=(id:string)=>setMapSel(id);
  const expedition=(id:string)=>{
@@ -1129,7 +1129,7 @@ export default function App(){
     </div>
    </div>}
 
-   {phase==="map"&&<div className="mapScene" style={{backgroundImage:`url(${homeBgImg})`}}>
+   {phase==="map"&&<div className="mapScene" style={{backgroundImage:`url(${mapBgImg})`}}>
     <div className="mapShade">
      <div className="mapHead"><h2>天下地圖・搶佔地為王</h2><div className="resBar"><span>身份：{identity}</span><span>推進：{day}</span></div></div>
      <div className="mapField">

@@ -22,6 +22,7 @@ export {maTalkImg} from "./maTalk";
 export {qingheBgImg} from "./qingheBg";
 export {fortBgImg} from "./fortBg";
 export {countyBgImg} from "./countyBg";
+export {mapBgImg} from "./mapBg";
 export {xiangyongImg,yiyongImg,tiebiImg,tiexueImg} from "./infantryTiers";
 export {xySpearImg,changqiangImg,pozhenImg,pozhenweiImg} from "./spearTiers";
 export {luoshaTalkImg} from "./luoshaTalk";

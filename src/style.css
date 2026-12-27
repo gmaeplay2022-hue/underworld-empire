@@ -1361,3 +1361,16 @@ body{caret-color:transparent}
 /* 天下地圖對齊2026-12-27：員山青河山河城同水平，黑風寨山河縣同欄上下對稱 */
 .mapCardImg{width:112px;height:112px}
 @media(max-width:700px){.mapCardImg{width:64px;height:64px}.mapNode.mapCard b{font-size:12px;padding:2px 6px}}
+
+/* 天下地圖背景介面優化2026-12-27：簡單水墨背景、方格對齊置中、路線清楚、按鈕不擋、資源簡化、說明縮小 */
+.mapShade{background:linear-gradient(rgba(245,240,225,.08),rgba(245,240,225,.18))}
+.mapHead{top:66px}
+.mapField{inset:54px 0 64px}
+.mapRoads .roadOpen{stroke:rgba(180,120,30,.95);stroke-width:4;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8))}
+.mapRoads .roadOwned{stroke:#2e8b57;stroke-width:5;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8))}
+.mapCardImg{width:104px;height:104px}
+.mapMsg{bottom:70px;left:50%;transform:translateX(-50%);width:auto;max-width:min(520px,calc(100vw - 24px));font-size:13px;padding:5px 12px;background:rgba(11,11,11,.72)}
+.mapActs{bottom:10px}
+.mapActs button{min-height:46px;min-width:104px;font-size:15px}
+.resBar span{font-size:13px;padding:3px 8px}
+@media(max-width:700px){.mapField{inset:92px 0 118px}.mapCardImg{width:58px;height:58px}.mapMsg{bottom:112px;font-size:12px}.mapActs button{min-width:0;font-size:12px;min-height:44px}}
