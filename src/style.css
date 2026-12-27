@@ -1482,3 +1482,11 @@ body{caret-color:transparent}
  .allySide .cineUnit.cineSel::before{left:30px}
  .enemySide .cineUnit.cineSel::before{left:10px}
 }
+
+/* 敵方兵種站位與英雄一致2026-12-27：全部關卡敵方小兵貼英雄左前方斜排與我方鏡像，敵主圖下移腳底貼小兵，方向不改，其他不改 */
+.enemySide .cineUnit img.mainBattleImg:not(.maBattleImg){position:relative;top:12px}
+.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 20px)}
+@media(max-width:760px){
+ .enemySide .cineUnit img.mainBattleImg:not(.maBattleImg){top:8px}
+ .enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 12px)}
+}
