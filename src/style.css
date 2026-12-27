@@ -1490,3 +1490,14 @@ body{caret-color:transparent}
  .enemySide .cineUnit img.mainBattleImg:not(.maBattleImg){top:8px}
  .enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 12px)}
 }
+
+/* 敵方對齊守衛鏡像全關卡2026-12-27：守衛府衛母圖朝左取消鏡像、敵小兵母圖朝左不翻、敵站位與我方鏡像（小兵左前方斜排間距同我方、主圖腳底同我方不下移、光圈鏡像），其他不改 */
+.enemySide .cineUnit img.mainBattleImg.countyGuardBattleImg{transform:none!important}
+.enemySide .enemyTroopStrip img{transform:none!important}
+.enemySide .cineUnit img.mainBattleImg:not(.maBattleImg){top:0}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 36px);bottom:4px;height:75px}
+.enemySide .cineUnit.cineSel::before{left:38px}
+@media(max-width:760px){
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 22px);bottom:3px;height:47px}
+ .enemySide .cineUnit.cineSel::before{left:0}
+}
