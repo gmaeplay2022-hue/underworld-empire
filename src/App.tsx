@@ -280,14 +280,15 @@ const EVOLVE_REQ:({chapter:number;grain:number;gold:number}|null)[]=[null,{chapt
 const CHAPTER_LABEL=["","一","二","三","四","五"];
 const evolveLabel=(tier:number)=>{const r=EVOLVE_REQ[tier-1];return r?`第${CHAPTER_LABEL[r.chapter]}章節・糧${r.grain}・金${r.gold}`:"已編制"};
 const evolveMet=(tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>{const r=EVOLVE_REQ[tier-1];return !r||(chapter>=r.chapter&&grain>=r.grain&&gold>=r.gold)};
-const troopSelectable=(c:{unlocked:boolean},tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>c.unlocked&&evolveMet(tier,grain,gold,chapter);
+// 兵種解鎖逐階（2026-12-27確認）：進下一階段前，前面每一階的開啟條件（已開發+章節+糧+金）必須全部達成，不能跳階
+const troopChainMet=(cards:{unlocked:boolean}[],tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>tier>=1&&tier<=cards.length&&cards.slice(0,tier).every((c,i)=>c.unlocked&&evolveMet(i+1,grain,gold,chapter));
 const troopLineCards=(line:string)=>TROOP_ROUTES.find(r=>r.label===line)?.cards||[];
 const formationTroop=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked,tiers?:HeroTroopTier,res?:{grain:number;gold:number;chapter?:number}):RouteTroop|undefined=>{
  const base=locked?.[id as keyof HeroRouteLocked]?ROUTE_TROOPS[id]?.[routes[id as keyof HeroRoutes]===1?1:0]:BASIC_TROOPS[id];
  if(!base)return undefined;
  const cards=troopLineCards(base.line);
  const want=Math.min(5,Math.max(1,Math.floor(tiers?.[id as keyof HeroTroopTier]||1)));
- const idx=Math.min(want-1,Math.max(0,cards.map((c,i)=>troopSelectable(c,i+1,res?.grain||0,res?.gold||0,res?.chapter||CURRENT_CHAPTER)?i:-1).reduce((a,b)=>Math.max(a,b),0)));
+ let idx=0;for(let i=1;i<want&&i<cards.length;i++){if(!troopChainMet(cards,i+1,res?.grain||0,res?.gold||0,res?.chapter||CURRENT_CHAPTER))break;idx=i}
  const card=cards[idx];
  return card?{...base,name:card.name,weapon:card.weapon,imgKey:card.imgKey,tier:idx+1,shadow:!card.unlocked,next:idx<4?`下一階：${cards[idx+1].name}`:"已最高階"}:base;
 };
@@ -947,7 +948,7 @@ export default function App(){
   {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;return <div className="codexDetail deployDetail">
    <b>{f.hero}・兵種編制</b>
    <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
-   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold,chapter);return <button key={c.name} className={(t.tier===i+1?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===i+1} disabled={!ok} onClick={()=>{setHeroTroopTier(v=>({...v,[f.id]:i+1}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":ok?"・可進化":"・鎖定"}{i>0?<><br/>{evolveLabel(i+1)}</>:""}</small></button>})}</div>
+   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const tier=i+1;const next=tier===t.tier+1;const ok=tier<=t.tier||(next&&troopChainMet(troopLineCards(t.line),tier,grain,gold,chapter));return <button key={c.name} className={(t.tier===tier?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===tier} disabled={!ok} onClick={()=>{setHeroTroopTier(v=>({...v,[f.id]:tier}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":tier<t.tier?"・已解鎖":tier===t.tier?"・目前":next?(ok?"・可進化":"・鎖定"):"・需先上一階"}{i>0?<><br/>{evolveLabel(tier)}</>:""}</small></button>})}</div>
    <span>第{CHAPTER_LABEL[chapter]}章節・糧{grain}・金{gold}</span>
   </div>})()}
  </>;
@@ -972,14 +973,14 @@ export default function App(){
     <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} role="tab" aria-selected={codexRoute===r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label.replace("兵線","兵").replace("醫療兵","醫療")}</button>)}</div>
     <p className="troopIntro">{(TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0]).intro}</p>
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];return <>
-     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold,chapter);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
+     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopChainMet(route.cards,i+1,grain,gold,chapter);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
       <span className="troopCrop"><img className={c.unlocked&&!c.shadow&&!locked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked&&!locked?c.name:"未解鎖兵種影子"}/></span>
       <b>{c.unlocked&&!locked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":"・可進化"}</small></button>})}</div>
      <div className="codexDetail">
-      <b>{card.unlocked&&troopSelectable(card,selTier,grain,gold,chapter)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
+      <b>{card.unlocked&&troopChainMet(route.cards,selTier,grain,gold,chapter)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
       <span>生命{card.hp}・攻{card.atk}・防{card.def}・速{card.spd}{card.heal?`・回血${card.heal}`:""}</span>
       <span>剋制：{route.intro}</span>
-      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopSelectable(card,selTier,grain,gold,chapter)?"・可進化":"・🔒鎖定")}</span>
+      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopChainMet(route.cards,selTier,grain,gold,chapter)?"・可進化":"・🔒鎖定")}</span>
      </div></>})()}
     <div className="troopBtns">
      {troopFrom==="tutorial"
