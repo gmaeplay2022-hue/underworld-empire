@@ -23,7 +23,7 @@ type Stats={hp:number;atk:number;def:number;spd:number;lead:number;int:number;ch
 type HeroRoutes={chen:number;li:number;teng:number};
 type HeroRouteLocked={chen:boolean;li:boolean;teng:boolean};
 type HeroTroopTier={chen:number;li:number;teng:number};
-type Save={formationOrder?:(string|null)[];resumeTroopView?:string|null;resumeTroopFrom?:string;resumeHeroSel?:string;resumeFormationTab?:string;resumeMapSel?:string|null;taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
+type Save={chapter?:number;formationOrder?:(string|null)[];resumeTroopView?:string|null;resumeTroopFrom?:string;resumeHeroSel?:string;resumeFormationTab?:string;resumeMapSel?:string|null;taxUsed?:boolean;heroRoutes?:HeroRoutes;heroRouteLocked?:HeroRouteLocked;heroTroopTier?:HeroTroopTier;version:number;savedAt:string;phase:Phase;identity:string;grain:number;gold:number;owned:string[];generals:{chen:number;li:number;teng:number};pos:{x:number;y:number};talk:number;talkKind:string;defeatedWang:boolean;units:Unit[];battleCtx:BattleCtx;fortStage?:number;cityStage?:number;turn:number;day:number;msg:string};
 type Slot=Save|null|"corrupt";
 const phases:Phase[]=["world","explore","talk","srpg","story","map","lost"];
 const COLS=9,ROWS=6;
@@ -275,19 +275,19 @@ const ROUTE_TROOPS:Record<string,RouteTroop[]> ={
 const BASIC_TROOPS:Record<string,RouteTroop>={chen:ROUTE_TROOPS.chen[0],teng:ROUTE_TROOPS.teng[0],li:ROUTE_TROOPS.li[0]};
 const TIER_LABEL=["一階","二階","三階","四階","五階"];
 // 兵種進化條件（2026-12-26確認）：章節+糧金達成進化，佔地身分不算；現在第一章節，二階以上鎖定
-const CURRENT_CHAPTER=1;
+const CURRENT_CHAPTER=1; // 初始章節；完成第一章後由玩家按開始第二章節切換
 const EVOLVE_REQ:({chapter:number;grain:number;gold:number}|null)[]=[null,{chapter:2,grain:150,gold:80},{chapter:3,grain:300,gold:150},{chapter:4,grain:600,gold:350},{chapter:5,grain:1200,gold:700}];
 const CHAPTER_LABEL=["","一","二","三","四","五"];
 const evolveLabel=(tier:number)=>{const r=EVOLVE_REQ[tier-1];return r?`第${CHAPTER_LABEL[r.chapter]}章節・糧${r.grain}・金${r.gold}`:"已編制"};
 const evolveMet=(tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>{const r=EVOLVE_REQ[tier-1];return !r||(chapter>=r.chapter&&grain>=r.grain&&gold>=r.gold)};
-const troopSelectable=(c:{unlocked:boolean},tier:number,grain=0,gold=0)=>c.unlocked&&evolveMet(tier,grain,gold);
+const troopSelectable=(c:{unlocked:boolean},tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>c.unlocked&&evolveMet(tier,grain,gold,chapter);
 const troopLineCards=(line:string)=>TROOP_ROUTES.find(r=>r.label===line)?.cards||[];
-const formationTroop=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked,tiers?:HeroTroopTier,res?:{grain:number;gold:number}):RouteTroop|undefined=>{
+const formationTroop=(id:string,routes:HeroRoutes,locked?:HeroRouteLocked,tiers?:HeroTroopTier,res?:{grain:number;gold:number;chapter?:number}):RouteTroop|undefined=>{
  const base=locked?.[id as keyof HeroRouteLocked]?ROUTE_TROOPS[id]?.[routes[id as keyof HeroRoutes]===1?1:0]:BASIC_TROOPS[id];
  if(!base)return undefined;
  const cards=troopLineCards(base.line);
  const want=Math.min(5,Math.max(1,Math.floor(tiers?.[id as keyof HeroTroopTier]||1)));
- const idx=Math.min(want-1,Math.max(0,cards.map((c,i)=>troopSelectable(c,i+1,res?.grain||0,res?.gold||0)?i:-1).reduce((a,b)=>Math.max(a,b),0)));
+ const idx=Math.min(want-1,Math.max(0,cards.map((c,i)=>troopSelectable(c,i+1,res?.grain||0,res?.gold||0,res?.chapter||CURRENT_CHAPTER)?i:-1).reduce((a,b)=>Math.max(a,b),0)));
  const card=cards[idx];
  return card?{...base,name:card.name,weapon:card.weapon,imgKey:card.imgKey,tier:idx+1,shadow:!card.unlocked,next:idx<4?`下一階：${cards[idx+1].name}`:"已最高階"}:base;
 };
@@ -411,7 +411,7 @@ export default function App(){
   bgInImg=imgs?.bgInImg||"",battleBgImg=imgs?.battleBgImg||"",storyBgImg=imgs?.storyBgImg||imgs?.battleBgImg||"",qingheBgImg=imgs?.qingheBgImg||imgs?.storyBgImg||"",fortBgImg=imgs?.fortBgImg||imgs?.storyBgImg||"",countyBgImg=imgs?.countyBgImg||imgs?.storyBgImg||"",mapBgImg=imgs?.mapBgImg||homeBgImg,tengImg=imgs?.chentengImg||"";
  const [phase,setPhase]=useState<Phase>("explore");
  const [worldBright,setWorldBright]=useState(false);const [worldFast,setWorldFast]=useState(false);const worldTimersRef=useRef<number[]>([]);
- const [identity,setIdentity]=useState("村民");
+ const [identity,setIdentity]=useState("村民");const [chapter,setChapter]=useState(CURRENT_CHAPTER);
  const [grain,setGrain]=useState(120);const [gold,setGold]=useState(80);
  const [owned,setOwned]=useState<string[]>(["yuanshan"]);
  const [generals,setGenerals]=useState({chen:50,li:30,teng:35});
@@ -491,7 +491,7 @@ export default function App(){
    const st=statsFor({id},ctx,heroRoutes,heroRouteLocked);const bonus=side==="ally"?troopAtkBonus(id,g):0;
    return{id,name,side,type,troop:st.hp*2,max:st.hp*2,x,y,move:3,minRange:type==="弓兵"?2:1,maxRange:type==="弓兵"?3:1,atk:st.atk,atkBonus:bonus,def:st.def,spd:st.spd,lead:st.lead,int:st.int,charm:st.charm,img,acted:false,moved:false,buff:0,leader,skillCd:0,thirdCd:0};
   };
-  const allyDef:Record<string,()=>Unit>={chen:()=>mk("chen","陳翔","ally",formationTroop("chen",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"步兵",1,2,imgs?.heroBattleImg||heroImg,true),li:()=>mk("li","李寒鋒","ally",formationTroop("li",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"弓兵",0,1,liImg),teng:()=>mk("teng","陳騰","ally",formationTroop("teng",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type||"槍兵",1,4,tengImg)};
+  const allyDef:Record<string,()=>Unit>={chen:()=>mk("chen","陳翔","ally",formationTroop("chen",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.type||"步兵",1,2,imgs?.heroBattleImg||heroImg,true),li:()=>mk("li","李寒鋒","ally",formationTroop("li",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.type||"弓兵",0,1,liImg),teng:()=>mk("teng","陳騰","ally",formationTroop("teng",heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.type||"槍兵",1,4,tengImg)};
   const ally:Unit[]=formationOrder.flatMap((id,idx)=>id&&allyDef[id]?[{...allyDef[id](),row:idx}]:[]);
   const foes:Record<BattleCtx,Unit[]> ={
    wang:[mk("wang","王三","enemy","步兵",7,2,wangBattleImg,true)],
@@ -762,7 +762,7 @@ export default function App(){
  };
 
  const resetGame=async()=>{await loadImgs("new");
-  setPhase("world");setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
+  setPhase("world");setChapter(CURRENT_CHAPTER);setIdentity("村民");setGrain(120);setGold(80);setOwned(["yuanshan"]);
   setGenerals({chen:50,li:30,teng:35});setHeroRoutes({chen:0,li:0,teng:0});setHeroRouteLocked({chen:false,li:false,teng:false});setHeroTroopTier({chen:1,li:1,teng:1});setPendingRoute(null);setPos({x:44,y:60});setTalk(0);setTalkKind("intro");
   setDefeatedWang(false);setTaxUsed(false);setFormationOrder(DEFAULT_FORMATION);setTroopView(null);setUnits([]);setTurn(1);setDay(1);setSelected(null);setBusy(false);
   setView({scale:1,x:0,y:0});setSaveMenu(false);setScreen("game");
@@ -775,10 +775,10 @@ export default function App(){
   const loadedPhase:Phase=(s.phase==="explore"||s.phase==="world")?(s.defeatedWang?"map":"talk"):s.phase;
   const loadedKind=loadedPhase==="talk"?"intro":s.talkKind;
   const loadedLines=talkLinesFor(loadedKind,im,s.owned);
-  setDefeatLine(DEFEAT_LINES.find(l=>(s.msg||"").includes(l))||DEFEAT_LINES[0]);setPhase(loadedPhase);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
+  setDefeatLine(DEFEAT_LINES.find(l=>(s.msg||"").includes(l))||DEFEAT_LINES[0]);setPhase(loadedPhase);setChapter(s.chapter===2?2:CURRENT_CHAPTER);setIdentity(s.identity);setGrain(s.grain);setGold(s.gold);setOwned(s.owned);
   const loadedRoutes:HeroRoutes={chen:s.heroRoutes?.chen===1?1:0,li:s.heroRoutes?.li===1?1:0,teng:s.heroRoutes?.teng===1?1:0};
   const loadedLocked:HeroRouteLocked=s.heroRouteLocked?{chen:!!s.heroRouteLocked.chen,li:!!s.heroRouteLocked.li,teng:!!s.heroRouteLocked.teng}:{chen:loadedRoutes.chen===1,li:loadedRoutes.li===1,teng:loadedRoutes.teng===1};
-  const loadedTiers:HeroTroopTier={chen:formationTroop("chen",loadedRoutes,loadedLocked,{chen:s.heroTroopTier?.chen||1,li:1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,li:formationTroop("li",loadedRoutes,loadedLocked,{chen:1,li:s.heroTroopTier?.li||1,teng:1},{grain:s.grain,gold:s.gold})?.tier||1,teng:formationTroop("teng",loadedRoutes,loadedLocked,{chen:1,li:1,teng:s.heroTroopTier?.teng||1},{grain:s.grain,gold:s.gold})?.tier||1};
+  const loadedTiers:HeroTroopTier={chen:formationTroop("chen",loadedRoutes,loadedLocked,{chen:s.heroTroopTier?.chen||1,li:1,teng:1},{grain:s.grain,gold:s.gold,chapter:s.chapter||CURRENT_CHAPTER})?.tier||1,li:formationTroop("li",loadedRoutes,loadedLocked,{chen:1,li:s.heroTroopTier?.li||1,teng:1},{grain:s.grain,gold:s.gold,chapter:s.chapter||CURRENT_CHAPTER})?.tier||1,teng:formationTroop("teng",loadedRoutes,loadedLocked,{chen:1,li:1,teng:s.heroTroopTier?.teng||1},{grain:s.grain,gold:s.gold,chapter:s.chapter||CURRENT_CHAPTER})?.tier||1};
   setGenerals(s.generals);setFormationOrder(normalizeFormation(s.formationOrder));setHeroRoutes(loadedRoutes);setHeroRouteLocked(loadedLocked);setHeroTroopTier(loadedTiers);setPendingRoute(null);setPos(s.pos);setTalk(Math.min(Math.max(0,s.talk||0),loadedLines.length-1));setTalkKind(loadedKind);setDefeatedWang(s.defeatedWang);
   let loadedUnits=s.units.filter(u=>!(u.side==="enemy"&&(u.id==="b1"||u.id==="b2"))).map(u=>normalizeUnit({...u,img:unitImg(u)},s.battleCtx,s.generals,loadedRoutes,loadedLocked,loadedTiers));
   if(s.battleCtx==="neighbor"&&loadedPhase==="srpg"&&loadedUnits.some(u=>u.id==="chief"&&u.troop>0)){
@@ -802,9 +802,9 @@ export default function App(){
  const latestSave=():Save|null=>{const v=slots.filter((x):x is Save=>!!x&&x!=="corrupt");return v.length?v.sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]:null};
  const resumeTriedRef=useRef(false);
  useEffect(()=>{if(resumeTriedRef.current)return;resumeTriedRef.current=true;try{const r=localStorage.getItem(RESUME_KEY);if(!r)return;const s=JSON.parse(r);if(validSave(s))applySave(s,null,true)}catch{}},[]);
- useEffect(()=>{if(screen!=="game")return;try{const save:Save={formationOrder,resumeTroopView:troopView,resumeTroopFrom:troopFrom,resumeHeroSel:heroSel,resumeFormationTab:formationTab,resumeMapSel:mapSel,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};localStorage.setItem(RESUME_KEY,JSON.stringify(save))}catch{}},[screen,phase,identity,grain,gold,owned,generals,heroRoutes,heroRouteLocked,heroTroopTier,pos,talk,talkKind,defeatedWang,units,battleCtx,fortStage,cityStage,turn,day,taxUsed,msg,troopView,troopFrom,heroSel,formationTab,mapSel,formationOrder]);
+ useEffect(()=>{if(screen!=="game")return;try{const save:Save={chapter,formationOrder,resumeTroopView:troopView,resumeTroopFrom:troopFrom,resumeHeroSel:heroSel,resumeFormationTab:formationTab,resumeMapSel:mapSel,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};localStorage.setItem(RESUME_KEY,JSON.stringify(save))}catch{}},[screen,chapter,phase,identity,grain,gold,owned,generals,heroRoutes,heroRouteLocked,heroTroopTier,pos,talk,talkKind,defeatedWang,units,battleCtx,fortStage,cityStage,turn,day,taxUsed,msg,troopView,troopFrom,heroSel,formationTab,mapSel,formationOrder]);
  const doSave=(i:number)=>{
-  const save:Save={formationOrder,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};
+  const save:Save={chapter,formationOrder,taxUsed,heroRoutes,heroRouteLocked,heroTroopTier,version:SAVE_VERSION,savedAt:new Date().toISOString(),phase,identity,grain,gold,owned,generals,pos,talk,talkKind,defeatedWang,units:units.map(u=>{const{energy,...rest}=u;return{...rest,img:undefined}}),battleCtx,fortStage,cityStage,turn,day,msg};
   try{localStorage.setItem(slotKey(i),JSON.stringify(save));setSlots(readSlots());setMsg(`已儲存到存檔${i+1}`)}
   catch{setMsg("儲存失敗：瀏覽器儲存空間不可用")}
  };
@@ -871,7 +871,7 @@ export default function App(){
     <span>魅力<b>{attrUnit.charm??attrStats.charm}</b></span>
     <span>技能CD<b>{attrUnit.side==="ally"?`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}・第三招${thirdCdOf(attrUnit)>0?"剩餘"+thirdCdOf(attrUnit)+"回合":"可用"}`:`主動${skillCdOf(attrUnit)>0?"剩餘"+skillCdOf(attrUnit)+"回合":"可用"}・第三招${thirdCdOf(attrUnit)>0?"剩餘"+thirdCdOf(attrUnit)+"回合":"可用"}`}</b></span>
    </div>
-   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=routeOf(attrUnit.id)!;return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.line}{TIER_LABEL[(formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})?.tier||1)-1]}）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}（CD3回合）<br/>被動：{r.passive}<br/>{r.third}（CD5回合）<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}（無CD）<br/>主動：{attrStats.active}（CD3回合）<br/>被動：{attrStats.passive}{attrUnit.name==="王三"?<><br/>火燒連營（CD5回合）攻擊+18</>:attrUnit.name==="馬四"?<><br/>黑風騎襲（CD5回合）攻擊+22</>:attrUnit.name==="羅煞"?<><br/>黑風滅門（CD5回合）攻擊+25</>:attrUnit.name==="趙德海"?<><br/>滅口令（CD5回合）攻擊+22</>:""}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{enemyTroopLabel(attrUnit,battleCtx)}</>:""}</p>}
+   {HERO_ROUTES[attrUnit.id]?(()=>{const hr=HERO_ROUTES[attrUnit.id];const r=routeOf(attrUnit.id)!;return <p className="attrLines">普攻：{attrStats.normal}<br/>英雄類型：{hr.type}・英雄路線：{heroRouteLocked[attrUnit.id as keyof HeroRouteLocked]?r.name+"（已鎖定）":"尚未設定"}<br/>出戰兵種：{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.name}（{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.type}・{formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.line}{TIER_LABEL[(formationTroop(attrUnit.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})?.tier||1)-1]}）<br/>兵種階級：獨立進化，與英雄路線分開<br/>主動：{r.active}（CD3回合）<br/>被動：{r.passive}<br/>{r.third}（CD5回合）<br/>特性：{attrStats.personality}<br/><small>{r.desc}。{HERO_TYPE_NOTE}</small></p>})():<p className="attrLines">普攻：{attrStats.normal}（無CD）<br/>主動：{attrStats.active}（CD3回合）<br/>被動：{attrStats.passive}{attrUnit.name==="王三"?<><br/>火燒連營（CD5回合）攻擊+18</>:attrUnit.name==="馬四"?<><br/>黑風騎襲（CD5回合）攻擊+22</>:attrUnit.name==="羅煞"?<><br/>黑風滅門（CD5回合）攻擊+25</>:attrUnit.name==="趙德海"?<><br/>滅口令（CD5回合）攻擊+22</>:""}<br/>特性：{attrStats.personality}{attrStats.heroType?<><br/>英雄類型：{attrStats.heroType}</>:""}{attrUnit.side==="enemy"?<><br/>兵種：{enemyTroopLabel(attrUnit,battleCtx)}</>:""}</p>}
    <p className="attrNote">屬性0~100：血量＝生命×2、傷害＝攻擊÷4＋技能＋智力÷20－防禦÷10、閃避＝速度差÷2%、統率決定帶兵上限、魅力÷20提高招募。英雄類型：主將全隊攻擊+3、猛將傷害+15%、軍師技能+6敵攻-3、輕騎傷害+10%閃避+10%、守將減傷護隊、醫者每回合回血8。技能回合CD制：普攻無CD、主動CD3回合、第三招CD5回合，每新回合冷卻-1，冷卻到0即可使用。</p>
    <button className="closeMenu" onClick={()=>setAttrUnitId(null)}>關閉</button>
   </div></div>;
@@ -886,7 +886,7 @@ export default function App(){
  const heroCodexBox=troopView==="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
   <div className="saveMenu troopMenu heroMenu" onClick={e=>e.stopPropagation()}>
    <h2>角色圖鑑</h2>
-   {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=routeOf(heroEntry.id)!;const t=formationTroop(heroEntry.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const info=HERO_INFO[heroEntry.id];const locked=heroRouteLocked[heroEntry.id as keyof HeroRouteLocked];return <div className="heroCodexLayout">
+   {(()=>{const st=heroEntry.stats;const hr=HERO_ROUTES[heroEntry.id];const r=routeOf(heroEntry.id)!;const t=formationTroop(heroEntry.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;const info=HERO_INFO[heroEntry.id];const locked=heroRouteLocked[heroEntry.id as keyof HeroRouteLocked];return <div className="heroCodexLayout">
     <div className="heroCodexList">{heroEntries.map(h=><button key={h.id} className={"heroCodexItem"+(heroSel===h.id?" codexSel":"")} onClick={()=>{setHeroSel(h.id);setPendingRoute(null)}} aria-label={h.name} aria-pressed={heroSel===h.id}>
      <span className="heroCodexThumb"><img src={h.img} alt={h.name+"對話立繪"}/></span><span><b>{h.name}</b><small>{HERO_ROUTES[h.id].type}</small></span></button>)}</div>
     <div className="codexDetail heroDetail heroCodexDetail">
@@ -925,7 +925,7 @@ export default function App(){
    {formationOrder.map((id,i)=>{
     const f=id?FORMATION.find(v=>v.id===id):null;
     if(!f)return <div key={"empty"+i} data-deploy-pos={i} className={"deploySlot deployEmpty deployPos"+(i+1)+(dragInfo&&dragInfo.over===i?" deployDropOver":"")}><span className="deployNum">{i+1}</span><b>待招募</b><small>空位置</small></div>;
-    const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const entry=heroEntries.find(h=>h.id===f.id)!;
+    const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;const entry=heroEntries.find(h=>h.id===f.id)!;
     const dragging=dragInfo?.id===f.id;
     return <button key={f.id} data-deploy-pos={i} className={"deploySlot deployHeroSlot deployPos"+(i+1)+(heroSel===f.id?" deploySel":"")+(dragging?" deployDragging":"")+(dragInfo&&dragInfo.over===i&&!dragging?" deployDropOver":"")} style={dragging?{transform:`translate(${dragInfo.dx}px,${dragInfo.dy}px)`,zIndex:5}:undefined} onPointerDown={e=>deployPointerDown(e,f.id,i)} onPointerMove={deployPointerMove} onPointerUp={deployPointerUp} onPointerCancel={()=>{deployDragRef.current=null;setDragInfo(null)}} onClick={()=>{if(Date.now()<deploySuppressRef.current)return;setHeroSel(f.id)}} aria-pressed={heroSel===f.id} aria-label={"出戰編隊位置"+(i+1)+" "+f.hero+"，可拖曳換位置"}>
      <span className="deployNum">{i+1}</span>
@@ -933,7 +933,7 @@ export default function App(){
      <b>{f.hero}</b><small>{t.name}・{TIER_LABEL[t.tier-1]}</small>
     </button>})}
   </div>
-  {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;const st=routeStats(f.id,heroRoutes,heroRouteLocked);return <div className="codexDetail deployDetail">
+  {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;const st=routeStats(f.id,heroRoutes,heroRouteLocked);return <div className="codexDetail deployDetail">
    <b>{f.hero}・{hr.type}</b>
    <span>技能：{st.normal}・{r.active} CD3・{r.passive}・{r.third} CD5</span>
    <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
@@ -941,14 +941,14 @@ export default function App(){
   </div>})()}
  </>;
  const troopBoard=<>
-  <div className="heroGrid troopHeroGrid">{heroEntries.map(h=>{const t=formationTroop(h.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;return <button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-pressed={heroSel===h.id} aria-label={h.name+"兵種編制"}>
+  <div className="heroGrid troopHeroGrid">{heroEntries.map(h=>{const t=formationTroop(h.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;return <button key={h.id} className={"codexCard heroCard"+(heroSel===h.id?" codexSel":"")} onClick={()=>setHeroSel(h.id)} aria-pressed={heroSel===h.id} aria-label={h.name+"兵種編制"}>
    <span className="heroPortrait"><img src={h.img} alt={h.name+"對話立繪"}/></span>
    <b>{h.name}</b><small>{t.name}・{TIER_LABEL[t.tier-1]}</small></button>})}</div>
-  {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!;return <div className="codexDetail deployDetail">
+  {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!;return <div className="codexDetail deployDetail">
    <b>{f.hero}・兵種編制</b>
    <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
-   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);return <button key={c.name} className={(t.tier===i+1?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===i+1} disabled={!ok} onClick={()=>{setHeroTroopTier(v=>({...v,[f.id]:i+1}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":ok?"・可進化":"・鎖定"}{i>0?<><br/>{evolveLabel(i+1)}</>:""}</small></button>})}</div>
-   <span>第{CHAPTER_LABEL[CURRENT_CHAPTER]}章節・糧{grain}・金{gold}</span>
+   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold,chapter);return <button key={c.name} className={(t.tier===i+1?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===i+1} disabled={!ok} onClick={()=>{setHeroTroopTier(v=>({...v,[f.id]:i+1}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":ok?"・可進化":"・鎖定"}{i>0?<><br/>{evolveLabel(i+1)}</>:""}</small></button>})}</div>
+   <span>第{CHAPTER_LABEL[chapter]}章節・糧{grain}・金{gold}</span>
   </div>})()}
  </>;
  const formationTabs=<div className="attrTabs formationTabs" role="tablist" aria-label="戰前準備佈陣分頁">
@@ -972,14 +972,14 @@ export default function App(){
     <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} role="tab" aria-selected={codexRoute===r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label.replace("兵線","兵").replace("醫療兵","醫療")}</button>)}</div>
     <p className="troopIntro">{(TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0]).intro}</p>
     {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];return <>
-     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
+     <div className="codexGrid">{route.cards.map((c,i)=>{const ok=troopSelectable(c,i+1,grain,gold,chapter);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
       <span className="troopCrop"><img className={c.unlocked&&!c.shadow&&!locked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked&&!locked?c.name:"未解鎖兵種影子"}/></span>
       <b>{c.unlocked&&!locked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":"・可進化"}</small></button>})}</div>
      <div className="codexDetail">
-      <b>{card.unlocked&&troopSelectable(card,selTier,grain,gold)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
+      <b>{card.unlocked&&troopSelectable(card,selTier,grain,gold,chapter)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
       <span>生命{card.hp}・攻{card.atk}・防{card.def}・速{card.spd}{card.heal?`・回血${card.heal}`:""}</span>
       <span>剋制：{route.intro}</span>
-      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopSelectable(card,selTier,grain,gold)?"・可進化":"・🔒鎖定")}</span>
+      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(troopSelectable(card,selTier,grain,gold,chapter)?"・可進化":"・🔒鎖定")}</span>
      </div></>})()}
     <div className="troopBtns">
      {troopFrom==="tutorial"
@@ -1078,7 +1078,7 @@ export default function App(){
        {units.filter(u=>u.side==="ally").map((u,i)=><button key={u.id} title="選取武將" aria-label={u.name} onClick={()=>selectAlly(u)}
         className={"cineUnit slot"+(u.row??i)+(selected===u.id?" cineSel":"")+((u.acted||u.troop<=0)?" acted":"")+(anim?.id===u.id?" charging":"")+(anim?.target===u.id?" hit":"")}>
         <span className={"cineHp"+(u.troop/u.max<=.3?" hpLow":u.troop/u.max<=.6?" hpMid":"")}><i style={{width:Math.max(0,u.troop/u.max*100)+"%"}}/><em>{Math.max(0,u.troop)}/{u.max}</em></span>
-        {(()=>{const t=formationTroop(u.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold});if(!t||!imgs||militiaCount(u)<=0)return null;const strip=t.type==="弓兵"?" archerStrip":t.type==="槍兵"?" spearStrip":"";return <span className={"militiaStrip"+strip} aria-label={`${t.name}${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img className={"troopImg-"+t.imgKey+(t.shadow?" troopShadow":"")} src={imgs[t.imgKey]} alt=""/></span>)}</span>})()}
+        {(()=>{const t=formationTroop(u.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter});if(!t||!imgs||militiaCount(u)<=0)return null;const strip=t.type==="弓兵"?" archerStrip":t.type==="槍兵"?" spearStrip":"";return <span className={"militiaStrip"+strip} aria-label={`${t.name}${militiaCount(u)}人`}>{[0,0].slice(0,militiaCount(u)).map((k,idx)=><span key={idx} className="militiaOne"><img className={"troopImg-"+t.imgKey+(t.shadow?" troopShadow":"")} src={imgs[t.imgKey]} alt=""/></span>)}</span>})()}
         {u.img?<img className={"mainBattleImg main-"+u.id} src={u.img} alt={u.name}/>:<span className="unitFace">{u.name[0]}</span>}
         {u.status&&u.status.length>0&&<span className="statusIcons">{u.status.map(x=><i key={x.kind} title={STATUS_INFO[x.kind].name}>{STATUS_INFO[x.kind].icon}{x.turns}</i>)}</span>}
         {u.buff>0&&<small>振奮+{u.buff}</small>}
@@ -1105,7 +1105,7 @@ export default function App(){
         <div className="panelPortrait" aria-hidden="true">{talkPortrait(panelAlly)?<img src={talkPortrait(panelAlly)} alt={panelAlly.name+"對話立繪"}/>:<span className="unitFace">{panelAlly.name[0]}</span>}</div>
         <div className="panelInfo">
          <b className="panelName">{panelAlly.name}</b>
-         {formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})&&<span className="panelTroop">{HERO_ROUTES[panelAlly.id]?.type}・{formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold})!.name} ×{militiaCount(panelAlly)}</span>}
+         {formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})&&<span className="panelTroop">{HERO_ROUTES[panelAlly.id]?.type}・{formationTroop(panelAlly.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter})!.name} ×{militiaCount(panelAlly)}</span>}
          <span className="panelBarLabel">生命 {panelAlly.troop} / {panelAlly.max}{panelAlly.troop<=0?"・已倒下":panelAlly.acted?"・已行動":""}</span>
          <span className="panelHp"><i style={{width:Math.max(0,panelAlly.troop/panelAlly.max*100)+"%"}}/></span>
          {panelAlly.status&&panelAlly.status.length>0&&<span className="panelBarLabel panelStatus">{panelAlly.status.map(x=>STATUS_INFO[x.kind].icon+STATUS_INFO[x.kind].name+x.turns+"回合").join("・")}</span>}
@@ -1145,7 +1145,7 @@ export default function App(){
 
    {phase==="map"&&<div className="mapScene" style={{backgroundImage:`url(${mapBgImg})`}}>
     <div className="mapShade">
-     <div className="mapHead"><h2>天下地圖・搶佔地為王</h2><div className="resBar"><span>身份：{identity}</span><span>推進：{day}</span></div></div>
+     <div className="mapHead"><h2>天下地圖・搶佔地為王</h2><div className="resBar"><span>身份：{identity}</span><span>第{CHAPTER_LABEL[chapter]}章節</span><span>推進：{day}</span></div></div>
      <div className="mapField">
       <svg className="mapRoads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
        {[["yuanshan","neighbor"],["neighbor","fort"],["neighbor","county"],...(owned.includes("fort")&&owned.includes("county")?[["fort","city"],["county","city"]]:[])].map(([a,b])=>{
@@ -1174,7 +1174,7 @@ export default function App(){
        <p>{routeLocked?(n.id==="neighbor"?"路線鎖定：先守員山村，打敗王三後才能救青河村。":n.id==="city"?"路線：員山村→青河村→黑風寨／山河縣兩條路線，兩條都打敗後出現山河城路線。太守賈萬金住山河城太守府，":"路線：員山村→青河村必打第一關不能跳；打完青河村後黑風寨與山河縣分開兩條路線可選擇。先救青河村，青河村成為受保護領地後解鎖黑風寨與山河縣。"):n.info}</p><small>敵人：{n.enemy}</small><small>獎勵：{n.reward}</small><small>{n.desc}・收入 {n.income}</small>
        {!isOwned&&!routeLocked&&<button className="mapGo" onClick={()=>expedition(n.id)}>出征{n.name}</button>}
       </aside>})()}
-     <p className="mapMsg">{msg}</p>
+     {owned.includes("city")&&chapter<2&&<div className="chapterEnd" role="dialog" aria-label="第一章節結束"><h2>第一章節結束</h2><p>山河城暫管，朝廷討伐將至。</p><button onClick={()=>{setChapter(2);setMsg("第二章節開始：兵種二階進化開放，朝廷討伐將至。")}}>開始第二章節</button></div>}<p className="mapMsg">{msg}</p>
      <div className="acts mapActs">
       <button onClick={()=>{setTroopFrom("map");setHeroSel("chen");setPendingRoute(null);setTroopView("heroCodex")}}>角色圖鑑</button>
       <button onClick={()=>{setTroopFrom("map");setCodexRoute("infantry");setCodexSel(0);setTroopView("codex")}}>兵種圖鑑</button>
