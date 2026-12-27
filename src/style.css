@@ -1501,3 +1501,20 @@ body{caret-color:transparent}
  .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 22px);bottom:3px;height:47px}
  .enemySide .cineUnit.cineSel::before{left:0}
 }
+
+/* 敵方未對齊修復2026-12-27：敵方主圖/小兵尺寸與我方完全相同（主180兵90、四敵140/70、手機110/55），小兵盒寬比照我方兵種262/480腳底對齊血條，站位間距光圈鏡像我方，全關卡通用，其他不改 */
+.enemySide .cineUnit img.mainBattleImg{height:clamp(150px,20vh,180px)!important}
+.enemySide .cineUnit .shadowFigure{height:clamp(150px,20vh,180px)}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 36px);bottom:4px;height:clamp(75px,10vh,90px)}
+.enemySide .militiaOne img{aspect-ratio:262/480;width:auto!important;height:100%!important;object-fit:contain;object-position:center bottom}
+.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:clamp(120px,15.5vh,140px)!important}
+.cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:clamp(120px,15.5vh,140px)}
+.cineField.fourEnemies .enemySide .enemyTroopStrip{height:clamp(60px,7.75vh,70px)}
+@media(max-width:760px){
+ .enemySide .cineUnit img.mainBattleImg{height:clamp(92px,13vh,112px)!important}
+ .enemySide .cineUnit .shadowFigure{height:clamp(92px,13vh,112px)}
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 22px);bottom:3px;height:clamp(46px,6.5vh,56px)}
+ .cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg{height:clamp(76px,10vh,86px)!important}
+ .cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:clamp(76px,10vh,86px)}
+ .cineField.fourEnemies .enemySide .enemyTroopStrip{height:clamp(38px,5vh,43px)}
+}
