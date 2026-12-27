@@ -1518,3 +1518,31 @@ body{caret-color:transparent}
  .cineField.fourEnemies .enemySide .cineUnit .shadowFigure{height:clamp(76px,10vh,86px)}
  .cineField.fourEnemies .enemySide .enemyTroopStrip{height:clamp(38px,5vh,43px)}
 }
+
+/* 敵方上下兵種斜邊修復2026-12-27：查明我方主圖150/兵75、敵方clamp180/90尺寸根本不同造成整組偏大腳底低於血條斜排被放大；雙方主圖小兵改完全同尺寸同盒寬262/480，斜排偏移鏡像相同，全關卡通用，其他不改 */
+.allySide .cineUnit img.mainBattleImg,.enemySide .cineUnit img.mainBattleImg{height:clamp(150px,20vh,180px)!important}
+.allySide .cineUnit .shadowFigure,.enemySide .cineUnit .shadowFigure{height:clamp(150px,20vh,180px)}
+.allySide .militiaStrip,.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{height:clamp(75px,10vh,90px);bottom:4px}
+.allySide .militiaStrip{left:calc(50% + 36px)}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 36px)}
+.militiaOne{aspect-ratio:262/480;height:100%}
+.militiaOne img{width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom}
+.allySide .militiaOne:first-child{transform:translateY(-14px)}
+.allySide .militiaOne:nth-child(2){margin-left:-22px;transform:translateY(2px)}
+.enemySide .militiaOne:first-child{transform:translateY(2px)}
+.enemySide .militiaOne:nth-child(2){margin-left:-22px;transform:translateY(-14px)}
+.cineField.fourEnemies .allySide .cineUnit img.mainBattleImg,.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg,.cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:clamp(120px,15.5vh,140px)!important}
+.cineField.fourEnemies .allySide .militiaStrip,.cineField.fourEnemies .enemySide .enemyTroopStrip,.cineField.manyAllies .allySide .militiaStrip{height:clamp(60px,7.75vh,70px)}
+@media(max-width:760px){
+ .allySide .cineUnit img.mainBattleImg,.enemySide .cineUnit img.mainBattleImg{height:clamp(92px,13vh,112px)!important}
+ .allySide .cineUnit .shadowFigure,.enemySide .cineUnit .shadowFigure{height:clamp(92px,13vh,112px)}
+ .allySide .militiaStrip,.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{height:clamp(46px,6.5vh,56px);bottom:3px}
+ .allySide .militiaStrip{left:calc(50% + 22px)}
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip,.enemySide .cineUnit.enemyNarrow .enemyTroopStrip{right:calc(50% + 22px)}
+ .allySide .militiaOne:first-child{transform:translateY(-9px)}
+ .allySide .militiaOne:nth-child(2){margin-left:-14px;transform:translateY(1px)}
+ .enemySide .militiaOne:first-child{transform:translateY(1px)}
+ .enemySide .militiaOne:nth-child(2){margin-left:-14px;transform:translateY(-9px)}
+ .cineField.fourEnemies .allySide .cineUnit img.mainBattleImg,.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg,.cineField.manyAllies .allySide .cineUnit img.mainBattleImg{height:clamp(76px,10vh,86px)!important}
+ .cineField.fourEnemies .allySide .militiaStrip,.cineField.fourEnemies .enemySide .enemyTroopStrip,.cineField.manyAllies .allySide .militiaStrip{height:clamp(38px,5vh,43px)}
+}
