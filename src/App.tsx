@@ -962,7 +962,7 @@ export default function App(){
   <button role="tab" aria-selected={formationTab==="troop"} className={formationTab==="troop"?"attrTabOn":""} onClick={()=>setFormationTab("troop")}>兵種編制</button>
  </div>;
  const troopBox=troopView&&troopView!=="heroCodex"&&<div className="modalShade troopShade" onClick={e=>e.stopPropagation()}>
-  <div className="saveMenu troopMenu" onClick={e=>e.stopPropagation()}>
+  <div className={"saveMenu troopMenu"+(troopView==="codex"?" codexMenu":"")} onClick={e=>e.stopPropagation()}>
    {(troopView==="formation"||troopView==="tutorial")&&<>
     <h2>戰前準備佈陣</h2>
     <p className="troopIntro">前排右・後排左・拖曳換位置</p>

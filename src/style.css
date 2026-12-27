@@ -1662,3 +1662,9 @@ body{caret-color:transparent}
 @media(max-width:700px){.chapterEnd{width:calc(100vw - 36px);padding:20px 14px}}
 
 .codexUnlockBtn{align-self:flex-start;background:linear-gradient(#8a5a1e,#5a3a10);border:2px solid #c9a45c;color:#ffe9b8;padding:10px 18px;font-weight:800;border-radius:8px;margin-top:6px}.codexUnlockBtn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 兵種圖鑑視窗固定（2026-12-27確認）：加入解鎖按鍵/扣除視窗不變大變小，詳情內捲動 */
+.troopMenu.codexMenu{height:min(880px,92dvh);display:flex;flex-direction:column;overflow:hidden}
+.troopMenu.codexMenu>h2,.troopMenu.codexMenu>.troopTabs,.troopMenu.codexMenu>.troopIntro,.troopMenu.codexMenu>.codexGrid,.troopMenu.codexMenu>.troopBtns{flex:0 0 auto}
+.troopMenu.codexMenu>.codexDetail{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+@media(max-width:640px){.troopMenu.codexMenu{height:min(92dvh,92dvh);padding:14px}}
