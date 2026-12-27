@@ -280,7 +280,7 @@ const EVOLVE_REQ:({chapter:number;grain:number;gold:number}|null)[]=[null,{chapt
 const CHAPTER_LABEL=["","一","二","三","四","五"];
 const evolveLabel=(tier:number)=>{const r=EVOLVE_REQ[tier-1];return r?`第${CHAPTER_LABEL[r.chapter]}章節・扣除糧${r.grain}・金${r.gold}`:"已編制"};
 const evolveMet=(tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>{const r=EVOLVE_REQ[tier-1];return !r||(chapter>=r.chapter&&grain>=r.grain&&gold>=r.gold)};
-// 兵種解鎖逐階（2026-12-27確認）：進下一階段前，前面每一階的開啟條件（已開發+章節+糧+金）必須全部達成，不能跳階；解鎖按鍵扣除糧金付出，不是擁有資源就達成，已付階級存heroTroopUnlocked不重複扣
+// 兵種圖鑑未解鎖黑影子+？？？，扣除達成才解鎖顯示，編制中可更換已解鎖階；兵種解鎖逐階（2026-12-27確認）：進下一階段前，前面每一階的開啟條件（已開發+章節+糧+金）必須全部達成，不能跳階；解鎖按鍵扣除糧金付出，不是擁有資源就達成，已付階級存heroTroopUnlocked不重複扣
 const troopChainMet=(cards:{unlocked:boolean}[],tier:number,grain=0,gold=0,chapter=CURRENT_CHAPTER)=>tier>=1&&tier<=cards.length&&cards.slice(0,tier).every((c,i)=>c.unlocked&&evolveMet(i+1,grain,gold,chapter));
 const troopChapterChainMet=(cards:{unlocked:boolean}[],tier:number,chapter=CURRENT_CHAPTER)=>tier>=1&&tier<=cards.length&&cards.slice(0,tier).every((c,i)=>c.unlocked&&chapter>=(EVOLVE_REQ[i]?.chapter||1));
 const troopLineCards=(line:string)=>TROOP_ROUTES.find(r=>r.label===line)?.cards||[];
@@ -952,7 +952,7 @@ export default function App(){
   {(()=>{const f=FORMATION.find(v=>v.id===heroSel)||FORMATION[0];const hr=HERO_ROUTES[f.id];const r=routeOf(f.id)!;const t=formationTroop(f.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter,unlocked:heroTroopUnlocked})!;return <div className="codexDetail deployDetail">
    <b>{f.hero}・兵種編制</b>
    <span>兵種：{t.name}・{TIER_LABEL[t.tier-1]}{heroRouteLocked[f.id as keyof HeroRouteLocked]?"・"+r.name:""}</span>
-   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const tier=i+1;const paidMax=heroTroopUnlocked[f.id as keyof HeroTroopTier]||1;const next=tier===paidMax+1;const req=EVOLVE_REQ[tier-1];const canUnlock=next&&!!req&&troopChainMet(troopLineCards(t.line),tier,grain,gold,chapter);const ok=tier<=paidMax||canUnlock;return <button key={c.name} className={(t.tier===tier?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===tier} disabled={!ok} onClick={()=>{if(canUnlock&&req){setGrain(v=>v-req.grain);setGold(v=>v-req.gold);setHeroTroopUnlocked(v=>({...v,[f.id]:tier}));setHeroTroopTier(v=>({...v,[f.id]:tier}));setMsg(`${f.hero}兵種已解鎖：${c.name}（${TIER_LABEL[i]}），扣除糧${req.grain}・金${req.gold}`)}else{setHeroTroopTier(v=>({...v,[f.id]:tier}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}}>{c.name}<small>{TIER_LABEL[i]}{i===0?"・已編制":tier===t.tier?"・目前":tier<=paidMax?"・已解鎖":next?(canUnlock?"・解鎖扣除":"・鎖定"):"・需先上一階"}{i>0?<><br/>{evolveLabel(tier)}</>:""}</small></button>})}</div>
+   <div className="routeBtns troopPickBtns">{troopLineCards(t.line).map((c,i)=>{const tier=i+1;const paidMax=heroTroopUnlocked[f.id as keyof HeroTroopTier]||1;const next=tier===paidMax+1;const req=EVOLVE_REQ[tier-1];const canUnlock=next&&!!req&&troopChainMet(troopLineCards(t.line),tier,grain,gold,chapter);const ok=tier<=paidMax||canUnlock;return <button key={c.name} className={(t.tier===tier?"routeOn":"")+(i>0?(ok?" evolveReady":" evolveLocked"):"")} aria-pressed={t.tier===tier} disabled={!ok} onClick={()=>{if(canUnlock&&req){setGrain(v=>v-req.grain);setGold(v=>v-req.gold);setHeroTroopUnlocked(v=>({...v,[f.id]:tier}));setHeroTroopTier(v=>({...v,[f.id]:tier}));setMsg(`${f.hero}兵種已解鎖：${c.name}（${TIER_LABEL[i]}），扣除糧${req.grain}・金${req.gold}`)}else{setHeroTroopTier(v=>({...v,[f.id]:tier}));setMsg(`${f.hero}出戰兵種已選：${c.name}（${t.type}・${t.line}${TIER_LABEL[i]}）`)}}}>{tier<=paidMax?c.name:"？？？"}<small>{TIER_LABEL[i]}{i===0?"・已編制":tier===t.tier?"・目前":tier<=paidMax?"・已解鎖":next?(canUnlock?"・解鎖扣除":"・鎖定"):"・需先上一階"}{i>0?<><br/>{evolveLabel(tier)}</>:""}</small></button>})}</div>
    <span>第{CHAPTER_LABEL[chapter]}章節・糧{grain}・金{gold}</span>
   </div>})()}
  </>;
@@ -976,15 +976,15 @@ export default function App(){
     <h2>兵種圖鑑</h2>
     <div className="attrTabs troopTabs">{TROOP_ROUTES.map(r=><button key={r.id} role="tab" aria-selected={codexRoute===r.id} className={codexRoute===r.id?"attrTabOn":""} onClick={()=>{setCodexRoute(r.id);setCodexSel(0)}}>{r.label.replace("兵線","兵").replace("醫療兵","醫療")}</button>)}</div>
     <p className="troopIntro">{(TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0]).intro}</p>
-    {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];const paidTier=(tier:number)=>FORMATION.some(h=>formationTroop(h.id,heroRoutes,heroRouteLocked,heroTroopTier,{grain,gold,chapter,unlocked:heroTroopUnlocked})?.line===route.label&&(heroTroopUnlocked[h.id as keyof HeroTroopTier]||1)>=tier);const codexOk=(tier:number)=>paidTier(tier)||troopChainMet(route.cards,tier,grain,gold,chapter);return <>
+    {(()=>{const route=TROOP_ROUTES.find(r=>r.id===codexRoute)||TROOP_ROUTES[0];const selTier=Math.min(codexSel,route.cards.length-1)+1;const card=route.cards[selTier-1];const paidTier=(tier:number)=>tier===1?route.cards[0].unlocked:FORMATION.some(h=>ROUTE_TROOPS[h.id]?.some(rt=>rt.line===route.label)&&(heroTroopUnlocked[h.id as keyof HeroTroopTier]||1)>=tier);const canPayTier=(tier:number)=>!paidTier(tier)&&troopChainMet(route.cards,tier,grain,gold,chapter);const codexOk=(tier:number)=>paidTier(tier);return <>
      <div className="codexGrid">{route.cards.map((c,i)=>{const ok=codexOk(i+1);const locked=!ok;return <button key={c.name} aria-pressed={i===codexSel} className={"codexCard"+(i===codexSel?" codexSel":"")+(locked?" evolveLocked":i>0?" evolveReady":"")} onClick={()=>setCodexSel(i)}>
       <span className="troopCrop"><img className={c.unlocked&&!c.shadow&&!locked?"":"troopShadow"} src={troopImg(c.imgKey)} alt={c.unlocked&&!locked?c.name:"未解鎖兵種影子"}/></span>
-      <b>{c.unlocked&&!locked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{locked?"・🔒鎖定":i===0?"・已編制":paidTier(i+1)?"・已解鎖":"・可解鎖"}</small></button>})}</div>
+      <b>{c.unlocked&&!locked?c.name:"？？？"}</b><small>{TIER_LABEL[i]}{i===0?(locked?"・未編制":"・已編制"):paidTier(i+1)?"・已解鎖":canPayTier(i+1)?"・可解鎖扣除":"・🔒鎖定"}</small></button>})}</div>
      <div className="codexDetail">
       <b>{card.unlocked&&codexOk(selTier)?card.name:"？？？"}・{TIER_LABEL[selTier-1]}</b>
       <span>生命{card.hp}・攻{card.atk}・防{card.def}・速{card.spd}{card.heal?`・回血${card.heal}`:""}</span>
       <span>剋制：{route.intro}</span>
-      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(paidTier(selTier)?"・已解鎖":codexOk(selTier)?"・可解鎖":"・🔒鎖定")}</span>
+      <span>{selTier===1?(card.unlocked?"已編制":"未編制"):"進化："+card.cond+(paidTier(selTier)?"・已解鎖":canPayTier(selTier)?"・可解鎖扣除（編制中扣除）":"・🔒鎖定")}</span>
      </div></>})()}
     <div className="troopBtns">
      {troopFrom==="tutorial"
