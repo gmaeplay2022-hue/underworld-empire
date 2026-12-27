@@ -1404,3 +1404,19 @@ body{caret-color:transparent}
 .deployHeroSlot img{pointer-events:none}
 .deployDragging{opacity:.92;box-shadow:0 16px 36px rgba(0,0,0,.65);position:relative}
 .deployDropOver{outline:3px solid #ffd76a;outline-offset:-3px;filter:brightness(1.25)}
+
+/* 英雄後前兩小兵2026-12-27：只留前方兩小兵、英雄在後小兵在前、間距縮小、金紅呼吸光圈包整組 */
+.allySide .militiaStrip{left:calc(50% + 28px);bottom:10px;z-index:5}
+.enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{left:auto;right:calc(50% + 28px);bottom:10px;z-index:5}
+.militiaOne:nth-child(2){margin-left:-18px}
+.cineUnit.cineSel::before{width:240px;height:28px;bottom:2px;animation:selRingPulse 1.6s ease-in-out infinite}
+.allySide .cineUnit.cineSel::before{left:45px;border:3.5px solid rgba(255,215,106,.98);box-shadow:0 0 20px rgba(255,205,80,.95),inset 0 0 16px rgba(255,205,80,.65)}
+.enemySide .cineUnit.cineSel::before{left:15px;border:3.5px solid rgba(255,82,60,.98);box-shadow:0 0 20px rgba(255,70,45,.95),inset 0 0 16px rgba(255,70,45,.65)}
+@media(max-width:760px){
+ .allySide .militiaStrip{left:calc(50% + 18px);bottom:8px}
+ .enemySide .enemyTroopStrip,.enemySide .cineUnit.leaderUnit .enemyTroopStrip{right:calc(50% + 18px);bottom:8px}
+ .militiaOne:nth-child(2){margin-left:-10px}
+ .cineUnit.cineSel::before{width:128px;height:19px;bottom:1px}
+ .allySide .cineUnit.cineSel::before{left:28px}
+ .enemySide .cineUnit.cineSel::before{left:2px}
+}
