@@ -33,3 +33,5 @@ export {countyGuardImg} from "./countyGuard";
 export {yamenTalkImg} from "./yamenTalk";
 export {yamenBattleImg} from "./yamenBattle";
 export {bukuaBattleImg} from "./bukuaBattle";
+export {jiaTalkImg} from "./jiaTalk";
+export {jiaBattleImg} from "./jiaBattle";
