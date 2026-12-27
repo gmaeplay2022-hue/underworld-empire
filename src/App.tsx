@@ -916,10 +916,10 @@ export default function App(){
    </div>
   </div></div>;
  const troopImg=(key:TroopCard["imgKey"])=>imgs?imgs[key]:"";
- const deployPosAt=(x:number,y:number):number|null=>{let hit:number|null=null;document.querySelectorAll("[data-deploy-pos]").forEach(el=>{const r=el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)hit=Number(el.getAttribute("data-deploy-pos"))});return hit};
+ const deployPosAt=(x:number,y:number,exclude?:number):number|null=>{let hit:number|null=null;document.querySelectorAll("[data-deploy-pos]").forEach(el=>{const pos=Number(el.getAttribute("data-deploy-pos"));if(pos===exclude)return;const r=el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)hit=pos});return hit};
  const deployPointerDown=(e:any,id:string,from:number)=>{deployDragRef.current={id,from,x:e.clientX,y:e.clientY,moved:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}};
- const deployPointerMove=(e:any)=>{const d=deployDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;setDragInfo({id:d.id,from:d.from,dx,dy,over:deployPosAt(e.clientX,e.clientY)})};
- const deployPointerUp=(e:any)=>{const d=deployDragRef.current;deployDragRef.current=null;setDragInfo(null);if(!d||!d.moved)return;deploySuppressRef.current=Date.now()+250;const to=deployPosAt(e.clientX,e.clientY);if(to===null||to===d.from)return;setFormationOrder(prev=>{const next=[...prev];const tmp=next[to];next[to]=next[d.from];next[d.from]=tmp;return next});setHeroSel(d.id);const hero=FORMATION.find(f=>f.id===d.id)?.hero||"";setMsg(hero+"已換到位置"+(to+1)+(to<3?"（前排）":"（後排）"))};
+ const deployPointerMove=(e:any)=>{const d=deployDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;setDragInfo({id:d.id,from:d.from,dx,dy,over:deployPosAt(e.clientX,e.clientY,d.from)})};
+ const deployPointerUp=(e:any)=>{const d=deployDragRef.current;deployDragRef.current=null;setDragInfo(null);if(!d||!d.moved)return;deploySuppressRef.current=Date.now()+250;const to=deployPosAt(e.clientX,e.clientY,d.from);if(to===null||to===d.from)return;setFormationOrder(prev=>{const next=[...prev];const tmp=next[to];next[to]=next[d.from];next[d.from]=tmp;return next});setHeroSel(d.id);const hero=FORMATION.find(f=>f.id===d.id)?.hero||"";setMsg(hero+"已換到位置"+(to+1)+(to<3?"（前排）":"（後排）"))};
  const formationBoard=<>
   <div className="deployBoard" aria-label="出戰編隊六位置，前排右、後排左，拖曳換位置">
    {formationOrder.map((id,i)=>{
