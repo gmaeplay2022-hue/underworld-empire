@@ -1672,3 +1672,12 @@ body{caret-color:transparent}
 .troopMenu.codexMenu>h2,.troopMenu.codexMenu>.troopTabs,.troopMenu.codexMenu>.troopIntro,.troopMenu.codexMenu>.codexGrid,.troopMenu.codexMenu>.troopBtns{flex:0 0 auto}
 .troopMenu.codexMenu>.codexDetail{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
 @media(max-width:640px){.troopMenu.codexMenu{height:min(92dvh,92dvh);padding:14px}}
+
+/* 三人四人立繪統一（2026-12-28確認）：固定舞台大小，三人/四人/多人同尺寸不放大縮小，後排不縮小，全關卡敵我通用，其他不改 */
+.cineField,.cineField.fourEnemies,.cineField.manyAllies{--mainH:clamp(150px,20vh,180px);--troopH:clamp(75px,10vh,90px)}
+.cineField.fourEnemies .allySide .cineUnit img.mainBattleImg,.cineField.fourEnemies .enemySide .cineUnit img.mainBattleImg,.cineField.manyAllies .allySide .cineUnit img.mainBattleImg,.cineField.manyAllies .enemySide .cineUnit img.mainBattleImg{height:calc(var(--mainH)*var(--ms,1))!important}
+.cineField.fourEnemies .allySide .cineUnit .shadowFigure,.cineField.fourEnemies .enemySide .cineUnit .shadowFigure,.cineField.manyAllies .allySide .cineUnit .shadowFigure,.cineField.manyAllies .enemySide .cineUnit .shadowFigure{height:var(--mainH)!important}
+.cineField.fourEnemies .allySide .militiaStrip,.cineField.fourEnemies .enemySide .enemyTroopStrip,.cineField.manyAllies .allySide .militiaStrip,.cineField.manyAllies .enemySide .enemyTroopStrip{height:var(--troopH)!important}
+@media(max-width:760px){
+ .cineField,.cineField.fourEnemies,.cineField.manyAllies{--mainH:clamp(92px,13vh,112px);--troopH:clamp(46px,6.5vh,56px)}
+}
