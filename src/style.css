@@ -1590,7 +1590,7 @@ body{caret-color:transparent}
 /* 立繪全部一致固定設計2026-12-27：全關卡敵我通用。主將人物實際高度一律=--mainH的98.9%、兵種人物實際高度一律=--troopH的92%、腳底同基準線；寬度依體型姿勢自然不同不拉伸。
    以後新增角色固定照此：先量測立繪透明圖人物實際高度與腳底留白，算出--ms/--mfoot（主將）或--ts/--tfoot（兵種）加入下表，未量測不得直接上線；或製圖時人物高佔畫布98.9%（主將）/92%（兵種）且腳底貼畫布底，則倍率=1。其他不改 */
 .cineUnit img.mainBattleImg{height:calc(var(--mainH)*var(--ms,1))!important;width:calc(250px*var(--ms,1))!important;max-width:calc(250px*var(--ms,1))!important;bottom:calc(22px - var(--mainH)*var(--mfoot,0))!important}
-.cineUnit img.main-chen{--ms:1.011;--mfoot:.011}
+.cineUnit img.main-chen{--ms:.989;--mfoot:0}
 .cineUnit img.main-li{--ms:.989;--mfoot:0}
 .cineUnit img.main-teng{--ms:.995;--mfoot:.0022}
 .cineUnit img.wangBattleImg{--ms:.989;--mfoot:0}
